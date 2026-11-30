@@ -1,0 +1,74 @@
+00:00:00 INFO     00.194 GB gc.isenabled() = False (expected: False)                                                                                            
+00:00:00 INFO     00.196 GB EOS26: tau_21 [healpix], cache /g/data/qp00/db9528/EOS26_cache/ -> /scratch/qp00/db9528/lightcones/EOS26_cache; options {'zmin':    
+                            5.01, 'zmax': 35.0, 'plane_n_lon': 32768, 'healpix_nside': 1024, 'healpix_level': 2, 'patch_nside': 4096, 'patch_level': 1,         
+                            'patch_radius_deg': 45.0, 'patch_center_deg': (0.0, 0.0), 'rotation': None, 'rsds': True}                                           
+00:00:57 INFO     03.302 GB tau_21: 48 thread(s) for ['healpix'] (48 parts of healpix)                                                                          
+00:01:03 DEBUG    03.491 GB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/35.3
+                            720/781eb8161956f86187ceaf284bb6df67/BrightnessTemp.h5'), dataset='/BrightnessTemp/OutputFields/tau_21'))                           
+00:01:15 DEBUG    16.064 GB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/34.6
+                            588/781eb8161956f86187ceaf284bb6df67/BrightnessTemp.h5'), dataset='/BrightnessTemp/OutputFields/tau_21'))                           
+00:02:50 DEBUG    35.507 GB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/33.9
+                            596/781eb8161956f86187ceaf284bb6df67/BrightnessTemp.h5'), dataset='/BrightnessTemp/OutputFields/tau_21'))                           
+00:04:51 DEBUG    48.630 GB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/33.2
+                            741/781eb8161956f86187ceaf284bb6df67/BrightnessTemp.h5'), dataset='/BrightnessTemp/OutputFields/tau_21'))                           
+00:06:25 DEBUG    48.504 GB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/32.6
+                            021/781eb8161956f86187ceaf284bb6df67/BrightnessTemp.h5'), dataset='/BrightnessTemp/OutputFields/tau_21'))                           
+00:07:43 DEBUG    48.635 GB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/31.9
+                            432/781eb8161956f86187ceaf284bb6df67/BrightnessTemp.h5'), dataset='/BrightnessTemp/OutputFields/tau_21'))                           
+00:09:01 DEBUG    48.379 GB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/31.2
+                            973/781eb8161956f86187ceaf284bb6df67/BrightnessTemp.h5'), dataset='/BrightnessTemp/OutputFields/tau_21'))                           
+00:10:14 DEBUG    48.667 GB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/30.6
+                            640/781eb8161956f86187ceaf284bb6df67/BrightnessTemp.h5'), dataset='/BrightnessTemp/OutputFields/tau_21'))                           
+00:11:33 DEBUG    48.480 GB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/30.0
+                            431/781eb8161956f86187ceaf284bb6df67/BrightnessTemp.h5'), dataset='/BrightnessTemp/OutputFields/tau_21'))                           
+00:12:46 DEBUG    48.667 GB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/29.4
+                            344/781eb8161956f86187ceaf284bb6df67/BrightnessTemp.h5'), dataset='/BrightnessTemp/OutputFields/tau_21'))                           
+00:14:02 DEBUG    48.829 GB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/28.8
+                            377/781eb8161956f86187ceaf284bb6df67/BrightnessTemp.h5'), dataset='/BrightnessTemp/OutputFields/tau_21'))                           
+00:15:21 DEBUG    48.713 GB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/28.2
+                            526/781eb8161956f86187ceaf284bb6df67/BrightnessTemp.h5'), dataset='/BrightnessTemp/OutputFields/tau_21'))                           
+00:16:40 DEBUG    48.288 GB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/27.6
+                            791/781eb8161956f86187ceaf284bb6df67/BrightnessTemp.h5'), dataset='/BrightnessTemp/OutputFields/tau_21'))                           
+00:17:58 DEBUG    48.208 GB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/27.1
+                            167/781eb8161956f86187ceaf284bb6df67/BrightnessTemp.h5'), dataset='/BrightnessTemp/OutputFields/tau_21'))                           
+00:19:15 DEBUG    48.151 GB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/26.5
+                            654/781eb8161956f86187ceaf284bb6df67/BrightnessTemp.h5'), dataset='/BrightnessTemp/OutputFields/tau_21'))                           
+00:20:33 DEBUG    48.238 GB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/26.0
+                            249/781eb8161956f86187ceaf284bb6df67/BrightnessTemp.h5'), dataset='/BrightnessTemp/OutputFields/tau_21'))                           
+00:21:55 DEBUG    48.728 GB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/25.4
+                            950/781eb8161956f86187ceaf284bb6df67/BrightnessTemp.h5'), dataset='/BrightnessTemp/OutputFields/tau_21'))                           
+00:23:14 DEBUG    48.615 GB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/24.9
+                            755/781eb8161956f86187ceaf284bb6df67/BrightnessTemp.h5'), dataset='/BrightnessTemp/OutputFields/tau_21'))                           
+00:24:35 DEBUG    48.696 GB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/24.4
+                            662/781eb8161956f86187ceaf284bb6df67/BrightnessTemp.h5'), dataset='/BrightnessTemp/OutputFields/tau_21'))                           
+00:25:51 DEBUG    48.046 GB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/23.9
+                            668/781eb8161956f86187ceaf284bb6df67/BrightnessTemp.h5'), dataset='/BrightnessTemp/OutputFields/tau_21'))                           
+00:27:12 DEBUG    48.051 GB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/23.4
+                            773/781eb8161956f86187ceaf284bb6df67/BrightnessTemp.h5'), dataset='/BrightnessTemp/OutputFields/tau_21'))                           
+00:28:32 DEBUG    48.501 GB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/22.9
+                            973/781eb8161956f86187ceaf284bb6df67/BrightnessTemp.h5'), dataset='/BrightnessTemp/OutputFields/tau_21'))                           
+00:29:58 DEBUG    48.008 GB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/22.5
+                            268/781eb8161956f86187ceaf284bb6df67/BrightnessTemp.h5'), dataset='/BrightnessTemp/OutputFields/tau_21'))                           

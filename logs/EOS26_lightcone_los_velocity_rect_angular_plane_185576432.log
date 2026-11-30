@@ -1,0 +1,155 @@
+00:00:00 INFO     00.194 GB gc.isenabled() = False (expected: False)                                                                                            
+00:00:00 INFO     00.196 GB EOS26: los_velocity [rect angular_plane], cache /g/data/qp00/db9528/EOS26_cache/ -> /scratch/qp00/db9528/lightcones/EOS26_cache;    
+                            options {'zmin': 5.01, 'zmax': 35.0, 'plane_n_lon': 32768, 'healpix_nside': 1024, 'healpix_level': 2, 'patch_nside': 4096,          
+                            'patch_level': 1, 'patch_radius_deg': 45.0, 'patch_center_deg': (0.0, 0.0), 'rotation': None, 'rsds': True}                         
+00:00:18 INFO     00.280 GB los_velocity: 1 thread(s) for ['rect', 'angular_plane'] (no parts)                                                                  
+00:00:19 DEBUG    00.282 GB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/35.3
+                            720/PerturbedField.h5'), dataset='/PerturbedField/OutputFields/velocity_z'))                                                        
+00:01:22 DEBUG    12.855 GB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/35.3
+                            720/PerturbedField.h5'), dataset='/PerturbedField/OutputFields/velocity_x'))                                                        
+00:01:58 DEBUG    25.412 GB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/35.3
+                            720/PerturbedField.h5'), dataset='/PerturbedField/OutputFields/velocity_y'))                                                        
+00:02:46 DEBUG    37.953 GB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/34.6
+                            588/PerturbedField.h5'), dataset='/PerturbedField/OutputFields/velocity_z'))                                                        
+00:03:31 DEBUG    50.526 GB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/34.6
+                            588/PerturbedField.h5'), dataset='/PerturbedField/OutputFields/velocity_x'))                                                        
+00:04:20 DEBUG    63.099 GB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/34.6
+                            588/PerturbedField.h5'), dataset='/PerturbedField/OutputFields/velocity_y'))                                                        
+00:05:35 DEBUG    75.873 GB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/33.9
+                            596/PerturbedField.h5'), dataset='/PerturbedField/OutputFields/velocity_z'))                                                        
+00:07:54 DEBUG    50.695 GB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/33.9
+                            596/PerturbedField.h5'), dataset='/PerturbedField/OutputFields/velocity_x'))                                                        
+00:08:04 DEBUG    63.267 GB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/33.9
+                            596/PerturbedField.h5'), dataset='/PerturbedField/OutputFields/velocity_y'))                                                        
+00:08:20 DEBUG    75.942 GB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/33.2
+                            741/PerturbedField.h5'), dataset='/PerturbedField/OutputFields/velocity_z'))                                                        
+00:08:51 DEBUG    50.786 GB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/33.2
+                            741/PerturbedField.h5'), dataset='/PerturbedField/OutputFields/velocity_x'))                                                        
+00:09:20 DEBUG    63.359 GB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/33.2
+                            741/PerturbedField.h5'), dataset='/PerturbedField/OutputFields/velocity_y'))                                                        
+00:09:57 DEBUG    75.923 GB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/32.6
+                            021/PerturbedField.h5'), dataset='/PerturbedField/OutputFields/velocity_z'))                                                        
+00:10:29 DEBUG    50.773 GB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/32.6
+                            021/PerturbedField.h5'), dataset='/PerturbedField/OutputFields/velocity_x'))                                                        
+00:10:59 DEBUG    63.346 GB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/32.6
+                            021/PerturbedField.h5'), dataset='/PerturbedField/OutputFields/velocity_y'))                                                        
+00:11:31 DEBUG    75.964 GB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/31.9
+                            432/PerturbedField.h5'), dataset='/PerturbedField/OutputFields/velocity_z'))                                                        
+00:12:17 DEBUG    50.817 GB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/31.9
+                            432/PerturbedField.h5'), dataset='/PerturbedField/OutputFields/velocity_x'))                                                        
+00:12:47 DEBUG    63.390 GB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/31.9
+                            432/PerturbedField.h5'), dataset='/PerturbedField/OutputFields/velocity_y'))                                                        
+00:13:21 DEBUG    75.901 GB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/31.2
+                            973/PerturbedField.h5'), dataset='/PerturbedField/OutputFields/velocity_z'))                                                        
+00:13:50 DEBUG    50.756 GB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/31.2
+                            973/PerturbedField.h5'), dataset='/PerturbedField/OutputFields/velocity_x'))                                                        
+00:14:14 DEBUG    63.328 GB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/31.2
+                            973/PerturbedField.h5'), dataset='/PerturbedField/OutputFields/velocity_y'))                                                        
+00:14:43 DEBUG    75.901 GB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/30.6
+                            640/PerturbedField.h5'), dataset='/PerturbedField/OutputFields/velocity_z'))                                                        
+00:15:20 DEBUG    50.756 GB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/30.6
+                            640/PerturbedField.h5'), dataset='/PerturbedField/OutputFields/velocity_x'))                                                        
+00:15:58 DEBUG    63.328 GB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/30.6
+                            640/PerturbedField.h5'), dataset='/PerturbedField/OutputFields/velocity_y'))                                                        
+00:16:50 DEBUG    75.891 GB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/30.0
+                            431/PerturbedField.h5'), dataset='/PerturbedField/OutputFields/velocity_z'))                                                        
+00:17:22 DEBUG    50.747 GB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/30.0
+                            431/PerturbedField.h5'), dataset='/PerturbedField/OutputFields/velocity_x'))                                                        
+00:17:47 DEBUG    63.320 GB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/30.0
+                            431/PerturbedField.h5'), dataset='/PerturbedField/OutputFields/velocity_y'))                                                        
+00:18:19 DEBUG    75.888 GB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/29.4
+                            344/PerturbedField.h5'), dataset='/PerturbedField/OutputFields/velocity_z'))                                                        
+00:18:49 DEBUG    50.742 GB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/29.4
+                            344/PerturbedField.h5'), dataset='/PerturbedField/OutputFields/velocity_x'))                                                        
+00:19:12 DEBUG    63.315 GB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/29.4
+                            344/PerturbedField.h5'), dataset='/PerturbedField/OutputFields/velocity_y'))                                                        
+00:19:41 DEBUG    75.989 GB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/28.8
+                            377/PerturbedField.h5'), dataset='/PerturbedField/OutputFields/velocity_z'))                                                        
+00:20:07 DEBUG    50.843 GB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/28.8
+                            377/PerturbedField.h5'), dataset='/PerturbedField/OutputFields/velocity_x'))                                                        
+00:20:33 DEBUG    63.408 GB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/28.8
+                            377/PerturbedField.h5'), dataset='/PerturbedField/OutputFields/velocity_y'))                                                        
+00:21:00 DEBUG    75.927 GB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/28.2
+                            526/PerturbedField.h5'), dataset='/PerturbedField/OutputFields/velocity_z'))                                                        
+00:21:36 DEBUG    50.730 GB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/28.2
+                            526/PerturbedField.h5'), dataset='/PerturbedField/OutputFields/velocity_x'))                                                        
+00:22:05 DEBUG    63.303 GB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/28.2
+                            526/PerturbedField.h5'), dataset='/PerturbedField/OutputFields/velocity_y'))                                                        
+00:22:50 DEBUG    75.977 GB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/27.6
+                            791/PerturbedField.h5'), dataset='/PerturbedField/OutputFields/velocity_z'))                                                        
+00:23:33 DEBUG    50.831 GB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/27.6
+                            791/PerturbedField.h5'), dataset='/PerturbedField/OutputFields/velocity_x'))                                                        
+00:23:52 DEBUG    63.404 GB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/27.6
+                            791/PerturbedField.h5'), dataset='/PerturbedField/OutputFields/velocity_y'))                                                        
+00:24:37 DEBUG    75.876 GB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/27.1
+                            167/PerturbedField.h5'), dataset='/PerturbedField/OutputFields/velocity_z'))                                                        
+00:25:16 DEBUG    50.731 GB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/27.1
+                            167/PerturbedField.h5'), dataset='/PerturbedField/OutputFields/velocity_x'))                                                        
+00:25:39 DEBUG    63.303 GB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/27.1
+                            167/PerturbedField.h5'), dataset='/PerturbedField/OutputFields/velocity_y'))                                                        
+00:26:24 DEBUG    75.926 GB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/26.5
+                            654/PerturbedField.h5'), dataset='/PerturbedField/OutputFields/velocity_z'))                                                        
+00:27:00 DEBUG    50.781 GB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/26.5
+                            654/PerturbedField.h5'), dataset='/PerturbedField/OutputFields/velocity_x'))                                                        
+00:27:36 DEBUG    63.354 GB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/26.5
+                            654/PerturbedField.h5'), dataset='/PerturbedField/OutputFields/velocity_y'))                                                        
+00:28:18 DEBUG    75.877 GB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/26.0
+                            249/PerturbedField.h5'), dataset='/PerturbedField/OutputFields/velocity_z'))                                                        
+00:28:44 DEBUG    50.731 GB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/26.0
+                            249/PerturbedField.h5'), dataset='/PerturbedField/OutputFields/velocity_x'))                                                        
+00:29:19 DEBUG    63.303 GB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/26.0
+                            249/PerturbedField.h5'), dataset='/PerturbedField/OutputFields/velocity_y'))                                                        
+00:29:53 DEBUG    75.877 GB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/25.4
+                            950/PerturbedField.h5'), dataset='/PerturbedField/OutputFields/velocity_z'))                                                        
+00:30:39 DEBUG    50.731 GB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/25.4
+                            950/PerturbedField.h5'), dataset='/PerturbedField/OutputFields/velocity_x'))                                                        
