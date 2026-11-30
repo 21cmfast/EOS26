@@ -6142,3 +6142,428 @@
 41:21:07 INFO     00.909 TB coeval 9/9 done in 16445.69s (average CPU cores: 6.18; peak RSS: 01.012 TB)                                                         
 41:21:21 DEBUG    00.577 TB gc.collect() after coeval 9/9 collected 0 objects                                                                                   
 41:21:25 INFO     00.260 GB Completed N coeval run in 148885.99s                                                                                                
+
+==== PBS output of job 184013845 (EOS26_coeval.o184013845, EOS26_coeval.e184013845), folded in by pbs_scripts/fold_pbs_output.py ====
+---- stdout not already in this log ----
+/scratch/qp00/db9528/EOS26
+21cmFAST 4.3.1 -> /scratch/qp00/db9528/venvs/EOS26-v4.3-intel/lib/python3.13/site-packages/py21cmfast/__init__.py
+py21cmfast 4.3.1: checking 485 files in /g/data/qp00/db9528/EOS26_cache
+  BrightnessTemp     ok   75   damaged    0
+  EmissivityFields   ok   75   damaged    0
+  HaloCatalog        ok   92   damaged    0
+  InitialConditions  ok    1   damaged    0
+  IonizedBox         ok   75   damaged    0
+  PerturbedField     ok   92   damaged    0
+  TsBox              ok   75   damaged    0
+no damaged files
+N is: 9, compare: 1
+────────────── compare_coeval: checks 1-2, 5-7 — coeval z=7.2367 ───────────────
+[20:06:10] [[PASS]] ✓ Check 1 : file present, size=27.000 GB
+[20:06:11] [[PASS]] ✓ Check 1 : size ratio=422 (expected≈422) OK
+           [[PASS]] ✓ Check 2 : cubic shape (1500, 1500, 1500) OK
+           [[PASS]] ✓ Check 2 : no NaN/Inf in sampled slabs
+[20:06:12] [[INFO]] · Check 5  brightness_temp: mean=6.7951  std=6.7582
+           min=0.0000  max=23.1667
+           [[PASS]] ✓ Check 5  brightness_temp: EOS mean=6.7951  test
+           mean=6.8235 (z=7.237)  rdiff=0.4%
+           [[INFO]] · Check 5  brightness_temp: EOS [0,0,:6]  = [16.6135,
+           14.0412,  0.    , 14.3259, 15.7017, 15.8924]
+           [[INFO]] · Check 5  brightness_temp: test[0,0,:6]  = [10.5511,
+           9.0591,  9.3986,  9.4607, 12.188 , 11.3747]
+           [[INFO]] · Check 6 : brightness_temp p25=-1.27  p50=5.92  p75=12.35
+           IQR=13.62 mK
+           [[PASS]] ✓ Check 6 : EOS p50=5.92 test p50=6.21  EOS IQR=13.62 test
+           IQR=13.61 (z=7.237)
+           [[PASS]] ✓ Check 1 : file present, size=54.000 GB
+           [[PASS]] ✓ Check 1 : size ratio=422 (expected≈422) OK
+           [[PASS]] ✓ Check 2 : cubic shape (1500, 1500, 1500) OK
+[20:06:13] [[PASS]] ✓ Check 2 : no NaN/Inf in sampled slabs
+           [[INFO]] · Check 5  neutral_fraction: mean=0.3954  std=0.4051
+           min=0.0000  max=0.9951
+           [[PASS]] ✓ Check 5  neutral_fraction: EOS mean=0.3954  test
+           mean=0.3966 (z=7.237)  rdiff=0.3%
+           [[INFO]] · Check 5  neutral_fraction: EOS [0,0,:6]  = [0.9089,
+           0.5449, 0.    , 0.7894, 0.7348, 0.6639]
+           [[INFO]] · Check 5  neutral_fraction: test[0,0,:6]  = [0.9632,
+           0.9752, 0.9503, 0.7303, 0.9045, 0.9122]
+           [[PASS]] ✓ Check 7 : mean x_HI=0.3954  Qin+25=0.4126  diff=-0.0172
+           (WARN > 0.05, FAIL > 0.1)
+[20:06:14] [[PASS]] ✓ Check 1 : file present, size=54.000 GB
+           [[PASS]] ✓ Check 1 : size ratio=422 (expected≈422) OK
+           [[PASS]] ✓ Check 2 : cubic shape (1500, 1500, 1500) OK
+[20:06:15] [[PASS]] ✓ Check 2 : no NaN/Inf in sampled slabs
+[20:06:16] [[INFO]] · Check 5  spin_temperature: mean=270.7788  std=28.9484
+           min=183.9576  max=2975.9988
+           [[PASS]] ✓ Check 5  spin_temperature: EOS mean=270.7788  test
+           mean=270.4756 (z=7.237)  rdiff=0.1%
+           [[INFO]] · Check 5  spin_temperature: EOS [0,0,:6]  = [272.5027,
+           280.8443, 278.3062, 275.0863, 277.1086, 279.2112]
+           [[INFO]] · Check 5  spin_temperature: test[0,0,:6]  = [246.5427,
+           242.2261, 244.9246, 251.8857, 253.4731, 252.2942]
+           [[PASS]] ✓ compare_coeval: all checks passed for coeval z=7.2367 ✓
+────────────── compare_coeval: checks 1-2, 5-7 — coeval z=7.0752 ───────────────
+[23:52:13] [[PASS]] ✓ Check 1 : file present, size=27.000 GB
+           [[PASS]] ✓ Check 1 : size ratio=422 (expected≈422) OK
+           [[PASS]] ✓ Check 2 : cubic shape (1500, 1500, 1500) OK
+[23:52:14] [[PASS]] ✓ Check 2 : no NaN/Inf in sampled slabs
+           [[INFO]] · Check 5  brightness_temp: mean=5.9301  std=6.5847
+           min=0.0000  max=24.3667
+           [[PASS]] ✓ Check 5  brightness_temp: EOS mean=5.9301  test
+           mean=5.9647 (z=7.075)  rdiff=0.6%
+           [[INFO]] · Check 5  brightness_temp: EOS [0,0,:6]  = [0., 0., 0., 0.,
+           0., 0.]
+           [[INFO]] · Check 5  brightness_temp: test[0,0,:6]  = [10.3005,
+           8.9451,  9.2605,  9.2689, 11.9014, 11.1967]
+           [[INFO]] · Check 6 : brightness_temp p25=-1.40  p50=-0.30  p75=11.79
+           IQR=13.19 mK
+           [[PASS]] ✓ Check 6 : EOS p50=-0.30 test p50=-0.29  EOS IQR=13.19 test
+           IQR=13.20 (z=7.075)
+           [[PASS]] ✓ Check 1 : file present, size=54.000 GB
+[23:52:15] [[PASS]] ✓ Check 1 : size ratio=422 (expected≈422) OK
+           [[PASS]] ✓ Check 2 : cubic shape (1500, 1500, 1500) OK
+           [[PASS]] ✓ Check 2 : no NaN/Inf in sampled slabs
+           [[INFO]] · Check 5  neutral_fraction: mean=0.3512  std=0.4006
+           min=0.0000  max=0.9945
+           [[PASS]] ✓ Check 5  neutral_fraction: EOS mean=0.3512  test
+           mean=0.3528 (z=7.075)  rdiff=0.5%
+           [[INFO]] · Check 5  neutral_fraction: EOS [0,0,:6]  = [0., 0., 0.,
+           0., 0., 0.]
+           [[INFO]] · Check 5  neutral_fraction: test[0,0,:6]  = [0.9606,
+           0.9741, 0.9487, 0.7186, 0.8982, 0.9094]
+[23:52:16] [[PASS]] ✓ Check 7 : mean x_HI=0.3512  Qin+25=0.3774  diff=-0.0263
+           (WARN > 0.05, FAIL > 0.1)
+           [[PASS]] ✓ Check 1 : file present, size=54.000 GB
+           [[PASS]] ✓ Check 1 : size ratio=422 (expected≈422) OK
+           [[PASS]] ✓ Check 2 : cubic shape (1500, 1500, 1500) OK
+           [[PASS]] ✓ Check 2 : no NaN/Inf in sampled slabs
+[23:52:17] [[INFO]] · Check 5  spin_temperature: mean=306.7676  std=31.3666
+           min=211.0894  max=3014.0154
+           [[PASS]] ✓ Check 5  spin_temperature: EOS mean=306.7676  test
+           mean=306.3490 (z=7.075)  rdiff=0.1%
+           [[INFO]] · Check 5  spin_temperature: EOS [0,0,:6]  = [308.3089,
+           317.4844, 314.5016, 310.9021, 313.3804, 315.9131]
+           [[INFO]] · Check 5  spin_temperature: test[0,0,:6]  = [279.3777,
+           274.4879, 277.4205, 285.5103, 287.1882, 285.9442]
+           [[PASS]] ✓ compare_coeval: all checks passed for coeval z=7.0752 ✓
+────────────── compare_coeval: checks 1-2, 5-7 — coeval z=6.9169 ───────────────
+[03:37:38] [[PASS]] ✓ Check 1 : file present, size=27.000 GB
+[03:37:39] [[PASS]] ✓ Check 1 : size ratio=422 (expected≈422) OK
+           [[PASS]] ✓ Check 2 : cubic shape (1500, 1500, 1500) OK
+           [[PASS]] ✓ Check 2 : no NaN/Inf in sampled slabs
+           [[INFO]] · Check 5  brightness_temp: mean=5.0762  std=6.3174
+           min=0.0000  max=23.4934
+           [[PASS]] ✓ Check 5  brightness_temp: EOS mean=5.0762  test
+           mean=5.1122 (z=6.917)  rdiff=0.7%
+           [[INFO]] · Check 5  brightness_temp: EOS [0,0,:6]  = [0., 0., 0., 0.,
+           0., 0.]
+           [[INFO]] · Check 5  brightness_temp: test[0,0,:6]  = [10.0178,
+           8.8027,  9.0952,  9.0589, 11.6076, 11.0137]
+[03:37:40] [[INFO]] · Check 6 : brightness_temp p25=-1.51  p50=-0.52  p75=10.91
+           IQR=12.42 mK
+           [[PASS]] ✓ Check 6 : EOS p50=-0.52 test p50=-0.51  EOS IQR=12.42 test
+           IQR=12.44 (z=6.917)
+[03:37:42] [[PASS]] ✓ Check 1 : file present, size=54.000 GB
+[03:37:43] [[PASS]] ✓ Check 1 : size ratio=422 (expected≈422) OK
+           [[PASS]] ✓ Check 2 : cubic shape (1500, 1500, 1500) OK
+           [[PASS]] ✓ Check 2 : no NaN/Inf in sampled slabs
+           [[INFO]] · Check 5  neutral_fraction: mean=0.3068  std=0.3915
+           min=0.0000  max=0.9939
+           [[PASS]] ✓ Check 5  neutral_fraction: EOS mean=0.3068  test
+           mean=0.3085 (z=6.917)  rdiff=0.5%
+           [[INFO]] · Check 5  neutral_fraction: EOS [0,0,:6]  = [0., 0., 0.,
+           0., 0., 0.]
+           [[INFO]] · Check 5  neutral_fraction: test[0,0,:6]  = [0.9578,
+           0.9729, 0.9472, 0.7076, 0.892 , 0.9071]
+           [[PASS]] ✓ Check 7 : mean x_HI=0.3068  Qin+25=0.3397  diff=-0.0329
+           (WARN > 0.05, FAIL > 0.1)
+           [[PASS]] ✓ Check 1 : file present, size=54.000 GB
+[03:37:44] [[PASS]] ✓ Check 1 : size ratio=422 (expected≈422) OK
+           [[PASS]] ✓ Check 2 : cubic shape (1500, 1500, 1500) OK
+           [[PASS]] ✓ Check 2 : no NaN/Inf in sampled slabs
+           [[INFO]] · Check 5  spin_temperature: mean=344.3389  std=33.9342
+           min=238.9943  max=3310.9253
+           [[PASS]] ✓ Check 5  spin_temperature: EOS mean=344.3389  test
+           mean=343.7534 (z=6.917)  rdiff=0.2%
+           [[INFO]] · Check 5  spin_temperature: EOS [0,0,:6]  = [345.7774,
+           355.8275, 352.2632, 348.3172, 351.2908, 354.2601]
+           [[INFO]] · Check 5  spin_temperature: test[0,0,:6]  = [313.3995,
+           307.9567, 311.1571, 320.4981, 322.1914, 320.8422]
+           [[PASS]] ✓ compare_coeval: all checks passed for coeval z=6.9169 ✓
+────────────── compare_coeval: checks 1-2, 5-7 — coeval z=6.7616 ───────────────
+[07:32:06] [[PASS]] ✓ Check 1 : file present, size=27.000 GB
+[07:32:07] [[PASS]] ✓ Check 1 : size ratio=422 (expected≈422) OK
+           [[PASS]] ✓ Check 2 : cubic shape (1500, 1500, 1500) OK
+           [[PASS]] ✓ Check 2 : no NaN/Inf in sampled slabs
+           [[INFO]] · Check 5  brightness_temp: mean=4.2558  std=5.9639
+           min=0.0000  max=23.7675
+           [[PASS]] ✓ Check 5  brightness_temp: EOS mean=4.2558  test
+           mean=4.2775 (z=6.762)  rdiff=0.5%
+           [[INFO]] · Check 5  brightness_temp: EOS [0,0,:6]  = [0., 0., 0., 0.,
+           0., 0.]
+           [[INFO]] · Check 5  brightness_temp: test[0,0,:6]  = [ 9.7109,
+           8.6391,  8.9263,  8.8429, 11.2929, 10.8153]
+[07:32:08] [[INFO]] · Check 6 : brightness_temp p25=-1.60  p50=-0.69  p75=9.89
+           IQR=11.48 mK
+           [[PASS]] ✓ Check 6 : EOS p50=-0.69 test p50=-0.69  EOS IQR=11.48 test
+           IQR=11.50 (z=6.762)
+           [[PASS]] ✓ Check 1 : file present, size=54.000 GB
+           [[PASS]] ✓ Check 1 : size ratio=422 (expected≈422) OK
+           [[PASS]] ✓ Check 2 : cubic shape (1500, 1500, 1500) OK
+           [[PASS]] ✓ Check 2 : no NaN/Inf in sampled slabs
+[07:32:09] [[INFO]] · Check 5  neutral_fraction: mean=0.2632  std=0.3774
+           min=0.0000  max=0.9932
+           [[PASS]] ✓ Check 5  neutral_fraction: EOS mean=0.2632  test
+           mean=0.2641 (z=6.762)  rdiff=0.4%
+           [[INFO]] · Check 5  neutral_fraction: EOS [0,0,:6]  = [0., 0., 0.,
+           0., 0., 0.]
+           [[INFO]] · Check 5  neutral_fraction: test[0,0,:6]  = [0.9548,
+           0.9716, 0.946 , 0.6972, 0.8856, 0.9053]
+           [[PASS]] ✓ Check 7 : mean x_HI=0.2632  Qin+25=0.3028  diff=-0.0396
+           (WARN > 0.05, FAIL > 0.1)
+           [[PASS]] ✓ Check 1 : file present, size=54.000 GB
+           [[PASS]] ✓ Check 1 : size ratio=422 (expected≈422) OK
+           [[PASS]] ✓ Check 2 : cubic shape (1500, 1500, 1500) OK
+           [[PASS]] ✓ Check 2 : no NaN/Inf in sampled slabs
+[07:32:10] [[INFO]] · Check 5  spin_temperature: mean=382.6881  std=36.6297
+           min=266.7886  max=3541.6926
+           [[PASS]] ✓ Check 5  spin_temperature: EOS mean=382.6881  test
+           mean=381.9222 (z=6.762)  rdiff=0.2%
+           [[INFO]] · Check 5  spin_temperature: EOS [0,0,:6]  = [384.0622,
+           395.0736, 390.9094, 386.4976, 389.8855, 393.3523]
+           [[INFO]] · Check 5  spin_temperature: test[0,0,:6]  = [347.8295,
+           341.8711, 345.383 , 356.1237, 357.7498, 356.2659]
+           [[PASS]] ✓ compare_coeval: all checks passed for coeval z=6.7616 ✓
+────────────── compare_coeval: checks 1-2, 5-7 — coeval z=6.6095 ───────────────
+[11:10:08] [[PASS]] ✓ Check 1 : file present, size=27.000 GB
+           [[PASS]] ✓ Check 1 : size ratio=422 (expected≈422) OK
+           [[PASS]] ✓ Check 2 : cubic shape (1500, 1500, 1500) OK
+[11:10:09] [[PASS]] ✓ Check 2 : no NaN/Inf in sampled slabs
+           [[INFO]] · Check 5  brightness_temp: mean=3.4956  std=5.5407
+           min=0.0000  max=24.4009
+           [[PASS]] ✓ Check 5  brightness_temp: EOS mean=3.4956  test
+           mean=3.5049 (z=6.609)  rdiff=0.3%
+           [[INFO]] · Check 5  brightness_temp: EOS [0,0,:6]  = [15.7365,  0.
+           ,  0.    ,  0.    , 13.1946,  0.    ]
+           [[INFO]] · Check 5  brightness_temp: test[0,0,:6]  = [ 9.409 ,
+           8.4726,  8.7473,  8.6442, 10.9716, 10.6103]
+[11:10:10] [[INFO]] · Check 6 : brightness_temp p25=-1.67  p50=-0.84  p75=8.22
+           IQR=9.88 mK
+           [[PASS]] ✓ Check 6 : EOS p50=-0.84 test p50=-0.83  EOS IQR=9.88 test
+           IQR=9.96 (z=6.609)
+           [[PASS]] ✓ Check 1 : file present, size=54.000 GB
+           [[PASS]] ✓ Check 1 : size ratio=422 (expected≈422) OK
+           [[PASS]] ✓ Check 2 : cubic shape (1500, 1500, 1500) OK
+           [[PASS]] ✓ Check 2 : no NaN/Inf in sampled slabs
+           [[INFO]] · Check 5  neutral_fraction: mean=0.2215  std=0.3588
+           min=0.0000  max=0.9926
+           [[PASS]] ✓ Check 5  neutral_fraction: EOS mean=0.2215  test
+           mean=0.2218 (z=6.609)  rdiff=0.1%
+           [[INFO]] · Check 5  neutral_fraction: EOS [0,0,:6]  = [0.8566, 0.
+           , 0.    , 0.    , 0.6368, 0.    ]
+           [[INFO]] · Check 5  neutral_fraction: test[0,0,:6]  = [0.9517,
+           0.9703, 0.945 , 0.6884, 0.8794, 0.9042]
+[11:10:11] [[PASS]] ✓ Check 7 : mean x_HI=0.2215  Qin+25=0.2649  diff=-0.0433
+           (WARN > 0.05, FAIL > 0.1)
+           [[PASS]] ✓ Check 1 : file present, size=54.000 GB
+           [[PASS]] ✓ Check 1 : size ratio=422 (expected≈422) OK
+           [[PASS]] ✓ Check 2 : cubic shape (1500, 1500, 1500) OK
+           [[PASS]] ✓ Check 2 : no NaN/Inf in sampled slabs
+           [[INFO]] · Check 5  spin_temperature: mean=421.7116  std=39.4408
+           min=294.2077  max=3988.1055
+           [[PASS]] ✓ Check 5  spin_temperature: EOS mean=421.7116  test
+           mean=420.7530 (z=6.609)  rdiff=0.2%
+           [[INFO]] · Check 5  spin_temperature: EOS [0,0,:6]  = [422.9015,
+           434.7308, 430.0225, 425.222 , 429.1623, 433.1465]
+           [[INFO]] · Check 5  spin_temperature: test[0,0,:6]  = [382.557 ,
+           376.0965, 379.9604, 392.3432, 393.8159, 392.1291]
+           [[PASS]] ✓ compare_coeval: all checks passed for coeval z=6.6095 ✓
+────────────── compare_coeval: checks 1-2, 5-7 — coeval z=6.4602 ───────────────
+[14:58:06] [[PASS]] ✓ Check 1 : file present, size=27.000 GB
+           [[PASS]] ✓ Check 1 : size ratio=422 (expected≈422) OK
+           [[PASS]] ✓ Check 2 : cubic shape (1500, 1500, 1500) OK
+[14:58:07] [[PASS]] ✓ Check 2 : no NaN/Inf in sampled slabs
+           [[INFO]] · Check 5  brightness_temp: mean=2.8121  std=5.0655
+           min=0.0000  max=23.1371
+           [[PASS]] ✓ Check 5  brightness_temp: EOS mean=2.8121  test
+           mean=2.7943 (z=6.460)  rdiff=0.6%
+           [[INFO]] · Check 5  brightness_temp: EOS [0,0,:6]  = [0., 0., 0., 0.,
+           0., 0.]
+           [[INFO]] · Check 5  brightness_temp: test[0,0,:6]  = [9.147 , 8.3107,
+           8.5606, 8.4558, 0.    , 0.    ]
+[14:58:08] [[INFO]] · Check 6 : brightness_temp p25=-1.72  p50=-0.95  p75=-0.17
+           IQR=1.55 mK
+           [[PASS]] ✓ Check 6 : EOS p50=-0.95 test p50=-0.95  EOS IQR=1.55 test
+           IQR=1.55 (z=6.460)
+           [[PASS]] ✓ Check 1 : file present, size=54.000 GB
+           [[PASS]] ✓ Check 1 : size ratio=422 (expected≈422) OK
+           [[PASS]] ✓ Check 2 : cubic shape (1500, 1500, 1500) OK
+           [[PASS]] ✓ Check 2 : no NaN/Inf in sampled slabs
+           [[INFO]] · Check 5  neutral_fraction: mean=0.1828  std=0.3361
+           min=0.0000  max=0.9919
+           [[PASS]] ✓ Check 5  neutral_fraction: EOS mean=0.1828  test
+           mean=0.1815 (z=6.460)  rdiff=0.7%
+           [[INFO]] · Check 5  neutral_fraction: EOS [0,0,:6]  = [0., 0., 0.,
+           0., 0., 0.]
+           [[INFO]] · Check 5  neutral_fraction: test[0,0,:6]  = [0.9486,
+           0.9689, 0.9444, 0.681 , 0.    , 0.    ]
+[14:58:09] [[PASS]] ✓ Check 7 : mean x_HI=0.1828  Qin+25=0.2276  diff=-0.0448
+           (WARN > 0.05, FAIL > 0.1)
+[14:58:17] [[PASS]] ✓ Check 1 : file present, size=54.000 GB
+           [[PASS]] ✓ Check 1 : size ratio=422 (expected≈422) OK
+           [[PASS]] ✓ Check 2 : cubic shape (1500, 1500, 1500) OK
+           [[PASS]] ✓ Check 2 : no NaN/Inf in sampled slabs
+[14:58:18] [[INFO]] · Check 5  spin_temperature: mean=461.2487  std=42.3364
+           min=321.1912  max=4295.6108
+           [[PASS]] ✓ Check 5  spin_temperature: EOS mean=461.2487  test
+           mean=460.1018 (z=6.460)  rdiff=0.2%
+           [[INFO]] · Check 5  spin_temperature: EOS [0,0,:6]  = [462.5052,
+           475.7263, 470.2163, 464.8711, 469.319 , 473.8326]
+           [[INFO]] · Check 5  spin_temperature: test[0,0,:6]  = [417.506 ,
+           410.5555, 414.7535, 428.8482, 430.1056, 428.2887]
+           [[PASS]] ✓ compare_coeval: all checks passed for coeval z=6.4602 ✓
+────────────── compare_coeval: checks 1-2, 5-7 — coeval z=6.3140 ───────────────
+[19:09:55] [[PASS]] ✓ Check 1 : file present, size=27.000 GB
+           [[PASS]] ✓ Check 1 : size ratio=422 (expected≈422) OK
+           [[PASS]] ✓ Check 2 : cubic shape (1500, 1500, 1500) OK
+[19:09:56] [[PASS]] ✓ Check 2 : no NaN/Inf in sampled slabs
+           [[INFO]] · Check 5  brightness_temp: mean=2.2119  std=4.5553
+           min=0.0000  max=21.2979
+           [[PASS]] ✓ Check 5  brightness_temp: EOS mean=2.2119  test
+           mean=2.1922 (z=6.314)  rdiff=0.9%
+           [[INFO]] · Check 5  brightness_temp: EOS [0,0,:6]  = [0., 0., 0., 0.,
+           0., 0.]
+           [[INFO]] · Check 5  brightness_temp: test[0,0,:6]  = [0., 0., 0., 0.,
+           0., 0.]
+[19:09:57] [[INFO]] · Check 6 : brightness_temp p25=-1.77  p50=-1.04  p75=-0.31
+           IQR=1.46 mK
+           [[PASS]] ✓ Check 6 : EOS p50=-1.04 test p50=-1.04  EOS IQR=1.46 test
+           IQR=1.46 (z=6.314)
+[19:10:31] [[PASS]] ✓ Check 1 : file present, size=54.000 GB
+           [[PASS]] ✓ Check 1 : size ratio=422 (expected≈422) OK
+           [[PASS]] ✓ Check 2 : cubic shape (1500, 1500, 1500) OK
+[19:10:32] [[PASS]] ✓ Check 2 : no NaN/Inf in sampled slabs
+           [[INFO]] · Check 5  neutral_fraction: mean=0.1475  std=0.3098
+           min=0.0000  max=0.9913
+           [[PASS]] ✓ Check 5  neutral_fraction: EOS mean=0.1475  test
+           mean=0.1460 (z=6.314)  rdiff=1.0%
+           [[INFO]] · Check 5  neutral_fraction: EOS [0,0,:6]  = [0., 0., 0.,
+           0., 0., 0.]
+           [[INFO]] · Check 5  neutral_fraction: test[0,0,:6]  = [0., 0., 0.,
+           0., 0., 0.]
+           [[PASS]] ✓ Check 7 : mean x_HI=0.1475  Qin+25=0.1925  diff=-0.0450
+           (WARN > 0.05, FAIL > 0.1)
+           [[PASS]] ✓ Check 1 : file present, size=54.000 GB
+           [[PASS]] ✓ Check 1 : size ratio=422 (expected≈422) OK
+           [[PASS]] ✓ Check 2 : cubic shape (1500, 1500, 1500) OK
+[19:10:33] [[PASS]] ✓ Check 2 : no NaN/Inf in sampled slabs
+           [[INFO]] · Check 5  spin_temperature: mean=501.1335  std=45.2835
+           min=347.8419  max=4855.6104
+           [[PASS]] ✓ Check 5  spin_temperature: EOS mean=501.1335  test
+           mean=499.8117 (z=6.314)  rdiff=0.3%
+           [[INFO]] · Check 5  spin_temperature: EOS [0,0,:6]  = [502.4858,
+           516.4343, 510.4779, 504.7307, 509.8121, 515.1469]
+           [[INFO]] · Check 5  spin_temperature: test[0,0,:6]  = [452.3451,
+           444.8851, 449.3578, 465.3665, 466.3528, 464.4486]
+           [[PASS]] ✓ compare_coeval: all checks passed for coeval z=6.3140 ✓
+────────────── compare_coeval: checks 1-2, 5-7 — coeval z=6.1706 ───────────────
+[23:22:15] [[PASS]] ✓ Check 1 : file present, size=27.000 GB
+           [[PASS]] ✓ Check 1 : size ratio=422 (expected≈422) OK
+           [[PASS]] ✓ Check 2 : cubic shape (1500, 1500, 1500) OK
+[23:22:16] [[PASS]] ✓ Check 2 : no NaN/Inf in sampled slabs
+           [[INFO]] · Check 5  brightness_temp: mean=1.7070  std=4.0366
+           min=0.0000  max=21.5993
+           [[PASS]] ✓ Check 5  brightness_temp: EOS mean=1.7070  test
+           mean=1.6752 (z=6.171)  rdiff=1.9%
+           [[INFO]] · Check 5  brightness_temp: EOS [0,0,:6]  = [0., 0., 0., 0.,
+           0., 0.]
+           [[INFO]] · Check 5  brightness_temp: test[0,0,:6]  = [0., 0., 0., 0.,
+           0., 0.]
+           [[INFO]] · Check 6 : brightness_temp p25=-1.81  p50=-1.11  p75=-0.42
+           IQR=1.39 mK
+[23:22:17] [[PASS]] ✓ Check 6 : EOS p50=-1.11 test p50=-1.12  EOS IQR=1.39 test
+           IQR=1.38 (z=6.171)
+           [[PASS]] ✓ Check 1 : file present, size=54.000 GB
+           [[PASS]] ✓ Check 1 : size ratio=422 (expected≈422) OK
+           [[PASS]] ✓ Check 2 : cubic shape (1500, 1500, 1500) OK
+           [[PASS]] ✓ Check 2 : no NaN/Inf in sampled slabs
+           [[INFO]] · Check 5  neutral_fraction: mean=0.1167  std=0.2813
+           min=0.0000  max=0.9906
+           [[PASS]] ✓ Check 5  neutral_fraction: EOS mean=0.1167  test
+           mean=0.1143 (z=6.171)  rdiff=2.1%
+           [[INFO]] · Check 5  neutral_fraction: EOS [0,0,:6]  = [0., 0., 0.,
+           0., 0., 0.]
+           [[INFO]] · Check 5  neutral_fraction: test[0,0,:6]  = [0., 0., 0.,
+           0., 0., 0.]
+[23:22:18] [[PASS]] ✓ Check 7 : mean x_HI=0.1167  Qin+25=0.1625  diff=-0.0459
+           (WARN > 0.05, FAIL > 0.1)
+           [[PASS]] ✓ Check 1 : file present, size=54.000 GB
+           [[PASS]] ✓ Check 1 : size ratio=422 (expected≈422) OK
+           [[PASS]] ✓ Check 2 : cubic shape (1500, 1500, 1500) OK
+[23:22:19] [[PASS]] ✓ Check 2 : no NaN/Inf in sampled slabs
+           [[INFO]] · Check 5  spin_temperature: mean=541.1173  std=48.1624
+           min=374.2543  max=5912.5576
+           [[PASS]] ✓ Check 5  spin_temperature: EOS mean=541.1173  test
+           mean=539.5867 (z=6.171)  rdiff=0.3%
+           [[INFO]] · Check 5  spin_temperature: EOS [0,0,:6]  = [542.6146,
+           557.4715, 550.8096, 544.6428, 550.4218, 556.7399]
+           [[INFO]] · Check 5  spin_temperature: test[0,0,:6]  = [487.2764,
+           479.3388, 484.0829, 502.192 , 502.7923, 500.7709]
+           [[PASS]] ✓ compare_coeval: all checks passed for coeval z=6.1706 ✓
+────────────── compare_coeval: checks 1-2, 5-7 — coeval z=6.0300 ───────────────
+[03:56:21] [[PASS]] ✓ Check 1 : file present, size=27.000 GB
+[03:56:22] [[PASS]] ✓ Check 1 : size ratio=422 (expected≈422) OK
+           [[PASS]] ✓ Check 2 : cubic shape (1500, 1500, 1500) OK
+[03:56:23] [[PASS]] ✓ Check 2 : no NaN/Inf in sampled slabs
+           [[INFO]] · Check 5  brightness_temp: mean=1.2896  std=3.5236
+           min=0.0000  max=21.7533
+           [[PASS]] ✓ Check 5  brightness_temp: EOS mean=1.2896  test
+           mean=1.2827 (z=6.030)  rdiff=0.5%
+           [[INFO]] · Check 5  brightness_temp: EOS [0,0,:6]  = [0., 0., 0., 0.,
+           0., 0.]
+           [[INFO]] · Check 5  brightness_temp: test[0,0,:6]  = [0., 0., 0., 0.,
+           0., 0.]
+[03:56:24] [[INFO]] · Check 6 : brightness_temp p25=-1.83  p50=-1.17  p75=-0.50
+           IQR=1.33 mK
+           [[PASS]] ✓ Check 6 : EOS p50=-1.17 test p50=-1.17  EOS IQR=1.33 test
+           IQR=1.33 (z=6.030)
+           [[PASS]] ✓ Check 1 : file present, size=54.000 GB
+           [[PASS]] ✓ Check 1 : size ratio=422 (expected≈422) OK
+           [[PASS]] ✓ Check 2 : cubic shape (1500, 1500, 1500) OK
+           [[PASS]] ✓ Check 2 : no NaN/Inf in sampled slabs
+           [[INFO]] · Check 5  neutral_fraction: mean=0.0903  std=0.2515
+           min=0.0000  max=0.9899
+           [[PASS]] ✓ Check 5  neutral_fraction: EOS mean=0.0903  test
+           mean=0.0894 (z=6.030)  rdiff=1.0%
+           [[INFO]] · Check 5  neutral_fraction: EOS [0,0,:6]  = [0., 0., 0.,
+           0., 0., 0.]
+           [[INFO]] · Check 5  neutral_fraction: test[0,0,:6]  = [0., 0., 0.,
+           0., 0., 0.]
+[03:56:25] [[PASS]] ✓ Check 7 : mean x_HI=0.0903  Qin+25=0.1332  diff=-0.0429
+           (WARN > 0.05, FAIL > 0.1)
+           [[PASS]] ✓ Check 1 : file present, size=54.000 GB
+           [[PASS]] ✓ Check 1 : size ratio=422 (expected≈422) OK
+           [[PASS]] ✓ Check 2 : cubic shape (1500, 1500, 1500) OK
+           [[PASS]] ✓ Check 2 : no NaN/Inf in sampled slabs
+[03:56:26] [[INFO]] · Check 5  spin_temperature: mean=581.4894  std=50.9174
+           min=400.2235  max=5171.7427
+           [[PASS]] ✓ Check 5  spin_temperature: EOS mean=581.4894  test
+           mean=579.7217 (z=6.030)  rdiff=0.3%
+           [[INFO]] · Check 5  spin_temperature: EOS [0,0,:6]  = [582.747 ,
+           598.4639, 590.791 , 584.2394, 590.7202, 597.8051]
+           [[INFO]] · Check 5  spin_temperature: test[0,0,:6]  = [522.1124,
+           513.7335, 518.8269, 539.3659, 539.4616, 537.275 ]
+           [[PASS]] ✓ compare_coeval: all checks passed for coeval z=6.0300 ✓
+                                                        day,
+                                                        17:0…
+---- PBS resource summary ----
+======================================================================================
+                  Resource Usage on 2026-11-28 03:57:07:
+   Job Id:             184013845.gadi-pbs
+   Project:            qp00
+   Exit Status:        0
+   Service Units:      4972.70
+   NCPUs Requested:    24                  CPU Time Used: 250:47:27       
+   Memory Requested:   1.42TB                Memory Used: 1.42TB          
+   Walltime Requested: 48:00:00            Walltime Used: 41:26:21        
+   JobFS Requested:    500.0MB                JobFS Used: 0B              
+======================================================================================
