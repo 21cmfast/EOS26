@@ -1,25 +1,32 @@
-"""Distribution of the gas temperature (neutral and ionised gas) of an EOS26 run at every node redshift.
+"""Distribution of the gas temperature of an EOS26 run at every node redshift, for fully ionised, neutral and
+partially ionised cells.
 
     source envs/use.sh v4.3_post
     EOS26_TEMPLATE=EOS26_earlyEoR python postprocess/gas_temperature.py
     python postprocess/gas_temperature.py --test --planes 200
 
 EOS26 runs with MINIMIZE_MEMORY, so its IonizedBox has no kinetic_temperature (the temperature of all the
-gas, ionised included); the TsBox has only that of the neutral IGM. This script rebuilds it from the cached
-boxes of each node redshift as 21cmFAST's IonisationBox.c computes it (with USE_TS_FLUCT):
-  * fully ionised cells (z_reion > 0, x_HI = 0): ComputeFullyIonizedTemperature(z_reion, z, delta, T_RE)
-    (thermochem.c; McQuinn 2015, Eq. 6), at least the neutral-gas T_K of the cell;
-  * all other cells: T_K x + T_RE (1 - x), with x the neutral fraction before the X-ray ionisation is
-    taken off. 21cmFAST subtracts the X-ray x_e filtered on the smallest scale; here x = x_HI + x_e of
-    the cell (TsBox xray_ionised_fraction), clipped to [0, 1].
+gas, ionised included); the TsBox has only that of the neutral IGM. 21cmFAST's IonisationBox.c (with
+USE_TS_FLUCT) gives each cell the mean temperature of its two gas phases:
+  * fully ionised cells (z_reion > 0, x_HI = 0): ionised gas only, at ComputeFullyIonizedTemperature(z_reion,
+    z, delta, T_RE) (thermochem.c; McQuinn 2015, Eq. 6), at least the neutral-gas T_K of the cell;
+  * all other cells: T_K x + T_RE (1 - x), i.e. a volume fraction x of neutral gas at T_K and 1 - x of
+    ionised gas at T_RE, with x the neutral fraction before the X-ray ionisation is taken off. 21cmFAST
+    subtracts the X-ray x_e filtered on the smallest scale; here x = x_HI + x_e of the cell (TsBox
+    xray_ionised_fraction), clipped to [0, 1].
+In nearly neutral cells this mean is set by the few per cent of ionised gas at T_RE, so the histograms give
+neutral cells (x_HI >= NEUTRAL, as the neutral-IGM averages of 21cmEMU, Breitman et al. 2024) the temperature of
+their neutral gas, T_K. The phases are PHASES: fully ionised cells (their 21cmFAST temperature), neutral cells
+(T_K) and partially ionised cells (the rest; their 21cmFAST temperature, the mean of both phases).
 It reads the first --planes planes of the box (default 20: 4.5e7 cells at HII_DIM = 1500) of the IonizedBox
 (neutral_fraction, z_reion), PerturbedField (density) and TsBox (kinetic_temp_neutral, xray_ionised_fraction)
 and writes <cache>/gas_temperature.npz (or --out) with
     z              node redshifts
     logT_edges     log10 T [K] bin edges (0.02 dex, 0 to 5)
     logrho_edges   log10(1 + delta) bin edges (0.02 dex, -1.5 to 1.5)
-    counts         cells per redshift, log T bin and log(1 + delta) bin, (n_z, n_T, n_rho)
-    mean_T         mean temperature of the slab cells [K]
+    phases         PHASES: fully ionised, neutral, partially ionised
+    counts         cells per redshift, phase, log T bin and log(1 + delta) bin, (n_z, 3, n_T, n_rho)
+    mean_T         mean temperature of the slab cells [K] (as 21cmFAST's kinetic_temperature)
     x_HI           mean neutral fraction of the slab cells
     T_RE, planes, HII_DIM
 """
@@ -39,6 +46,8 @@ LOGT_EDGES = np.round(np.arange(0.0, 5.0001, 0.02), 2)
 LOGRHO_EDGES = np.round(np.arange(-1.5, 1.5001, 0.02), 2)
 MIN_DENSITY_LOW_LIMIT = 9e-8  # thermochem.c
 TINY = 1e-30  # Constants.h
+PHASES = ("fully ionised", "neutral", "partially ionised")
+NEUTRAL = 0.95  # x_HI of the cells counted as neutral (21cmEMU, Breitman et al. 2024)
 
 
 def fully_ionised_temperature(z_re, z, delta, t_re):
@@ -56,13 +65,13 @@ def fully_ionised_temperature(z_re, z, delta, t_re):
 
 
 def gas_temperature(x_hi, z_reion, delta, t_k, x_e, z, t_re):
-    """The temperature of all the gas in each cell, as 21cmFAST's IonisationBox.c (see the module docstring)."""
+    """The temperature of each cell as 21cmFAST's IonisationBox.c (see the module docstring), and its phase
+    (index into PHASES)."""
     x = np.clip(x_hi + x_e, 0.0, 1.0)
-    partial = t_k * x + t_re * (1 - x)
+    t = t_k * x + t_re * (1 - x)
     full = (z_reion > 0) & (x_hi < TINY)
-    t = partial
     t[full] = np.maximum(fully_ionised_temperature(z_reion[full], z, delta[full], t_re), t_k[full])
-    return t
+    return t, np.where(full, 0, np.where(x_hi >= NEUTRAL, 1, 2))
 
 
 def main():
@@ -89,22 +98,25 @@ def main():
         with h5py.File(getattr(run, kind)[z], "r") as f:
             return f[kind]["OutputFields"][field][: args.planes].astype(np.float64)
 
-    counts = np.zeros((len(zs), LOGT_EDGES.size - 1, LOGRHO_EDGES.size - 1), np.int64)
+    counts = np.zeros((len(zs), len(PHASES), LOGT_EDGES.size - 1, LOGRHO_EDGES.size - 1), np.int32)
     mean_t, mean_x = np.zeros(len(zs)), np.zeros(len(zs))
     for i, z in enumerate(zs):
         x_hi, z_reion = read("IonizedBox", z, "neutral_fraction"), read("IonizedBox", z, "z_reion")
         delta = read("PerturbedField", z, "density")
         t_k, x_e = read("TsBox", z, "kinetic_temp_neutral"), read("TsBox", z, "xray_ionised_fraction")
-        t = gas_temperature(x_hi, z_reion, delta, t_k, x_e, z, t_re)
-        counts[i] = np.histogram2d(np.log10(t).ravel(), np.log10(1 + delta).ravel(), [LOGT_EDGES, LOGRHO_EDGES])[0]
+        t, phase = gas_temperature(x_hi, z_reion, delta, t_k, x_e, z, t_re)
+        t_phase = np.where(phase == 1, t_k, t)  # neutral cells: their neutral gas
+        for k in range(len(PHASES)):
+            sel = phase == k
+            counts[i, k] = np.histogram2d(np.log10(t_phase[sel]), np.log10(1 + delta[sel]), [LOGT_EDGES, LOGRHO_EDGES])[0]
         mean_t[i], mean_x[i] = t.mean(), x_hi.mean()
         print(f"[{time.time() - t0:7.1f} s] z = {z:6.3f}: x_HI = {mean_x[i]:.3f}, mean T = {mean_t[i]:9.1f} K, "
-              f"{counts[i].sum()} of {t.size} cells in the bins", flush=True)
+              f"{counts[i].sum()} of {x_hi.size} cells in the bins", flush=True)
 
     out = Path(args.out) if args.out else Path(cache_dir) / "gas_temperature.npz"
     tmp = out.with_name(out.name + ".part")
     with open(tmp, "wb") as fh:
-        np.savez(fh, z=zs, logT_edges=LOGT_EDGES, logrho_edges=LOGRHO_EDGES, counts=counts, mean_T=mean_t,
+        np.savez(fh, z=zs, phases=PHASES, logT_edges=LOGT_EDGES, logrho_edges=LOGRHO_EDGES, counts=counts, mean_T=mean_t,
                  x_HI=mean_x, T_RE=t_re, planes=args.planes, HII_DIM=inputs.simulation_options.HII_DIM)
     tmp.rename(out)
     print(f"[{time.time() - t0:7.1f} s] wrote {out}")

@@ -8,8 +8,12 @@ arc    The angular plane (the lightcone on the equator of the observer at the bo
        drawn to scale: the distance from the observer is the comoving distance, from z = 5
        (7.95 cGpc) to z = 35 (11.78 cGpc), and the angle on the page is the longitude. The
        --width degrees around longitude 0 (the centre of the HEALPix patch) are split into one
-       sector per quantity. Input: <lightcone dir>/angular_plane/<quantity>.h5.
-       Output: plots/arc_<run>.{png,pdf}.
+       sector per quantity. The page ends --crop cGpc below the arc's ends (the observer is not
+       drawn); a small to-scale map of the observable Universe (top left) shows where the arc is.
+       Inside the arc, the whole sky of --sky-quantity at --sky-z (Mollweide, HEALPix N_side 1024)
+       with, at its centre, a lens: --sky-zoom degrees of the patch (N_side 4096) enlarged, both in
+       the colours of that quantity's sector; a yellow line marks that redshift on the arc. Input: <lightcone dir>/angular_plane/<quantity>.h5 and, for the
+       sky, figure_data.h5 (postprocess/export_figure_data.py). Output: plots/arc_<run>.{png,pdf}.
 bands  One plane of the rectilinear lightcone of each quantity (box cells x = 0, the first
        --band-width cMpc in y), z = 5-35 from left to right. Input: rect/<quantity> of
        <lightcone dir>/figure_data.h5 (postprocess/export_figure_data.py).
@@ -19,6 +23,10 @@ eor    Full width: the neutral fraction with the observations and the Qin et al.
 global21  Full width, 1 x 2: the mean 21-cm brightness temperature, with the 16-84 and 2.5-97.5 percentiles
        of the angular-plane cells, and the 21-cm power at k = 0.1/cMpc (power_spectra/ of
        postprocess/power_spectra.py). Output: plots/global21_<run>.{png,pdf}.
+thermal  Full width: violins of the temperature of all the gas (the cells of <cache>/gas_temperature.npz of
+       postprocess/gas_temperature.py) at --violin-z, with the temperature at the mean density of the fully
+       ionised and the neutral (x_HI >= 0.95) cells at every node, T_CMB and the Lya-forest T_0 of Gaikwad et al. (2020).
+       Output: plots/thermal_<run>.{png,pdf}.
        Both vs z, for both EOS26 runs (fiducial and early EoR; see eos26_runs for where the fiducial curves
        come from until its lightcones exist), EOS21 (plots/EOS21) and EOS16 (plots/EOS16, 1024^3 runs). Means
        are box means at the node redshifts (global_mean of the angular-plane stores). They read the runs'
@@ -80,10 +88,10 @@ SPEC = {
 # colour bar's tick labels (with the colour bar, on the other side) (log quantities are labelled
 # with their values, not their logarithms)
 ARC_NAME = {"density": "Density\n" r"$1+\delta$", "sfrd_acg": "Star formation\n" r"[$M_\odot$ yr$^{-1}$ cMpc$^{-3}$]",
-            "J_21_LW": "Lyman–Werner\n" r"$J_{\rm LW,21}$", "kinetic_temp_neutral": "Gas temperature\n[K]",
+            "J_21_LW": "Lyman–Werner\n" r"$J_{\rm LW,21}$", "kinetic_temp_neutral": "Neutral-gas temperature\n[K]",
             "spin_temperature": "Spin temperature\n[K]", RSD: "21-cm signal\n[mK]", "brightness_temp": "21-cm signal\n[mK]",
             "neutral_fraction": "Neutral fraction"}
-ARC = ["density", "sfrd_acg", "J_21_LW", "kinetic_temp_neutral", RSD, "neutral_fraction"]
+ARC = ["density", "sfrd_acg", "kinetic_temp_neutral", RSD, "neutral_fraction"]
 BANDS = ["density", "los_velocity", "sfrd_acg", "sfrd_mcg", "n_ion", "xray_emissivity", "J_21_LW",
          "ionisation_rate_G12", "kinetic_temp_neutral", "spin_temperature", "neutral_fraction",
          "cumulative_recombinations", "brightness_temp", RSD]
@@ -206,7 +214,7 @@ def arc(args):
         pt = 2 * x_max / (W * 72)
         x_max = rings(pt)[-1] * np.sin(half) + 0.5
     rn, rb0, rb1, r_u, r_top = rings(pt)
-    y_lo, y_hi = -0.15 - 2.2 * FS["note"] * pt, r_top  # down to the observer at (0, 0) and its label
+    y_lo, y_hi = r_in * np.cos(half) - args.crop, r_top  # down to just below the edge labels
     nx = args.pixels
     px = 2 * x_max / nx
     ny = int(np.ceil((y_hi - y_lo) / px))
@@ -252,22 +260,8 @@ def arc(args):
 
     # ------------------------------------------------------------------ figure
     ax_h = W * (y_hi - y_lo) / (2 * x_max)
-    # the full sky and the patch below, if export_figure_data.py's file is there
-    fd = lightcone_dir(args) / "figure_data.h5"
-    sky = None
-    if args.sky and fd.exists():
-        sky = h5py.File(fd, "r")
-        if f"healpix/{args.sky_quantity}" not in sky:
-            print(f"{fd.name} has no healpix/{args.sky_quantity}; no sky maps")
-            sky.close()
-            sky = None
-    elif args.sky:
-        print(f"no {fd}: no sky maps")
-    sky_in = (args.fig_width - 1.5) / 3  # height of the sky maps (Mollweide 2:1, square zoom)
-    sky_h = sky_in + 0.85 if sky is not None else 0
-    H = ax_h + sky_h
-    fig = plt.figure(figsize=(W, H))
-    ax = fig.add_axes([0, 1 - ax_h / H, 1, ax_h / H])
+    fig = plt.figure(figsize=(W, ax_h))
+    ax = fig.add_axes([0, 0, 1, 1])
     # square pixels: the image is ny whole pixels tall, so it may reach below y_lo by less than one
     ax.imshow(img, extent=[-x_max, x_max, y_hi - ny * px, y_hi], interpolation="nearest", origin="upper",
               rasterized=True)
@@ -285,8 +279,6 @@ def arc(args):
         ax.plot(r * np.sin(t), r * np.cos(t), color="w", lw=0.4, alpha=0.6, ls=(0, (4, 3)))
     for e in np.radians(edges[[0, -1]]):
         ax.plot([r_in * np.sin(e), r_out * np.sin(e)], [r_in * np.cos(e), r_out * np.cos(e)], color="k", lw=0.6)
-    for e in np.radians(edges):  # the lightcones meet at the observer (z < 5 is not simulated)
-        ax.plot([0, r_in * np.sin(e)], [0, r_in * np.cos(e)], color="0.6", lw=0.5, zorder=0)
 
     def edge_ticks(a_deg, side, ticks, title):
         """Ticks on the left (side -1) or right (+1) edge: (radius, label) pairs; title along the edge."""
@@ -301,16 +293,6 @@ def arc(args):
         ax.text(*p, title, ha="center", va="center", rotation=90 - a_deg - (180 if side < 0 else 0), fontsize=FS["title"])
 
     edge_ticks(edges[0], -1, [(r_of_z(z), f"{z:g}") for z in (5, 6, 8, 10, 15, 35)], "Redshift")
-    # graduations of the comoving distance on the two outer lines below z = 5: every 1 cGpc, labelled every 2
-    for a_deg, side in ((edges[0], -1), (edges[-1], 1)):
-        a = np.radians(a_deg)
-        nrm = side * np.array([np.cos(a), -np.sin(a)])
-        for r in np.arange(1, r_in - 0.2):
-            q = np.array([r * np.sin(a), r * np.cos(a)])
-            ax.plot(*np.c_[q, q + (3 if r % 2 == 0 else 2) * pt * nrm], color="0.35", lw=0.6)
-            if r % 2 == 0:
-                ax.text(*(q + 5 * pt * nrm), f"{r:g}" + (" cGpc" if r + 2 > r_in - 0.2 else ""),
-                        ha="right" if side < 0 else "left", va="center", fontsize=FS["tick"], color="0.35")
     edge_ticks(edges[-1], 1, [(r_of_z(NU21 / nu - 1), f"{nu}") for nu in (50, 100, 150, 200)],
                "Frequency [MHz]")
     # each sector: a curved colour bar with its tick labels and units on one side, the name on the other
@@ -337,23 +319,25 @@ def arc(args):
         curved_text(ax, names[i][0], r_name(size_n), m, size_n)
         if names[i][1]:
             curved_text(ax, names[i][1], r_u, m, size_u[i])
-    # inside: the box size, and the observer
-    yc = 0.45 * r_in
+    # the box size (top right), the sky inside the arc, and where the arc is in the observable Universe (top left)
     L = args.box / 1e3
-    ax.plot([-L / 2, L / 2], [yc, yc], color="k", lw=1.2, solid_capstyle="butt")
-    ax.text(0, yc + 0.15, f"Box size, {L:g} cGpc", ha="center", va="bottom", fontsize=FS["note"],
-            bbox=dict(facecolor="w", edgecolor="none", pad=0.6))
-    ax.plot(0, 0, "o", color="k", ms=3)
-    ax.text(0, -0.15, "Observer", ha="center", va="top", fontsize=FS["note"])
-
-    if sky is not None:
-        sky_row(fig, plt, sky, args, y_top=(H - ax_h) / H, height=sky_h / H)
+    xb, yb = x_max - 0.3, y_hi - 0.6
+    ax.plot([xb - L, xb], [yb, yb], color="k", lw=1.2, solid_capstyle="butt")
+    ax.text(xb, yb - 0.12, f"Box size, {L:g} cGpc", ha="right", va="top", fontsize=FS["note"])
+    fd = lightcone_dir(args) / "figure_data.h5"
+    if args.sky and fd.exists():
+        sky_inside(ax, args, fd, r_u - 0.45, r_of_z, edges)
+    elif args.sky:
+        print(f"no {fd}: no sky")
+    scale_map(fig, args, r_in, r_out, dist[-1], zs[-1])
     out = Path(args.out) if args.out else REPO / "plots" / f"arc_{args.run}"
     for ext in ("png", "pdf"):
         fig.savefig(out.with_suffix(f".{ext}"), dpi=args.dpi)
     print(f"wrote {out}.png/.pdf ({time.time() - t0:.0f} s)")
 
 
+YELLOW = "#ffd54f"  # the sky's redshift on the arc and the angular plane on the sky
+COSMO = dict(H0=67.66, Om0=0.30964144154550644, Ob0=0.04897468161869667)  # EOS26 (Planck 2018, m_nu 0.06 eV)
 LIN_TICKS = {"neutral_fraction": [0, 0.5, 1], RSD: [-100, -50, 0], "brightness_temp": [-100, -50, 0],
              "cumulative_recombinations": [0, 1, 2, 3], "los_velocity": [-400, 0, 400]}
 
@@ -434,78 +418,86 @@ def curved_colour_bar(ax, q, cm, norm, a0, a1, r0, r1, n=256, inside=False):
                 rotation=-np.degrees(aa), rotation_mode="anchor", fontsize=size)
 
 
-def sky_row(fig, plt, f, args, y_top, height):
-    """Full sky (Mollweide, Nside 1024) and the centre of the patch (gnomonic, Nside 4096) of one
-    quantity at the slice nearest to --sky-z, with the angular plane (the equator) marked."""
+def sky_inside(ax, args, path, top, r_of_z, edges):
+    """Inside the arc, below the page height top: the whole sky of args.sky_quantity at the exported slice nearest
+    args.sky_z (Mollweide, its half-width args.sky_size on the page) and, at its centre, a lens: args.sky_zoom
+    degrees of the patch (gnomonic) enlarged in a disc of radius args.lens; both in the colours of that quantity's
+    sector. Yellow: the redshift of the sky on the arc. For the
+    21-cm signal with RSDs, the patch has only brightness_temp (no velocity terms) for the lens."""
     import healpy as hp
 
     q = args.sky_quantity
-    zsl = f["slice_redshift"][:]
-    i = int(np.argmin(np.abs(zsl - args.sky_z)))
-    z = zsl[i]
-    full = f[f"healpix/{q}"][i].astype(np.float64)
-    patch, pix = f[f"patch/{q}"][i].astype(np.float64), f["patch/pixels"][:]
-    nside_p = int(f.attrs["patch_nside"])
+    with h5py.File(path, "r") as f:
+        zsl = f["slice_redshift"][:]
+        i = int(np.argmin(np.abs(zsl - args.sky_z)))
+        z = float(zsl[i])
+        full = f[f"healpix/{q}"][i].astype(np.float64)
+        qp = q if f"patch/{q}" in f else "brightness_temp"
+        patch, pix = f[f"patch/{qp}"][i].astype(np.float64), f["patch/pixels"][:]
+        nside_p = int(f.attrs["patch_nside"])
     cm, norm, transform = colour_scale(q, full)
-    W = fig.get_figwidth()
-    Hf = fig.get_figheight()
-    h_in = height * Hf - 0.85  # the maps' height; the rest for the titles and labels
-    # Mollweide
+    cm = cm.with_extremes(bad="none")
+    a = args.sky_size
+    yc = top - a / 2
     mw = hp.projector.MollweideProj(xsize=1600)
     img = mw.projmap(full, lambda x, y, zz: hp.vec2pix(hp.npix2nside(full.size), x, y, zz))
-    w_m = 2 * h_in
-    y0 = y_top - (h_in + 0.35) / Hf
-    axm = fig.add_axes([0.03, y0, w_m / W, h_in / Hf])
-    axm.imshow(transform(np.where(np.isfinite(img) & (img > -1e30), img, np.nan)), cmap=cm.with_extremes(bad="none"),
-               norm=norm,
-               origin="lower", extent=[-2, 2, -1, 1], interpolation="nearest", rasterized=True)
-    axm.set_xlim(-2.02, 2.02)
-    axm.set_ylim(-1.01, 1.01)
-    axm.axis("off")
-    # the equator = the angular plane; the arc's longitudes in bold; the patch outline
-    lon = np.linspace(-180, 180, 721)
-    x, y = mw.ang2xy(lon, np.zeros_like(lon), lonlat=True)
-    axm.plot(x, y, color="w", lw=0.5, alpha=0.8)
-    lw_ = np.linspace(-args.width / 2, args.width / 2, 200)
-    x, y = mw.ang2xy(lw_, np.zeros_like(lw_), lonlat=True)
-    axm.plot(x, y, color="#ffd54f", lw=1.6)
+    img = np.where(np.isfinite(img) & (img > -1e30), img, np.nan)
+    ax.imshow(transform(img), cmap=cm, norm=norm, origin="lower", extent=[-a, a, yc - a / 2, yc + a / 2],
+              interpolation="nearest", rasterized=True, zorder=3)
     t = np.linspace(0, 2 * np.pi, 400)
-    R = np.radians(45)
-    vx, vy, vz = np.full_like(t, np.cos(R)), np.sin(R) * np.cos(t), np.sin(R) * np.sin(t)  # circle of 45 deg around (1, 0, 0)
-    th, ph = hp.vec2ang(np.c_[vx, vy, vz])
-    x, y = mw.ang2xy(th, ph)
-    axm.plot(x, y, color="w", lw=0.6, ls="--")
-    axm.text(0, -1.08, f"full sky, $N_{{\\rm side}}={hp.npix2nside(full.size)}$, $z={z:.2f}$", ha="center",
-             va="top", fontsize=8.5)
-    # gnomonic zoom on the patch centre
-    side = args.sky_zoom  # deg
-    npx = 900
-    gx = np.linspace(-side / 2, side / 2, npx)
-    GX, GY = np.meshgrid(np.radians(gx), np.radians(gx))
-    vec = np.stack([np.ones_like(GX), GX, GY], axis=-1)  # tangent plane at (lon, lat) = (0, 0)
-    ip = hp.vec2pix(nside_p, vec[..., 0], vec[..., 1], vec[..., 2])
+    ax.plot(a * np.cos(t), yc + a / 2 * np.sin(t), color="k", lw=0.5, zorder=4)
+    # the lens: a disc of the patch around (lon, lat) = (0, 0), east to the left as on the Mollweide
+    R, s2 = args.lens, args.sky_zoom / 2
+    g = np.radians(np.linspace(-s2, s2, 900))
+    GX, GY = np.meshgrid(g, g)
+    ip = hp.vec2pix(nside_p, np.ones_like(GX), GX, GY)
     j = np.clip(np.searchsorted(pix, ip), 0, pix.size - 1)
-    zoom = np.where(pix[j] == ip, patch[j], np.nan)
-    axz = fig.add_axes([0.03 + (w_m + 0.55) / W, y0, h_in / W, h_in / Hf])
-    axz.imshow(transform(zoom), cmap=cm, norm=norm, origin="lower", extent=[side / 2, -side / 2, -side / 2, side / 2],
-               interpolation="nearest", rasterized=True)
-    axz.axhline(0, color="#ffd54f", lw=1.0)
-    axz.set_xlabel("longitude [deg]", fontsize=8.5, labelpad=1)
-    axz.set_ylabel("latitude [deg]", fontsize=8.5, labelpad=1)
-    axz.tick_params(labelsize=7.5, length=2)
-    axz.text(0.5, 1.02, f"patch centre, $N_{{\\rm side}}={nside_p}$", transform=axz.transAxes, ha="center",
-             va="bottom", fontsize=8.5)
-    # where the zoom is on the full sky
-    s = side / 2
-    bx = np.r_[-s, s, s, -s, -s]
-    by = np.r_[-s, -s, s, s, -s]
-    x, y = mw.ang2xy(bx, by, lonlat=True)
-    axm.plot(x, y, color="r", lw=0.8)
-    cax = fig.add_axes([0.03 + (w_m + 0.55 + h_in + 0.12) / W, y0, 0.1 / W, h_in / Hf])
-    cb = fig.colorbar(plt.cm.ScalarMappable(norm=norm, cmap=cm), cax=cax)
-    cb.ax.tick_params(labelsize=7.5, length=2)
-    cb.set_label(SPEC[q][1], fontsize=8.5, rotation=90, labelpad=3)
-    f.close()
+    zoom = np.where((pix[j] == ip) & (np.hypot(GX, GY) <= np.radians(s2)), patch[j], np.nan)
+    ax.imshow(transform(zoom), cmap=cm, norm=norm, origin="lower", extent=[R, -R, yc - R, yc + R],
+              interpolation="nearest", rasterized=True, zorder=6)
+    for lw, c in ((2.2, "w"), (0.8, "k")):
+        ax.plot(R * np.cos(t), yc + R * np.sin(t), color=c, lw=lw, zorder=7)
+    r = r_of_z(z)
+    tt = np.radians(np.linspace(edges[0], edges[-1], 400))
+    ax.plot(r * np.sin(tt), r * np.cos(tt), color=YELLOW, lw=1.0, zorder=5)
+    if qp != q:
+        print(f"lens: patch/{qp} (no patch/{q})")
+
+
+def scale_map(fig, args, r_in, r_out, d_lc, z_lc):
+    """Top left: the observer, z = 5 and 35, the CMB and the horizon to scale, with the arc's wedge in yellow, each
+    named in the diagram, and "To scale" under it.
+    The distances beyond the lightcone use the EOS26 cosmology (COSMO), checked against the lightcone's."""
+    from astropy.cosmology import Planck18
+    from matplotlib.patches import Circle
+    from scipy.integrate import quad
+
+    cosmo = Planck18.clone(**COSMO)
+    dh = 299792.458 / cosmo.H0.value / 1e3  # c/H0 [cGpc]
+    chi = lambda la: quad(lambda x: dh / (np.exp(x) * cosmo.efunc(np.exp(-x) - 1)), la, 0, limit=400)[0]  # noqa: E731
+    if abs(chi(-np.log1p(z_lc)) / d_lc - 1) > 1e-3:
+        print(f"scale map: the cosmology gives {chi(-np.log1p(z_lc)):.4f} cGpc at z = {z_lc:.2f}, the lightcone {d_lc:.4f}")
+    r_cmb, r_hor = chi(-np.log1p(1100.0)), chi(np.log(1e-12))
+    ins = fig.add_axes([0.01, 0.68, 0.15, 0.31])
+    ins.set_aspect("equal")
+    ins.axis("off")
+    th = np.radians(np.linspace(90 - args.width / 2, 90 + args.width / 2, 100))
+    ins.fill(np.r_[r_in * np.cos(th), r_out * np.cos(th[::-1])], np.r_[r_in * np.sin(th), r_out * np.sin(th[::-1])],
+             color=YELLOW, lw=0)
+    # the CMB and the horizon are 0.28 cGpc apart (< 1 pt on the page): thicker, the red on top of the black
+    for r, c, lw, zo in ((r_in, "0.5", 0.6, 2), (r_out, "0.5", 0.6, 2), (r_hor, "k", 1.4, 2), (r_cmb, "#c8433f", 1.0, 3)):
+        ins.add_patch(Circle((0, 0), r, fill=False, color=c, lw=lw, zorder=zo))
+    ins.plot(0, 0, "o", color="k", ms=2)
+    fs = FS["note"] - 3.5
+    ins.text(0, -0.6, "Observer", ha="center", va="top", fontsize=fs)
+    for r, lab in ((r_in, "$z=5$"), (r_out, "$z=35$")):  # on the lower half, which the wedge leaves free
+        ins.text(0, -r + 0.35, lab, ha="center", va="bottom", fontsize=fs, color="0.35")
+    ins.text(0, r_hor + 0.3, "CMB", ha="center", va="bottom", fontsize=fs, color="#c8433f")
+    a = np.radians(-38)
+    ins.text((r_hor + 0.25) * np.cos(a), (r_hor + 0.25) * np.sin(a), "Horizon", ha="left", va="top", fontsize=fs)
+    ins.set_xlim(-1.02 * r_hor, 1.02 * r_hor)
+    ins.set_ylim(-1.02 * r_hor, 1.14 * r_hor)  # room for "CMB" above
+    ins.text(0, -1.06 * r_hor, "To scale", ha="center", va="top", fontsize=FS["note"] - 2)
 
 
 # ====================================================================== the bands
@@ -806,9 +798,97 @@ def global_21cm(args):
             print("For the caption:", n)
 
 
+GAIKWAD20 = dict(z=[5.4, 5.6, 5.8], T0=[11000, 10500, 12000], err=[1600, 2100, 2200])  # their abstract
+PHASE_COLOR = {"ionised": "#d95f02", "neutral": "#1b6fa8"}
+
+
+def gas_temperature(cache_name):
+    """gas_temperature.npz of a run cache (postprocess/gas_temperature.py), or None."""
+    p = REPO / cache_name / "gas_temperature.npz"
+    return dict(np.load(p)) if p.exists() else None
+
+
+def t_mean_density(d, split):
+    """Median log10 T at the mean density (|log(1+delta)| < 0.02) of the fully ionised and the neutral cells
+    (phases 0 and 1 of gas_temperature.py) at every node; NaN where a phase has < 1% of those cells. Files without
+    the phase axis (before 30 Nov): the cells above (ionised) and below (neutral) log10 T = split."""
+    lt = 0.5 * (d["logT_edges"][1:] + d["logT_edges"][:-1])
+    lr = 0.5 * (d["logrho_edges"][1:] + d["logrho_edges"][:-1])
+    c = d["counts"][..., np.abs(lr) < 0.02].sum(axis=-1).astype(float)  # (n_z, [phase,] n_T)
+    if "phases" in d:
+        h = c.sum(axis=1)
+        phases = {"ionised": c[:, 0], "neutral": c[:, 1]}
+    else:
+        h = c
+        phases = {"ionised": np.where(lt >= split, c, 0.0), "neutral": np.where(lt < split, c, 0.0)}
+    out = {}
+    for phase, hp in phases.items():
+        frac = hp.sum(1) / h.sum(1)
+        cdf = np.cumsum(hp, axis=1) / np.maximum(hp.sum(1, keepdims=True), 1)
+        med = lt[np.argmax(cdf >= 0.5, axis=1)]
+        out[phase] = np.where(frac >= 0.01, med, np.nan)
+    return out
+
+
+def thermal(args):
+    """Full width: violins of log T of all the gas (volume-weighted cells) at --violin-z; split in halves when both
+    EOS26 runs have gas_temperature.npz (fiducial left, early EoR right). Lines: the temperature at the mean
+    density of the fully ionised and the neutral cells, T_CMB; points: Gaikwad et al. (2020). Legend inside."""
+    plt = style()
+    runs = {n: gas_temperature(c) for n, c in (("EOS26 fiducial", "EOS26_cache"), ("EOS26 early EoR", "EOS26_earlyEoR_cache"))}
+    runs = {n: d for n, d in runs.items() if d is not None}
+    fig, ax = plt.subplots(figsize=(args.fig_width, 2.9))
+    split = np.log10(args.t_split)
+    sides = {"EOS26 fiducial": -1, "EOS26 early EoR": 1} if len(runs) == 2 else {n: 0 for n in runs}
+    for name, d in runs.items():
+        lt = 0.5 * (d["logT_edges"][1:] + d["logT_edges"][:-1])
+        hist = d["counts"].sum(axis=-1).astype(float)  # all densities
+        hist = hist.sum(axis=1) if hist.ndim == 3 else hist  # all phases: (n_z, n_T)
+        for zv in args.violin_z:
+            i = int(np.argmin(np.abs(d["z"] - zv)))
+            cdf = np.cumsum(hist[i]) / hist[i].sum()
+            keep = (cdf >= 0.005) & (cdf <= 0.995)  # the central 99% of the cells
+            y, w = 10 ** lt[keep], hist[i][keep] / hist[i][keep].max() * args.violin_width
+            left = d["z"][i] - (w if sides[name] <= 0 else 0)
+            right = d["z"][i] + (w if sides[name] >= 0 else 0)
+            ax.fill_betweenx(y, left, right, color="0.78" if "early" in name else "0.55", lw=0.4,
+                             edgecolor="0.25", zorder=2)
+        tm = t_mean_density(d, split)
+        for phase, ls in (("ionised", EOS_STYLE[name]["ls"]), ("neutral", EOS_STYLE[name]["ls"])):
+            ax.plot(d["z"], 10 ** tm[phase], color=PHASE_COLOR[phase], lw=1.5, ls=ls, zorder=4)
+    zz = np.linspace(args.zmin, args.zmax, 100)
+    ax.plot(zz, 2.7255 * (1 + zz), color="0.35", lw=0.9, ls=":", zorder=3)
+    g = GAIKWAD20
+    ax.errorbar(g["z"], g["T0"], yerr=g["err"], fmt="s", ms=3.5, mfc="w", mec="k", ecolor="k", elinewidth=0.8,
+                capsize=1.5, zorder=5)
+    ax.set_yscale("log")
+    ax.set_xlim(args.zmin - 0.6, args.zmax + 0.6)
+    ax.set_ylim(8, 1e5)
+    ax.set_ylabel(r"$T$ [K]")
+    from matplotlib.patches import Patch
+
+    extra = [(Patch(facecolor="0.78" if "early" in n else "0.55", edgecolor="0.25", lw=0.4), f"{n}, all gas") for n in runs]
+    ls = EOS_STYLE[next(iter(runs))]["ls"]
+    extra += [(plt.Line2D([], [], color=PHASE_COLOR["ionised"], lw=1.5, ls=ls), r"$T$ at mean density, ionised"),
+              (plt.Line2D([], [], color=PHASE_COLOR["neutral"], lw=1.5, ls=ls), r"$T$ at mean density, neutral"),
+              (plt.Line2D([], [], color="0.35", lw=0.9, ls=":"), r"$T_{\rm CMB}$"),
+              (plt.Line2D([], [], ls="", marker="s", ms=3.5, mfc="w", mec="k"), "Gaikwad et al. (2020)")]
+    handles, labels = zip(*extra)
+    ax.legend(handles, labels, loc="upper right", ncol=2, fontsize=GFS["legend"], frameon=False, handlelength=2.0,
+              columnspacing=1.2, borderaxespad=0.4)
+    ax.tick_params(labelsize=GFS["tick"], length=2.5)
+    ax.yaxis.label.set_size(GFS["label"])
+    ax.set_xlabel("Redshift", fontsize=GFS["label"])
+    fig.tight_layout(pad=0.3)
+    out = Path(args.out) if args.out else REPO / "plots" / f"thermal_{args.run}"
+    for ext in ("png", "pdf"):
+        fig.savefig(out.with_suffix(f".{ext}"), dpi=args.dpi)
+    print(f"wrote {out}.png/.pdf; runs: {', '.join(runs)}")
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("what", choices=("arc", "bands", "eor", "global21"))
+    p.add_argument("what", choices=("arc", "bands", "eor", "global21", "thermal"))
     p.add_argument("--dir", default=None, help="lightcone directory (default: that of the run)")
     p.add_argument("--quantities", nargs="+", default=None)
     p.add_argument("--width", type=float, default=133, help="arc: longitudes shown, deg (default 133: 19 deg per sector)")
@@ -820,21 +900,28 @@ def main(argv=None):
     p.add_argument("--box", type=float, default=2250, help="box size, cMpc")
     p.add_argument("--z-arcs", nargs="*", type=float, default=[6, 8, 10, 15, 20],
                    help="arc: redshifts of the faint arcs (default 6 8 10 15 20)")
-    p.add_argument("--no-sky", dest="sky", action="store_false",
-                   help="arc: without the full-sky map and the patch below it")
+    p.add_argument("--no-sky", dest="sky", action="store_false", help="arc: without the sky inside the arc")
+    p.add_argument("--crop", type=float, default=2.0, help="arc: page bottom, cGpc below the arc's ends (default 2)")
+    p.add_argument("--sky-size", type=float, default=4.0, help="arc: half-width of the whole sky, cGpc (default 4)")
+    p.add_argument("--lens", type=float, default=1.25, help="arc: radius of the lens, cGpc (default 1.25)")
     p.add_argument("--sky-quantity", default="neutral_fraction", help="arc: quantity of the sky maps")
     p.add_argument("--sky-z", type=float, default=8.9, help="arc: redshift of the sky maps (nearest exported)")
-    p.add_argument("--sky-zoom", type=float, default=8, help="arc: side of the patch zoom, deg (default 8)")
+    p.add_argument("--sky-zoom", type=float, default=4, help="arc: diameter of the lens on the sky, deg (default 4)")
     p.add_argument("--band-width", type=float, default=300, help="bands: transverse width, cMpc (default 300)")
     p.add_argument("--cell", type=float, default=1.5, help="cell size, cMpc")
     p.add_argument("--every", type=int, default=4, help="global21: every n-th slice for the spread (default 4)")
+    p.add_argument("--violin-z", nargs="+", type=float, default=[5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 17, 19, 21, 23, 25, 27, 29],
+                   help="thermal: redshifts of the violins (nearest nodes)")
+    p.add_argument("--violin-width", type=float, default=0.42, help="thermal: half-width of the violins in z (default 0.42)")
+    p.add_argument("--t-split", type=float, default=5000,
+                   help="thermal, gas_temperature.npz without phases: ionised above, neutral below, K (default 5000)")
     p.add_argument("--run", default=None, help="name in the output file (default $EOS26_TEMPLATE or EOS26)")
     p.add_argument("--out", default=None, help="output file without suffix")
     args = p.parse_args(argv)
     import os
 
     args.run = args.run or os.environ.get("EOS26_TEMPLATE", "EOS26")
-    {"arc": arc, "bands": bands, "eor": eor_history, "global21": global_21cm}[args.what](args)
+    {"arc": arc, "bands": bands, "eor": eor_history, "global21": global_21cm, "thermal": thermal}[args.what](args)
 
 
 if __name__ == "__main__":
