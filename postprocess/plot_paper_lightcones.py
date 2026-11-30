@@ -18,15 +18,18 @@ bands  One plane of the rectilinear lightcone of each quantity (box cells x = 0,
        --band-width cMpc in y), z = 5-35 from left to right. Input: rect/<quantity> of
        <lightcone dir>/figure_data.h5 (postprocess/export_figure_data.py).
        Output: plots/bands_<run>.{png,pdf}.
+releases  The 21-cm signal with velocity terms of EOS21 (plots/EOS21/Lightcones, 1.5 cMpc cells) and of both
+       EOS26 runs (rect/ of figure_data.h5), one band each as in bands, on one colour scale. EOS16 is not on
+       disk yet. Output: plots/releases_21cm.{png,pdf}.
 eor    Full width: the neutral fraction with the observations and the Qin et al. (2025) band
        (postprocess/xhi_data.py, as plot_xHI_history.ipynb). Output: plots/eor_history_<run>.{png,pdf}.
 global21  Full width, 1 x 2: the mean 21-cm brightness temperature, with the 16-84 and 2.5-97.5 percentiles
        of the angular-plane cells, and the 21-cm power at k = 0.1/cMpc (power_spectra/ of
        postprocess/power_spectra.py). Output: plots/global21_<run>.{png,pdf}.
-thermal  Full width: violins of the temperature of all the gas (the cells of <cache>/gas_temperature.npz of
-       postprocess/gas_temperature.py) at --violin-z, with the temperature at the mean density of the fully
-       ionised and the neutral (x_HI >= 0.95) cells at every node, T_CMB and the Lya-forest T_0 of Gaikwad et al. (2020).
-       Output: plots/thermal_<run>.{png,pdf}.
+thermal  Full width: violins of the gas temperature of the fully ionised and the neutral (x_HI >= 0.95) cells
+       (<cache>/gas_temperature.npz of postprocess/gas_temperature.py) at --violin-z, with the temperature at the
+       mean density of the fully ionised cells, the median temperature of the neutral cells, T_CMB and the
+       Lya-forest T_0 of Gaikwad et al. (2020). Output: plots/thermal_<run>.{png,pdf}.
        Both vs z, for both EOS26 runs (fiducial and early EoR; see eos26_runs for where the fiducial curves
        come from until its lightcones exist), EOS21 (plots/EOS21) and EOS16 (plots/EOS16, 1024^3 runs). Means
        are box means at the node redshifts (global_mean of the angular-plane stores). They read the runs'
@@ -77,7 +80,7 @@ SPEC = {
                         "inferno", "log", (-2, 2), 1),
     "J_21_LW": ("Lyman–Werner background", r"$\log_{10} J_{\rm LW,21}$", "Blues_r", "log", (-2, 1.5), 1),
     "ionisation_rate_G12": ("Photoionisation rate", r"$\log_{10}\,\Gamma_{12}$", "cividis", "log", (-2, 0.5), 1),
-    "kinetic_temp_neutral": ("Gas temperature", r"$\log_{10} T_{\rm K}$ [K]", "inferno", "log", (0.7, 3.4), 1),
+    "kinetic_temp_neutral": ("Neutral-gas temperature", r"$\log_{10} T_{\rm K}$ [K]", "inferno", "log", (0.7, 3.4), 1),
     "spin_temperature": ("Spin temperature", r"$\log_{10} T_{\rm S}$ [K]", "plasma", "log", (0.7, 3.4), 1),
     "neutral_fraction": ("Neutral fraction", r"$x_{\rm HI}$", "gray", "lin", (0, 1), 1),
     "cumulative_recombinations": ("Recombinations", r"$N_{\rm rec}$", "Reds_r", "lin", (0, 3), 1),
@@ -94,7 +97,7 @@ ARC_NAME = {"density": "Density\n" r"$1+\delta$", "sfrd_acg": "Star formation\n"
 ARC = ["density", "sfrd_acg", "kinetic_temp_neutral", RSD, "neutral_fraction"]
 BANDS = ["density", "los_velocity", "sfrd_acg", "sfrd_mcg", "n_ion", "xray_emissivity", "J_21_LW",
          "ionisation_rate_G12", "kinetic_temp_neutral", "spin_temperature", "neutral_fraction",
-         "cumulative_recombinations", "brightness_temp", RSD]
+         "cumulative_recombinations", RSD]
 
 
 def eor_colormap(vmin, vmax):
@@ -501,7 +504,61 @@ def scale_map(fig, args, r_in, r_out, d_lc, z_lc):
 
 
 # ====================================================================== the bands
+def draw_bands(plt, entries, args, out, label_size=8):
+    """Bands of lightcone planes, one under the other, to scale in comoving distance (transverse width
+    --band-width cMpc), z = --zmin to --zmax, each with its colour bar and with its units in its label.
+    entries: [(label, colour-scale quantity, plane (n_cells, n_slices) in physical units, distances [cGpc], z)]."""
+    W, n = args.fig_width, len(entries)
+    left, right, cbw = 0.04, 0.93, 0.012  # axes span, colour-bar width (figure fractions)
+    spans = []
+    for _, _, _, dist, zs in entries:
+        keep = (zs >= args.zmin) & (zs <= args.zmax)
+        spans.append((keep, dist[keep][0], dist[keep][-1]))
+    d0, d1 = min(s[1] for s in spans), max(s[2] for s in spans)
+    band_h = W * (right - left) * (args.band_width / 1e3) / (d1 - d0)  # to scale, inches
+    gap, top, bottom = 0.05, 0.45, 0.45
+    H = top + bottom + n * band_h + (n - 1) * gap
+    fig = plt.figure(figsize=(W, H))
+    for i, ((label, q, plane, dist, zs), (keep, a0, a1)) in enumerate(zip(entries, spans)):
+        y0 = 1 - (top + (i + 1) * band_h + i * gap) / H
+        ax = fig.add_axes([left, y0, right - left, band_h / H])
+        cm, norm, transform = colour_scale(q, plane[:, keep])
+        ax.imshow(transform(plane[:, keep]), extent=[a0, a1, 0, args.band_width], origin="lower", cmap=cm, norm=norm,
+                  aspect="auto", interpolation="nearest", rasterized=True)
+        ax.set_xlim(d0, d1)
+        ax.set_yticks([])
+        ax.text(0.004, 0.9, label, transform=ax.transAxes, ha="left", va="top", fontsize=label_size,
+                bbox=dict(fc="w", ec="none", alpha=0.8, pad=1.2))
+        cax = fig.add_axes([right + 0.006, y0, cbw, band_h / H])
+        cb = fig.colorbar(plt.cm.ScalarMappable(norm=norm, cmap=cm), cax=cax)
+        cb.ax.tick_params(labelsize=6.5, length=1.5, pad=1)
+        cb.outline.set_linewidth(0.4)
+        cb.locator = plt.MaxNLocator(3)
+        cb.update_ticks()
+        # no labels on ticks at the ends of the colour bar, where they would touch those of the next band
+        ticks = [t for t in cb.get_ticks() if norm.vmin <= t <= norm.vmax]
+        edge = 0.06 * (norm.vmax - norm.vmin)
+        labels = cb.ax.yaxis.get_major_formatter().format_ticks(ticks)
+        cb.set_ticks(ticks, labels=[lab if norm.vmin + edge < t < norm.vmax - edge else ""
+                                    for t, lab in zip(ticks, labels)])
+        zt = [z for z in (5, 6, 7, 8, 10, 12, 15, 20, 25, 30, 35) if d0 <= np.interp(z, zs, dist) <= d1]
+        ax.set_xticks(np.interp(zt, zs, dist))
+        ax.set_xticklabels([f"{z:g}" for z in zt] if i == n - 1 else [])
+        if i == 0:
+            top_ax = ax.secondary_xaxis("top", functions=(lambda x: x, lambda x: x))
+            nus = [nu for nu in (50, 60, 75, 100, 125, 150, 200) if d0 <= np.interp(NU21 / nu - 1, zs, dist) <= d1]
+            top_ax.set_xticks(np.interp([NU21 / nu - 1 for nu in nus], zs, dist))
+            top_ax.set_xticklabels([str(nu) for nu in nus])
+            top_ax.set_xlabel("Frequency [MHz]")
+        ax.tick_params(length=2)
+    ax.set_xlabel("Redshift")
+    for ext in ("png", "pdf"):
+        fig.savefig(out.with_suffix(f".{ext}"), dpi=args.dpi)
+    print(f"wrote {out}.png/.pdf: {n} bands of {args.band_width:g} cMpc")
+
+
 def bands(args):
+    """One plane of the rect lightcone of each quantity (box cells x = 0, the first --band-width cMpc in y)."""
     plt = style()
     path = lightcone_dir(args) / "figure_data.h5"
     if not path.exists():
@@ -514,48 +571,36 @@ def bands(args):
         if missing:
             print(f"not in {path.name}: {missing}")
         n_cells = int(round(args.band_width / args.cell))
-        data = {q: physical(q, f[f"rect/{q}"][:n_cells], zs) for q in qs}
-    keep = (zs >= args.zmin) & (zs <= args.zmax)
-    d = dist[keep]
-    n = len(qs)
-    W = args.fig_width
-    left, right, cbw = 0.08, 0.92, 0.012  # axes span, colour-bar width (figure fractions)
-    band_h = W * (right - left) * (args.band_width / 1e3) / (d[-1] - d[0])  # to scale, inches
-    gap, top, bottom = 0.05, 0.45, 0.45
-    H = top + bottom + n * band_h + (n - 1) * gap
-    fig = plt.figure(figsize=(W, H))
-    for i, q in enumerate(qs):
-        y0 = 1 - (top + (i + 1) * band_h + i * gap) / H
-        ax = fig.add_axes([left, y0, right - left, band_h / H])
-        cm, norm, transform = colour_scale(q, data[q][:, keep])
-        ax.imshow(transform(data[q][:, keep]), extent=[d[0], d[-1], 0, args.band_width], origin="lower",
-                  cmap=cm, norm=norm, aspect="auto", interpolation="nearest", rasterized=True)
-        ax.set_yticks([])
-        ax.text(0.004, 0.9, SPEC[q][0], transform=ax.transAxes, ha="left", va="top", fontsize=8,
-                bbox=dict(fc="w", ec="none", alpha=0.8, pad=1.2))
-        cax = fig.add_axes([right + 0.006, y0, cbw, band_h / H])
-        cb = fig.colorbar(plt.cm.ScalarMappable(norm=norm, cmap=cm), cax=cax)
-        cb.ax.tick_params(labelsize=6.5, length=1.5, pad=1)
-        cb.outline.set_linewidth(0.4)
-        cb.locator = plt.MaxNLocator(3)
-        cb.update_ticks()
-        cax.text(3.2, 0.5, SPEC[q][1], transform=cax.transAxes, rotation=90, ha="left", va="center", fontsize=6.5)
-        zt = [z for z in (5, 6, 7, 8, 10, 12, 15, 20, 25, 30, 35) if d[0] <= np.interp(z, zs, dist) <= d[-1]]
-        ax.set_xticks(np.interp(zt, zs, dist))
-        ax.set_xticklabels([f"{z:g}" for z in zt] if i == n - 1 else [])
-        if i == 0:
-            top_ax = ax.secondary_xaxis("top", functions=(lambda x: x, lambda x: x))
-            nus = [nu for nu in (50, 60, 75, 100, 125, 150, 200) if d[0] <= np.interp(NU21 / nu - 1, zs, dist) <= d[-1]]
-            top_ax.set_xticks(np.interp([NU21 / nu - 1 for nu in nus], zs, dist))
-            top_ax.set_xticklabels([str(nu) for nu in nus])
-            top_ax.set_xlabel("Frequency [MHz]")
-        ax.tick_params(length=2)
-    ax.set_xlabel("Redshift")
-    # scale bar: the box size
-    out = Path(args.out) if args.out else REPO / "plots" / f"bands_{args.run}"
-    for ext in ("png", "pdf"):
-        fig.savefig(out.with_suffix(f".{ext}"), dpi=args.dpi)
-    print(f"wrote {out}.png/.pdf: {n} bands of {args.band_width:g} cMpc")
+        entries = [(f"{SPEC[q][0]}, {SPEC[q][1]}", q, physical(q, f[f"rect/{q}"][:n_cells], zs), dist, zs) for q in qs]
+    draw_bands(style(), entries, args, Path(args.out) if args.out else REPO / "plots" / f"bands_{args.run}")
+
+
+def releases(args):
+    """The 21-cm signal of EOS16 (when its lightcones are on disk), EOS21 and both EOS26 runs, one plane each
+    (x = 0, the first --band-width cMpc), on the colour scale of the released T_b."""
+    plt = style()
+    entries = []
+    d21 = REPO / "plots" / "EOS21" / "Lightcones"
+    if (d21 / "lightcone_brightness_temp.bin").exists():
+        z = np.fromfile(d21 / "lightcone_redshifts.bin")
+        dist = np.fromfile(d21 / "lightcone_distances.bin") / 1e3
+        n = int(round(np.sqrt((d21 / "lightcone_brightness_temp.bin").stat().st_size / 4 / z.size)))
+        lc = np.memmap(d21 / "lightcone_brightness_temp.bin", dtype=np.float32, mode="r").reshape(n, n, z.size)
+        cell = (dist[1] - dist[0]) * 1e3
+        entries.append(("EOS21", RSD, np.array(lc[0, : int(round(args.band_width / cell))]), dist, z))
+    else:
+        print(f"no {d21}/lightcone_brightness_temp.bin")
+    for name, cache in (("EOS26 early EoR", "EOS26_earlyEoR_cache"), ("EOS26 fiducial", "EOS26_cache")):
+        p = run_lc_dir(cache) / "figure_data.h5"
+        if not p.exists():
+            print(f"no {p}")
+            continue
+        with h5py.File(p, "r") as f:
+            key = f"rect/{RSD}" if f"rect/{RSD}" in f else "rect/brightness_temp"
+            entries.append((name, RSD, f[key][: int(round(args.band_width / args.cell))], f["lightcone_distances"][:] / 1e3,
+                            f["lightcone_redshifts"][:]))
+    entries = [(f"{lab}, " + r"$\delta T_{\rm b}$ [mK]", q, pl, d, z) for lab, q, pl, d, z in entries]
+    draw_bands(plt, entries, args, Path(args.out) if args.out else REPO / "plots" / "releases_21cm", label_size=9)
 
 
 # ====================================================================== global histories
@@ -799,7 +844,7 @@ def global_21cm(args):
 
 
 GAIKWAD20 = dict(z=[5.4, 5.6, 5.8], T0=[11000, 10500, 12000], err=[1600, 2100, 2200])  # their abstract
-PHASE_COLOR = {"ionised": "#d95f02", "neutral": "#1b6fa8"}
+PHASE_COLOR = {"ionised": "#b2182b", "neutral": "#01665e"}  # crimson, dark teal
 
 
 def gas_temperature(cache_name):
@@ -808,54 +853,47 @@ def gas_temperature(cache_name):
     return dict(np.load(p)) if p.exists() else None
 
 
-def t_mean_density(d, split):
-    """Median log10 T at the mean density (|log(1+delta)| < 0.02) of the fully ionised and the neutral cells
-    (phases 0 and 1 of gas_temperature.py) at every node; NaN where a phase has < 1% of those cells. Files without
-    the phase axis (before 30 Nov): the cells above (ionised) and below (neutral) log10 T = split."""
+def phase_temperatures(d):
+    """Median log10 T, at every node, of the fully ionised cells at the mean density (|log(1+delta)| < 0.02) and of
+    the neutral cells at all densities (phases 0 and 1 of gas_temperature.py; most neutral cells are in voids once
+    reionisation is under way); NaN where a phase has < 1% of the cells it is taken from."""
     lt = 0.5 * (d["logT_edges"][1:] + d["logT_edges"][:-1])
     lr = 0.5 * (d["logrho_edges"][1:] + d["logrho_edges"][:-1])
-    c = d["counts"][..., np.abs(lr) < 0.02].sum(axis=-1).astype(float)  # (n_z, [phase,] n_T)
-    if "phases" in d:
-        h = c.sum(axis=1)
-        phases = {"ionised": c[:, 0], "neutral": c[:, 1]}
-    else:
-        h = c
-        phases = {"ionised": np.where(lt >= split, c, 0.0), "neutral": np.where(lt < split, c, 0.0)}
+    at_mean = d["counts"][..., np.abs(lr) < 0.02].sum(axis=-1).astype(float)  # (n_z, phase, n_T)
+    everywhere = d["counts"].sum(axis=-1).astype(float)
     out = {}
-    for phase, hp in phases.items():
-        frac = hp.sum(1) / h.sum(1)
-        cdf = np.cumsum(hp, axis=1) / np.maximum(hp.sum(1, keepdims=True), 1)
-        med = lt[np.argmax(cdf >= 0.5, axis=1)]
-        out[phase] = np.where(frac >= 0.01, med, np.nan)
+    for phase, c in (("ionised", at_mean[:, 0] / at_mean.sum(axis=(1, 2))[:, None]),
+                     ("neutral", everywhere[:, 1] / everywhere.sum(axis=(1, 2))[:, None])):
+        cdf = np.cumsum(c, axis=1) / np.maximum(c.sum(1, keepdims=True), 1e-300)
+        out[phase] = np.where(c.sum(1) >= 0.01, lt[np.argmax(cdf >= 0.5, axis=1)], np.nan)
     return out
 
 
 def thermal(args):
-    """Full width: violins of log T of all the gas (volume-weighted cells) at --violin-z; split in halves when both
-    EOS26 runs have gas_temperature.npz (fiducial left, early EoR right). Lines: the temperature at the mean
-    density of the fully ionised and the neutral cells, T_CMB; points: Gaikwad et al. (2020). Legend inside."""
+    """Full width: violins of log T of the fully ionised and the neutral cells (all densities) at --violin-z, split in
+    halves when both EOS26 runs have gas_temperature.npz (fiducial left, early EoR right). Lines: the temperature at
+    the mean density of the fully ionised cells and the median temperature of the neutral cells, T_CMB; points:
+    Gaikwad et al. (2020). Legend inside."""
     plt = style()
     runs = {n: gas_temperature(c) for n, c in (("EOS26 fiducial", "EOS26_cache"), ("EOS26 early EoR", "EOS26_earlyEoR_cache"))}
     runs = {n: d for n, d in runs.items() if d is not None}
     fig, ax = plt.subplots(figsize=(args.fig_width, 2.9))
-    split = np.log10(args.t_split)
     sides = {"EOS26 fiducial": -1, "EOS26 early EoR": 1} if len(runs) == 2 else {n: 0 for n in runs}
+    grey = {"EOS26 fiducial": "0.6", "EOS26 early EoR": "0.82"}
     for name, d in runs.items():
         lt = 0.5 * (d["logT_edges"][1:] + d["logT_edges"][:-1])
-        hist = d["counts"].sum(axis=-1).astype(float)  # all densities
-        hist = hist.sum(axis=1) if hist.ndim == 3 else hist  # all phases: (n_z, n_T)
+        hist = d["counts"][:, :2].sum(axis=(1, 3)).astype(float)  # fully ionised + neutral cells, all densities
         for zv in args.violin_z:
             i = int(np.argmin(np.abs(d["z"] - zv)))
             cdf = np.cumsum(hist[i]) / hist[i].sum()
-            keep = (cdf >= 0.005) & (cdf <= 0.995)  # the central 99% of the cells
-            y, w = 10 ** lt[keep], hist[i][keep] / hist[i][keep].max() * args.violin_width
-            left = d["z"][i] - (w if sides[name] <= 0 else 0)
-            right = d["z"][i] + (w if sides[name] >= 0 else 0)
-            ax.fill_betweenx(y, left, right, color="0.78" if "early" in name else "0.55", lw=0.4,
-                             edgecolor="0.25", zorder=2)
-        tm = t_mean_density(d, split)
-        for phase, ls in (("ionised", EOS_STYLE[name]["ls"]), ("neutral", EOS_STYLE[name]["ls"])):
-            ax.plot(d["z"], 10 ** tm[phase], color=PHASE_COLOR[phase], lw=1.5, ls=ls, zorder=4)
+            keep = (cdf >= 0.005) & (cdf <= 0.995)  # the central 99% of these cells
+            w = hist[i][keep] / hist[i][keep].max() * args.violin_width
+            ax.fill_betweenx(10 ** lt[keep], d["z"][i] - (w if sides[name] <= 0 else 0),
+                             d["z"][i] + (w if sides[name] >= 0 else 0), where=w > 0,  # the phases apart
+                             facecolor=grey[name], edgecolor="0.25", lw=0.4, zorder=2)
+        tm = phase_temperatures(d)
+        for phase in ("ionised", "neutral"):
+            ax.plot(d["z"], 10 ** tm[phase], color=PHASE_COLOR[phase], lw=1.5, zorder=4)
     zz = np.linspace(args.zmin, args.zmax, 100)
     ax.plot(zz, 2.7255 * (1 + zz), color="0.35", lw=0.9, ls=":", zorder=3)
     g = GAIKWAD20
@@ -863,16 +901,12 @@ def thermal(args):
                 capsize=1.5, zorder=5)
     ax.set_yscale("log")
     ax.set_xlim(args.zmin - 0.6, args.zmax + 0.6)
-    ax.set_ylim(8, 1e5)
+    ax.set_ylim(5, 1e5)
     ax.set_ylabel(r"$T$ [K]")
-    from matplotlib.patches import Patch
-
-    extra = [(Patch(facecolor="0.78" if "early" in n else "0.55", edgecolor="0.25", lw=0.4), f"{n}, all gas") for n in runs]
-    ls = EOS_STYLE[next(iter(runs))]["ls"]
-    extra += [(plt.Line2D([], [], color=PHASE_COLOR["ionised"], lw=1.5, ls=ls), r"$T$ at mean density, ionised"),
-              (plt.Line2D([], [], color=PHASE_COLOR["neutral"], lw=1.5, ls=ls), r"$T$ at mean density, neutral"),
-              (plt.Line2D([], [], color="0.35", lw=0.9, ls=":"), r"$T_{\rm CMB}$"),
-              (plt.Line2D([], [], ls="", marker="s", ms=3.5, mfc="w", mec="k"), "Gaikwad et al. (2020)")]
+    extra = [(plt.Line2D([], [], color=PHASE_COLOR["ionised"], lw=1.5), r"$T$ at mean density, fully ionised"),
+             (plt.Line2D([], [], color=PHASE_COLOR["neutral"], lw=1.5), r"median $T$, neutral"),
+             (plt.Line2D([], [], color="0.35", lw=0.9, ls=":"), r"$T_{\rm CMB}$"),
+             (plt.Line2D([], [], ls="", marker="s", ms=3.5, mfc="w", mec="k"), "Gaikwad et al. (2020)")]
     handles, labels = zip(*extra)
     ax.legend(handles, labels, loc="upper right", ncol=2, fontsize=GFS["legend"], frameon=False, handlelength=2.0,
               columnspacing=1.2, borderaxespad=0.4)
@@ -888,7 +922,7 @@ def thermal(args):
 
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("what", choices=("arc", "bands", "eor", "global21", "thermal"))
+    p.add_argument("what", choices=("arc", "bands", "releases", "eor", "global21", "thermal"))
     p.add_argument("--dir", default=None, help="lightcone directory (default: that of the run)")
     p.add_argument("--quantities", nargs="+", default=None)
     p.add_argument("--width", type=float, default=133, help="arc: longitudes shown, deg (default 133: 19 deg per sector)")
@@ -913,15 +947,14 @@ def main(argv=None):
     p.add_argument("--violin-z", nargs="+", type=float, default=[5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 17, 19, 21, 23, 25, 27, 29],
                    help="thermal: redshifts of the violins (nearest nodes)")
     p.add_argument("--violin-width", type=float, default=0.42, help="thermal: half-width of the violins in z (default 0.42)")
-    p.add_argument("--t-split", type=float, default=5000,
-                   help="thermal, gas_temperature.npz without phases: ionised above, neutral below, K (default 5000)")
     p.add_argument("--run", default=None, help="name in the output file (default $EOS26_TEMPLATE or EOS26)")
     p.add_argument("--out", default=None, help="output file without suffix")
     args = p.parse_args(argv)
     import os
 
     args.run = args.run or os.environ.get("EOS26_TEMPLATE", "EOS26")
-    {"arc": arc, "bands": bands, "eor": eor_history, "global21": global_21cm, "thermal": thermal}[args.what](args)
+    {"arc": arc, "bands": bands, "releases": releases, "eor": eor_history, "global21": global_21cm,
+     "thermal": thermal}[args.what](args)
 
 
 if __name__ == "__main__":
