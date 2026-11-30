@@ -1,12 +1,106 @@
+21cmFAST 4.3.2 -> /scratch/qp00/db9528/venvs/EOS26-v4.3_post-intel/lib/python3.13/site-packages/py21cmfast/__init__.py
+[   69.7 s] z =  5.000: x_HI = 0.001, mean T =   16364.6 K, 45000000 of 45000000 cells in the bins
+[  133.5 s] z =  5.120: x_HI = 0.002, mean T =   16784.6 K, 45000000 of 45000000 cells in the bins
+[  205.3 s] z =  5.242: x_HI = 0.002, mean T =   17219.1 K, 45000000 of 45000000 cells in the bins
+[  309.0 s] z =  5.367: x_HI = 0.003, mean T =   17670.1 K, 45000000 of 45000000 cells in the bins
+[  402.3 s] z =  5.495: x_HI = 0.003, mean T =   18125.5 K, 45000000 of 45000000 cells in the bins
+[  491.6 s] z =  5.624: x_HI = 0.004, mean T =   18594.7 K, 45000000 of 45000000 cells in the bins
+[  585.1 s] z =  5.757: x_HI = 0.006, mean T =   19067.5 K, 45000000 of 45000000 cells in the bins
+[  681.1 s] z =  5.892: x_HI = 0.007, mean T =   19546.1 K, 45000000 of 45000000 cells in the bins
+[  764.9 s] z =  6.030: x_HI = 0.009, mean T =   20033.4 K, 45000000 of 45000000 cells in the bins
+[  853.0 s] z =  6.171: x_HI = 0.012, mean T =   20522.7 K, 45000000 of 45000000 cells in the bins
+[  944.0 s] z =  6.314: x_HI = 0.016, mean T =   20999.9 K, 45000000 of 45000000 cells in the bins
+[ 1012.1 s] z =  6.460: x_HI = 0.022, mean T =   21459.7 K, 45000000 of 45000000 cells in the bins
+[ 1074.1 s] z =  6.609: x_HI = 0.029, mean T =   21895.6 K, 45000000 of 45000000 cells in the bins
+[ 1136.9 s] z =  6.762: x_HI = 0.040, mean T =   22255.0 K, 45000000 of 45000000 cells in the bins
+[ 1193.9 s] z =  6.917: x_HI = 0.056, mean T =   22504.2 K, 45000000 of 45000000 cells in the bins
+[ 1257.3 s] z =  7.075: x_HI = 0.076, mean T =   22635.0 K, 45000000 of 45000000 cells in the bins
+[ 1326.3 s] z =  7.237: x_HI = 0.102, mean T =   22577.5 K, 45000000 of 45000000 cells in the bins
+[ 1385.1 s] z =  7.401: x_HI = 0.133, mean T =   22340.5 K, 45000000 of 45000000 cells in the bins
+[ 1450.1 s] z =  7.569: x_HI = 0.169, mean T =   21897.7 K, 45000000 of 45000000 cells in the bins
+[ 1503.9 s] z =  7.741: x_HI = 0.211, mean T =   21233.0 K, 45000000 of 45000000 cells in the bins
+[ 1539.1 s] z =  7.916: x_HI = 0.256, mean T =   20392.4 K, 45000000 of 45000000 cells in the bins
+[ 1598.7 s] z =  8.094: x_HI = 0.303, mean T =   19413.3 K, 45000000 of 45000000 cells in the bins
+[ 1638.0 s] z =  8.276: x_HI = 0.350, mean T =   18318.3 K, 45000000 of 45000000 cells in the bins
+[ 1678.4 s] z =  8.461: x_HI = 0.397, mean T =   17150.1 K, 45000000 of 45000000 cells in the bins
+[ 1727.0 s] z =  8.651: x_HI = 0.443, mean T =   15945.4 K, 45000000 of 45000000 cells in the bins
+[ 1763.5 s] z =  8.844: x_HI = 0.487, mean T =   14723.5 K, 45000000 of 45000000 cells in the bins
+[ 1856.4 s] z =  9.041: x_HI = 0.528, mean T =   13528.1 K, 45000000 of 45000000 cells in the bins
+[ 1928.9 s] z =  9.241: x_HI = 0.567, mean T =   12362.3 K, 45000000 of 45000000 cells in the bins
+[ 1992.0 s] z =  9.446: x_HI = 0.603, mean T =   11243.2 K, 45000000 of 45000000 cells in the bins
+[ 2032.5 s] z =  9.655: x_HI = 0.637, mean T =   10183.9 K, 45000000 of 45000000 cells in the bins
+[ 2085.5 s] z =  9.868: x_HI = 0.668, mean T =    9185.6 K, 45000000 of 45000000 cells in the bins
+[ 2109.9 s] z = 10.086: x_HI = 0.697, mean T =    8259.5 K, 45000000 of 45000000 cells in the bins
+[ 2161.1 s] z = 10.307: x_HI = 0.723, mean T =    7400.9 K, 45000000 of 45000000 cells in the bins
+[ 2186.5 s] z = 10.533: x_HI = 0.748, mean T =    6614.6 K, 45000000 of 45000000 cells in the bins
+[ 2213.5 s] z = 10.764: x_HI = 0.770, mean T =    5895.5 K, 45000000 of 45000000 cells in the bins
+[ 2255.6 s] z = 10.999: x_HI = 0.792, mean T =    5241.5 K, 45000000 of 45000000 cells in the bins
+[ 2307.5 s] z = 11.239: x_HI = 0.811, mean T =    4649.4 K, 45000000 of 45000000 cells in the bins
+[ 2365.8 s] z = 11.484: x_HI = 0.829, mean T =    4113.0 K, 45000000 of 45000000 cells in the bins
+[ 2420.4 s] z = 11.734: x_HI = 0.846, mean T =    3629.1 K, 45000000 of 45000000 cells in the bins
+[ 2484.5 s] z = 11.988: x_HI = 0.862, mean T =    3194.8 K, 45000000 of 45000000 cells in the bins
+[ 2551.4 s] z = 12.248: x_HI = 0.876, mean T =    2807.7 K, 45000000 of 45000000 cells in the bins
+[ 2628.0 s] z = 12.513: x_HI = 0.889, mean T =    2463.5 K, 45000000 of 45000000 cells in the bins
+[ 2668.6 s] z = 12.783: x_HI = 0.901, mean T =    2156.9 K, 45000000 of 45000000 cells in the bins
+[ 2712.3 s] z = 13.059: x_HI = 0.912, mean T =    1885.1 K, 45000000 of 45000000 cells in the bins
+[ 2762.2 s] z = 13.340: x_HI = 0.923, mean T =    1644.8 K, 45000000 of 45000000 cells in the bins
+[ 2825.3 s] z = 13.627: x_HI = 0.932, mean T =    1434.3 K, 45000000 of 45000000 cells in the bins
+[ 2891.3 s] z = 13.920: x_HI = 0.940, mean T =    1249.3 K, 45000000 of 45000000 cells in the bins
+[ 2957.5 s] z = 14.218: x_HI = 0.947, mean T =    1087.1 K, 45000000 of 45000000 cells in the bins
+[ 3017.2 s] z = 14.522: x_HI = 0.954, mean T =     944.5 K, 45000000 of 45000000 cells in the bins
+[ 3058.6 s] z = 14.833: x_HI = 0.960, mean T =     819.8 K, 45000000 of 45000000 cells in the bins
+[ 3109.1 s] z = 15.150: x_HI = 0.965, mean T =     710.6 K, 45000000 of 45000000 cells in the bins
+[ 3151.3 s] z = 15.473: x_HI = 0.970, mean T =     614.9 K, 45000000 of 45000000 cells in the bins
+[ 3201.1 s] z = 15.802: x_HI = 0.974, mean T =     531.2 K, 45000000 of 45000000 cells in the bins
+[ 3253.7 s] z = 16.138: x_HI = 0.977, mean T =     457.9 K, 45000000 of 45000000 cells in the bins
+[ 3305.6 s] z = 16.481: x_HI = 0.980, mean T =     394.0 K, 45000000 of 45000000 cells in the bins
+[ 3361.3 s] z = 16.830: x_HI = 0.983, mean T =     338.3 K, 45000000 of 45000000 cells in the bins
+[ 3412.4 s] z = 17.187: x_HI = 0.986, mean T =     289.6 K, 45000000 of 45000000 cells in the bins
+[ 3458.3 s] z = 17.551: x_HI = 0.988, mean T =     247.4 K, 45000000 of 45000000 cells in the bins
+[ 3505.4 s] z = 17.922: x_HI = 0.990, mean T =     210.8 K, 45000000 of 45000000 cells in the bins
+[ 3544.5 s] z = 18.300: x_HI = 0.991, mean T =     179.2 K, 45000000 of 45000000 cells in the bins
+[ 3578.4 s] z = 18.686: x_HI = 0.993, mean T =     152.0 K, 45000000 of 45000000 cells in the bins
+[ 3614.0 s] z = 19.080: x_HI = 0.994, mean T =     128.6 K, 45000000 of 45000000 cells in the bins
+[ 3643.6 s] z = 19.482: x_HI = 0.995, mean T =     108.7 K, 45000000 of 45000000 cells in the bins
+[ 3681.3 s] z = 19.891: x_HI = 0.996, mean T =      91.7 K, 45000000 of 45000000 cells in the bins
+[ 3716.0 s] z = 20.309: x_HI = 0.996, mean T =      77.4 K, 45000000 of 45000000 cells in the bins
+[ 3748.8 s] z = 20.735: x_HI = 0.997, mean T =      65.3 K, 45000000 of 45000000 cells in the bins
+[ 3790.1 s] z = 21.170: x_HI = 0.998, mean T =      55.3 K, 45000000 of 45000000 cells in the bins
+[ 3827.1 s] z = 21.613: x_HI = 0.998, mean T =      47.0 K, 45000000 of 45000000 cells in the bins
+[ 3867.1 s] z = 22.066: x_HI = 0.998, mean T =      40.1 K, 45000000 of 45000000 cells in the bins
+[ 3909.6 s] z = 22.527: x_HI = 0.999, mean T =      34.6 K, 45000000 of 45000000 cells in the bins
+[ 3945.0 s] z = 22.997: x_HI = 0.999, mean T =      30.1 K, 45000000 of 45000000 cells in the bins
+[ 3990.3 s] z = 23.477: x_HI = 0.999, mean T =      26.6 K, 45000000 of 45000000 cells in the bins
+[ 4025.0 s] z = 23.967: x_HI = 0.999, mean T =      23.8 K, 45000000 of 45000000 cells in the bins
+[ 4059.6 s] z = 24.466: x_HI = 0.999, mean T =      21.7 K, 45000000 of 45000000 cells in the bins
+[ 4098.2 s] z = 24.976: x_HI = 0.999, mean T =      20.2 K, 45000000 of 45000000 cells in the bins
+[ 4129.0 s] z = 25.495: x_HI = 1.000, mean T =      19.1 K, 45000000 of 45000000 cells in the bins
+[ 4166.8 s] z = 26.025: x_HI = 1.000, mean T =      18.4 K, 45000000 of 45000000 cells in the bins
+[ 4195.3 s] z = 26.565: x_HI = 1.000, mean T =      18.0 K, 45000000 of 45000000 cells in the bins
+[ 4233.2 s] z = 27.117: x_HI = 1.000, mean T =      17.9 K, 45000000 of 45000000 cells in the bins
+[ 4274.4 s] z = 27.679: x_HI = 1.000, mean T =      17.9 K, 45000000 of 45000000 cells in the bins
+[ 4321.5 s] z = 28.253: x_HI = 1.000, mean T =      18.1 K, 45000000 of 45000000 cells in the bins
+[ 4358.1 s] z = 28.838: x_HI = 1.000, mean T =      18.5 K, 45000000 of 45000000 cells in the bins
+[ 4381.5 s] z = 29.434: x_HI = 1.000, mean T =      19.0 K, 45000000 of 45000000 cells in the bins
+[ 4417.8 s] z = 30.043: x_HI = 1.000, mean T =      19.5 K, 45000000 of 45000000 cells in the bins
+[ 4469.0 s] z = 30.664: x_HI = 1.000, mean T =      20.2 K, 45000000 of 45000000 cells in the bins
+[ 4547.1 s] z = 31.297: x_HI = 1.000, mean T =      20.7 K, 45000000 of 45000000 cells in the bins
+[ 4642.6 s] z = 31.943: x_HI = 1.000, mean T =      21.5 K, 45000000 of 45000000 cells in the bins
+[ 4707.8 s] z = 32.602: x_HI = 1.000, mean T =      22.4 K, 45000000 of 45000000 cells in the bins
+[ 4779.4 s] z = 33.274: x_HI = 1.000, mean T =      23.3 K, 45000000 of 45000000 cells in the bins
+[ 4870.3 s] z = 33.960: x_HI = 1.000, mean T =      24.2 K, 45000000 of 45000000 cells in the bins
+[ 4961.6 s] z = 34.659: x_HI = 1.000, mean T =      25.1 K, 45000000 of 45000000 cells in the bins
+[ 5030.4 s] z = 35.372: x_HI = 1.000, mean T =      26.1 K, 45000000 of 45000000 cells in the bins
+[ 5030.6 s] wrote /g/data/qp00/db9528/EOS26_earlyEoR_cache/gas_temperature.npz
 
 ======================================================================================
-                  Resource Usage on 2026-11-26 17:01:05:
-   Job Id:             185299210.gadi-pbs
+                  Resource Usage on 2026-11-26 21:04:36:
+   Job Id:             185316829.gadi-pbs
    Project:            qp00
    Exit Status:        0
-   Service Units:      0.00
-   NCPUs Requested:    1                   CPU Time Used: 00:00:00        
-   Memory Requested:   16.0GB                Memory Used: 6.97MB          
-   Walltime Requested: 02:00:00            Walltime Used: 00:00:00        
+   Service Units:      11.34
+   NCPUs Requested:    1                   CPU Time Used: 01:19:47        
+   Memory Requested:   16.0GB                Memory Used: 16.0GB          
+   Walltime Requested: 02:00:00            Walltime Used: 01:25:02        
    JobFS Requested:    100.0MB                JobFS Used: 0B              
 ======================================================================================
