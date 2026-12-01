@@ -279,7 +279,7 @@ def run_sfrd_mcg(run: Run, z: float, xs) -> float:
 # ----------------------------------------------------------------------------- main
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--test", action="store_true", help="the HII_DIM=200 test run")
+    settings.add_common_args(p)  # --log-file, --test (the HII_DIM=200 test run), --compare
     p.add_argument("--zmin", type=float, default=5.0)
     p.add_argument("--zmax", type=float, default=25.0)
     p.add_argument("--step", type=int, default=2, help="every step-th node redshift (default 2)")
@@ -293,16 +293,13 @@ def main():
                    help="faintest M_UV of the image MCGs (default -8: ~1e7 MCGs in a 1500^2 plane at z ~ 10)")
     p.add_argument("--seed", type=int, default=1)
     p.add_argument("--out", default=None)
-    settings.add_logging_args(p)
     args = p.parse_args()
-    settings.init_logger_from_args(args)
-    import logging
+    log = settings.setup_logging(args.log_file)
 
     from py21cmfast.c_21cmfast import lib
     from py21cmfast.drivers._global_initialization import c_state
 
-    log = logging.getLogger("21cmFAST")
-    run = Run(test=args.test)
+    run = Run(test=args.test, compare=args.compare)
     out = Path(args.out) if args.out else Path(run.cache_dir) / "mcg_counts.npz"
     stats = plan_nodes(run.inputs, args.zmin, args.zmax)[:: args.step]
     image_nodes = {run.nearest_z(z) for z in args.image_redshifts}
