@@ -94,9 +94,9 @@ ARC_NAME = {"density": "Density\n" r"$1+\delta$", "sfrd_acg": "Star formation\n"
             "spin_temperature": "Spin temperature\n[K]", RSD: "21-cm signal\n[mK]", "brightness_temp": "21-cm signal\n[mK]",
             "neutral_fraction": "Neutral fraction"}
 ARC = ["density", "sfrd_acg", "kinetic_temp_neutral", RSD, "neutral_fraction"]
-BANDS = ["density", "los_velocity", "sfrd_acg", "sfrd_mcg", "n_ion", "xray_emissivity", "J_21_LW",
-         "ionisation_rate_G12", "kinetic_temp_neutral", "spin_temperature", "neutral_fraction",
-         "cumulative_recombinations", RSD]
+# n_ion and xray_emissivity are left out of the figure: they follow the star formation of ACGs
+BANDS = ["density", "los_velocity", "sfrd_acg", "sfrd_mcg", "J_21_LW", "ionisation_rate_G12", "kinetic_temp_neutral",
+         "spin_temperature", "neutral_fraction", "cumulative_recombinations", RSD]
 
 
 def eor_colormap(vmin, vmax):
@@ -503,19 +503,33 @@ def scale_map(fig, args, r_in, r_out, d_lc, z_lc):
 
 
 # ====================================================================== the bands
-def draw_bands(plt, entries, args, out, label_size=8):
+BAND_FS = {"label": 10, "cbar": 9, "axis": 12}  # font sizes of the bands figures [pt], at the full page width
+BAND_LABEL_W = 0.32  # inches for the vertical labels right of the colour bars (two lines)
+# Short labels of the bands figure (the caption names the quantities and gives the other units; log is log10)
+BAND_LABELS = {"density": r"$\log(1+\delta)$", "los_velocity": "$v_\\parallel$\n[km s$^{-1}$]",
+               "sfrd_acg": r"$\log\dot\rho_\ast^{\rm ACG}$", "sfrd_mcg": r"$\log\dot\rho_\ast^{\rm MCG}$",
+               "n_ion": r"$\log N_{\rm ion}$", "xray_emissivity": r"$\log\epsilon_{\rm X}$", "J_21_LW": r"$\log J_{21}$",
+               "ionisation_rate_G12": r"$\log\Gamma_{12}$", "kinetic_temp_neutral": "$\\log T_{\\rm K}$\n[K]",
+               "spin_temperature": "$\\log T_{\\rm S}$\n[K]", "neutral_fraction": r"$x_{\rm HI}$",
+               "cumulative_recombinations": r"$N_{\rm rec}$", RSD: "$\\delta T_{\\rm b}$\n[mK]"}
+
+
+def draw_bands(plt, entries, args, out, label_size=BAND_FS["label"], label_w=BAND_LABEL_W):
     """Bands of lightcone planes, one under the other, to scale in comoving distance (transverse width
-    --band-width cMpc), z = --zmin to --zmax, each with its colour bar and with its units in its label.
+    --band-width cMpc), z = --zmin to --zmax, each with its colour bar and, right of it, its label (label_w inches
+    wide; a newline puts the units on a second line).
     entries: [(label, colour-scale quantity, plane (n_cells, n_slices) in physical units, distances [cGpc], z)]."""
     W, n = args.fig_width, len(entries)
-    left, right, cbw = 0.04, 0.93, 0.012  # axes span, colour-bar width (figure fractions)
+    cbw, cb_pad, tick_w = 0.012, 0.006, 0.42  # colour bar: width, gap (figure fractions), tick labels (inches)
+    left = 0.035  # left edge of the bands; the right one leaves room for the colour bars and the labels
+    right = 1 - cb_pad - cbw - (tick_w + label_w + 0.02) / W
     spans = []
     for _, _, _, dist, zs in entries:
         keep = (zs >= args.zmin) & (zs <= args.zmax)
         spans.append((keep, dist[keep][0], dist[keep][-1]))
     d0, d1 = min(s[1] for s in spans), max(s[2] for s in spans)
     band_h = W * (right - left) * (args.band_width / 1e3) / (d1 - d0)  # to scale, inches
-    gap, top, bottom = 0.05, 0.45, 0.45
+    gap, top, bottom = 0.05, 0.5, 0.5
     H = top + bottom + n * band_h + (n - 1) * gap
     fig = plt.figure(figsize=(W, H))
     for i, ((label, q, plane, dist, zs), (keep, a0, a1)) in enumerate(zip(entries, spans)):
@@ -526,20 +540,17 @@ def draw_bands(plt, entries, args, out, label_size=8):
                   aspect="auto", interpolation="nearest", rasterized=True)
         ax.set_xlim(d0, d1)
         ax.set_yticks([])
-        ax.text(0.004, 0.9, label, transform=ax.transAxes, ha="left", va="top", fontsize=label_size,
-                bbox=dict(fc="w", ec="none", alpha=0.8, pad=1.2))
-        cax = fig.add_axes([right + 0.006, y0, cbw, band_h / H])
+        cax = fig.add_axes([right + cb_pad, y0, cbw, band_h / H])
         cb = fig.colorbar(plt.cm.ScalarMappable(norm=norm, cmap=cm), cax=cax)
-        cb.ax.tick_params(labelsize=6.5, length=1.5, pad=1)
+        cb.ax.tick_params(labelsize=BAND_FS["cbar"], length=1.5, pad=1)
+        cb.set_label(label, fontsize=label_size, linespacing=1.15, labelpad=3)
         cb.outline.set_linewidth(0.4)
-        cb.locator = plt.MaxNLocator(3)
-        cb.update_ticks()
-        # no labels on ticks at the ends of the colour bar, where they would touch those of the next band
-        ticks = [t for t in cb.get_ticks() if norm.vmin <= t <= norm.vmax]
-        edge = 0.06 * (norm.vmax - norm.vmin)
-        labels = cb.ax.yaxis.get_major_formatter().format_ticks(ticks)
-        cb.set_ticks(ticks, labels=[lab if norm.vmin + edge < t < norm.vmax - edge else ""
-                                    for t, lab in zip(ticks, labels)])
+        # the two ends of the colour scale, their labels aligned inwards so that they do not touch those of the
+        # next band
+        cb.set_ticks([norm.vmin, norm.vmax], labels=[f"{norm.vmin:g}".replace("-", "\u2212"), f"{norm.vmax:g}".replace("-", "\u2212")])
+        lo, hi = cb.ax.get_yticklabels()
+        lo.set_va("bottom")
+        hi.set_va("top")
         zt = [z for z in (5, 6, 7, 8, 10, 12, 15, 20, 25, 30, 35) if d0 <= np.interp(z, zs, dist) <= d1]
         ax.set_xticks(np.interp(zt, zs, dist))
         ax.set_xticklabels([f"{z:g}" for z in zt] if i == n - 1 else [])
@@ -548,9 +559,10 @@ def draw_bands(plt, entries, args, out, label_size=8):
             nus = [nu for nu in (50, 60, 75, 100, 125, 150, 200) if d0 <= np.interp(NU21 / nu - 1, zs, dist) <= d1]
             top_ax.set_xticks(np.interp([NU21 / nu - 1 for nu in nus], zs, dist))
             top_ax.set_xticklabels([str(nu) for nu in nus])
-            top_ax.set_xlabel("Frequency [MHz]")
-        ax.tick_params(length=2)
-    ax.set_xlabel("Redshift")
+            top_ax.set_xlabel("Frequency [MHz]", fontsize=BAND_FS["axis"])
+            top_ax.tick_params(labelsize=BAND_FS["axis"])
+        ax.tick_params(length=2, labelsize=BAND_FS["axis"])
+    ax.set_xlabel("Redshift", fontsize=BAND_FS["axis"])
     for ext in ("png", "pdf"):
         fig.savefig(out.with_suffix(f".{ext}"), dpi=args.dpi)
     print(f"wrote {out}.png/.pdf: {n} bands of {args.band_width:g} cMpc")
@@ -570,7 +582,7 @@ def bands(args):
         if missing:
             print(f"not in {path.name}: {missing}")
         n_cells = int(round(args.band_width / args.cell))
-        entries = [(f"{SPEC[q][0]}, {SPEC[q][1]}", q, physical(q, f[f"rect/{q}"][:n_cells], zs), dist, zs) for q in qs]
+        entries = [(BAND_LABELS.get(q, SPEC[q][1]), q, physical(q, f[f"rect/{q}"][:n_cells], zs), dist, zs) for q in qs]
     draw_bands(style(), entries, args, Path(args.out) if args.out else REPO / "plots" / f"bands_{args.run}")
 
 
@@ -594,7 +606,8 @@ def releases(args):
         entries.append(("EOS26", RSD, f[f"rect/{RSD}"][: int(round(args.band_width / args.cell))],
                         f["lightcone_distances"][:] / 1e3, f["lightcone_redshifts"][:]))
     entries = [(f"{lab}, " + r"$\delta T_{\rm b}$ [mK]", q, pl, d, z) for lab, q, pl, d, z in entries]
-    draw_bands(plt, entries, args, Path(args.out) if args.out else REPO / "plots" / "releases_21cm", label_size=9)
+    draw_bands(plt, entries, args, Path(args.out) if args.out else REPO / "plots" / "releases_21cm", label_size=9,
+               label_w=0.2)
 
 
 # ====================================================================== global histories
@@ -861,7 +874,7 @@ def main(argv=None):
     p.add_argument("--sky-z", type=float, default=7.7,
                    help="arc: redshift of the sky maps (nearest exported; default 7.7, the fiducial run's midpoint)")
     p.add_argument("--sky-zoom", type=float, default=4, help="arc: diameter of the lens on the sky, deg (default 4)")
-    p.add_argument("--band-width", type=float, default=300, help="bands: transverse width, cMpc (default 300)")
+    p.add_argument("--band-width", type=float, default=350, help="bands: transverse width, cMpc (default 350)")
     p.add_argument("--cell", type=float, default=1.5, help="cell size, cMpc")
     p.add_argument("--every", type=int, default=4, help="global21: every n-th slice for the spread (default 4)")
     p.add_argument("--violin-z", nargs="+", type=float, default=[5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 17, 19, 21, 23, 25, 27, 29],

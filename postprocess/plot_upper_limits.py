@@ -13,7 +13,10 @@ every paper, eor-limits draws the lowest limit at each redshift. Each paper has 
 colour map, in order of publication; the grey of each marker outline gives the k bin of that limit (h/Mpc,
 colour bar; --outline for a continuous grey or viridis scale). The lines are the 21-cm power at
 k = K_PS = 0.1/cMpc of the fiducial EOS26 model, EOS21 and the two EOS16 models, as in the global 21-cm figure
-(plot_paper_lightcones.py global21, whose loaders and styles this script uses).
+(plot_paper_lightcones.py global21, whose loaders and styles this script uses). For EOS26 there are three:
+the lightcone with the velocity terms (dv/dr and RSDs), the lightcone without them, and the snapshot boxes
+(postprocess/power_spectra.py, the latter two with --quantities brightness_temp and --coeval); a missing
+file is left out.
 
 eor-limits needs Python >= 3.12, so this script runs outside the 21cmFAST environments. With uv, which reads
 the dependencies in the header, from the repository root:
@@ -46,8 +49,14 @@ sys.path.insert(0, str(HERE))
 from plot_paper_lightcones import EOS_STYLE, K_PS, REPO, delta2_at, other_releases  # noqa: E402
 
 OUT = REPO / "plots/upper_limits"
-#: The power spectra of the fiducial EOS26 lightcone (postprocess/power_spectra.py), T_b with RSDs.
-EOS26_PS = REPO / "EOS26_cache/lightcones/power_spectra/brightness_temp_dvdr_with_rsds.npz"
+#: The power spectra of the fiducial EOS26 run (postprocess/power_spectra.py): the lightcone T_b with the velocity
+#: terms, the lightcone T_b without them, and the snapshot boxes of T_b (--coeval), with their line styles.
+PS_DIR = REPO / "EOS26_cache/lightcones/power_spectra"
+EOS26_PS = {"EOS26": PS_DIR / "brightness_temp_dvdr_with_rsds.npz",
+            "EOS26, no velocity terms": PS_DIR / "brightness_temp.npz",
+            "EOS26 snapshots": PS_DIR / "coeval_brightness_temp.npz"}
+STYLE = EOS_STYLE | {"EOS26, no velocity terms": dict(color="k", lw=1.4, ls="--", zorder=6),
+                     "EOS26 snapshots": dict(color="k", lw=1.4, ls=":", zorder=6)}
 
 # The papers in the caption of Fig. 1, as keys of eor_limits.KNOWN_LIMITS: those of the placeholder, and
 # Nunhokee et al. (2025), added on 25 Nov 2026 (Daniela).
@@ -79,19 +88,27 @@ TELESCOPE_MARKERS = {"NenuFAR": "P", "AARTFAAC": "X", "OVRO-LWA": "*"}
 # year are those of the paper's bibliography (checked against paper/aanda.bbl on 25 Nov 2026: the other
 # labels already match), and LOFAR-LBA is named as in the caption.
 LABELS = {"Gehlot2019": "LOFAR-LBA (Gehlot, 2019)",
-          "HERA2022": "HERA (HERA Collaboration, 2022b)",  # HERA22; 2022a is HERA22a
-          "HERA2023": "HERA (HERA Collaboration, 2023)",  # HERA23
-          "HERA2026": "HERA (Abdurashidova, 2026)"}  # HERA25
+          "HERA2022": "HERA (HERA Coll., 2022b)",  # HERA22; 2022a is HERA22a
+          "HERA2023": "HERA (HERA Coll., 2023)",  # HERA23
+          "HERA2026": "HERA (HERA Coll., 2026)"}  # HERA25
 
 FIG_WIDTH = 7.0  # inches; A&A figure* is 17 cm wide
-FIG_HEIGHT = 5.2
+FIG_HEIGHT = 6.2
 # Figure fractions: left edge and width of the axes, gap and width of the colour bar, space above the axes and
 # between the legend and the axes (for the redshift label).
-AXES_MARGINS = {"left": 0.085, "width": 0.80, "cbar_pad": 0.012, "cbar_width": 0.018, "top": 0.02, "bottom": 0.10}
-LEGEND_NCOL = 4
-# The legend of the EOS models, inside the axes, in the gap between the models and the limits.
-MODEL_LEGEND = {"loc": "center left", "bbox_to_anchor": (0.52, 0.5)}
-LEGEND_FONTSIZE = 7.5  # 8 is too wide for the page with the HERA Collaboration labels
+AXES_MARGINS = {"left": 0.105, "width": 0.765, "cbar_pad": 0.012, "cbar_width": 0.018, "top": 0.02, "bottom": 0.10}
+LEGEND_NCOL = 3
+# The legend of the EOS models, inside the axes, in the gap between the models and the limits, in two columns
+# against the right edge. Its white background hides the grid lines at 1e3 and 1e5 mK^2 behind it. With the
+# EOS26 variants (six models) it takes the font size of the other legend, so that it clears the limits at z ~ 10.
+MODEL_LEGEND = {"loc": "center right", "bbox_to_anchor": (0.99, 0.5), "ncol": 2, "handlelength": 1.6,
+                "columnspacing": 0.9, "frameon": True, "facecolor": "white", "edgecolor": "none", "framealpha": 1}
+#: Their order in the legend, column by column (the longest labels share a column; missing ones are left out).
+MODEL_ORDER = ["EOS26", "EOS26 snapshots", "EOS21", "EOS26, no velocity terms", "EOS16 faint galaxies",
+               "EOS16 bright galaxies"]
+LEGEND_FONTSIZE = 10.5  # with 3 columns and the short HERA labels; 11 is too wide for the page
+MODEL_LEGEND_FONTSIZE = LEGEND_FONTSIZE + 1
+FONT_SCALE = 1.4  # the other texts: 1.4 times the sizes eor-limits gives a two-column figure (10 -> 14 pt)
 # Marker fill: one colour per paper from PAPER_CMAP, in order of publication (as in the placeholder; within a
 # year alternating between telescopes), so that papers of the same telescope, which share a marker, get
 # distant colours. Marker outline: k (colour bar), in one of OUTLINES (--outline). eor-limits draws the
@@ -104,7 +121,7 @@ OUTLINES = {"viridis": "viridis",
 OUTLINE = "grey-bins"  # chosen by Daniela, 25 Nov 2026
 K_EDGES = (0.0, 0.1, 0.2, 0.3, 0.5)  # h/Mpc; the last bin runs to the largest k, at least 1
 K_LEVELS = ("0.8", "0.6", "0.4", "0.2", "0.0")  # grey of each bin, light (low k) to black (high k)
-MARKER_SIZE = 42  # points^2 (eor-limits: 25 for publication)
+MARKER_SIZE = 55  # points^2 (eor-limits: 25 for publication)
 OUTLINE_WIDTH = 1.4  # points
 # Serif STIX type of the other paper figures (experiment_comparison_plots.SERIF_RC).
 SERIF = ["STIXGeneral", "DejaVu Serif"]
@@ -119,7 +136,7 @@ def use_paper_fonts(fig):
                          "mathtext.fontset": "stix"})
     for text in fig.findobj(Text):
         old = text.get_fontproperties()
-        new = FontProperties(family=SERIF, size=old.get_size_in_points(), weight=old.get_weight(),
+        new = FontProperties(family=SERIF, size=old.get_size_in_points() * FONT_SCALE, weight=old.get_weight(),
                              style=old.get_style())
         new.set_math_fontfamily("stix")
         text.set_fontproperties(new)
@@ -165,9 +182,12 @@ def outline_k_bins(ax, datasets, labels):
 
 
 def eos_models():
-    """{name: (z, Delta^2 at K_PS)} of the fiducial EOS26 model, EOS21 and the EOS16 models."""
-    d = np.load(EOS26_PS)
-    models = {"EOS26": (d["z"], delta2_at(d["k"], d["delta2"]))}
+    """{name: (z, Delta^2 at K_PS)} of the fiducial EOS26 model (EOS26_PS that exist), EOS21 and the EOS16 models."""
+    models = {}
+    for name, path in EOS26_PS.items():
+        if path.exists():
+            d = np.load(path)
+            models[name] = (d["z"], delta2_at(d["k"], d["delta2"]))
     for name, quantities in other_releases().items():
         models[name] = quantities["delta2"]
     return models
@@ -203,7 +223,7 @@ def make_figure(limits=LIMITS, delta_squared_range=DSQ_RANGE, outline=OUTLINE):
     ax = fig.axes[0]
     ax.get_legend().remove()
     for name, (z, d2) in eos_models().items():
-        ax.plot(z, d2, label=name, **EOS_STYLE[name])
+        ax.plot(z, d2, label=name, **STYLE[name])
     cax = next(other for other in fig.axes if other is not ax)
     if outline == "grey-bins":
         mappable = outline_k_bins(ax, datasets, labels)
@@ -216,11 +236,11 @@ def make_figure(limits=LIMITS, delta_squared_range=DSQ_RANGE, outline=OUTLINE):
     use_paper_fonts(fig)
 
     handles, entries = ax.get_legend_handles_labels()
-    models = [(h, e) for h, e in zip(handles, entries) if e in EOS_STYLE]
-    handles, entries = zip(*[(h, e) for h, e in zip(handles, entries) if e not in EOS_STYLE])
-    ax.legend(*zip(*models), **MODEL_LEGEND, frameon=False, fontsize=LEGEND_FONTSIZE + 0.5,
-              handlelength=2.6, title=rf"EOS models, $k = {K_PS:g}$ cMpc$^{{-1}}$",
-              title_fontsize=LEGEND_FONTSIZE + 0.5)
+    models = sorted(((h, e) for h, e in zip(handles, entries) if e in STYLE), key=lambda he: MODEL_ORDER.index(he[1]))
+    handles, entries = zip(*[(h, e) for h, e in zip(handles, entries) if e not in STYLE])
+    size = MODEL_LEGEND_FONTSIZE if len(models) <= 4 else LEGEND_FONTSIZE
+    ax.legend(*zip(*models), **MODEL_LEGEND, fontsize=size, title=rf"EOS models, $k = {K_PS:g}$ cMpc$^{{-1}}$",
+              title_fontsize=size)
     legend = fig.legend(handles, entries, loc="lower center", bbox_to_anchor=(0.5, 0.0), ncol=LEGEND_NCOL,
                         frameon=False, fontsize=LEGEND_FONTSIZE, handlelength=2.0, handletextpad=0.4,
                         columnspacing=1.0, labelspacing=0.35, borderaxespad=0.2)
