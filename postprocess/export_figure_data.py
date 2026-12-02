@@ -41,7 +41,8 @@ RSD = "brightness_temp_dvdr_with_rsds"
 
 parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 parser.add_argument("--dir", default=None, help="lightcone directory (default: that of the run)")
-parser.add_argument("--rect", nargs="+", default=[*el.DEFAULT_QUANTITIES, RSD], help="quantities of the rect planes")
+parser.add_argument("--rect", nargs="+", default=[*el.DEFAULT_QUANTITIES, *el.DERIVED_QUANTITIES, RSD],
+                    help="quantities of the rect planes (derived ones are skipped if not made)")
 parser.add_argument("--maps", nargs="+", default=["density", "neutral_fraction", RSD],
                     help="quantities of the full-sky and patch maps")
 parser.add_argument("--redshifts", nargs="+", type=float, default=[8.9, 10.8],
@@ -82,6 +83,9 @@ with h5py.File(tmp, "w") as f:
                    patch_center_deg=opts["patch_center_deg"])
     dist = None
     for q in args.rect:
+        if q in el.DERIVED_QUANTITIES and not (lc_dir / el.dir_name("rect", opts) / f"{q}.h5").exists():
+            say(f"rect/{q}: not made, skipped")
+            continue
         h, name = store("rect", q)
         with h:
             if f"rect/{name}" in f:

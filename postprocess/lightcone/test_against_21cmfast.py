@@ -17,8 +17,10 @@ that the rotation is exercised, where EOS26 uses none and (0, 0)) twice:
 and compares every lightcone and global mean. Also: the joined parts against a single
 unsplit pass; the Nside 2 maps against run_lightcone at Nside 2 with 16 sub-pixels
 (linear fields); the angular plane of tuesday's FastAngularLightconer against 21cmFAST's
-own AngularLightconer; and, unless --no-rsds, the RSD lightcones (rect, angular plane)
-against run_lightcone(apply_rsds=True), with the not-released files set aside.
+own AngularLightconer; unless --no-rsds, the RSD lightcones (rect, angular plane)
+against run_lightcone(apply_rsds=True), with the not-released files set aside; and the
+derived gas_temperature (rect, angular plane) against the lightcones of 21cmFAST's own
+all-gas temperature, kinetic_temperature.
 """
 
 from __future__ import annotations
@@ -278,6 +280,21 @@ if not args.no_rsds:
                           exact=False)
         if mine is not None:
             print(f"rect RSD file opens with LightCone.from_file: {sorted(mine.lightcones)}")
+
+# ── gas_temperature (derived) against 21cmFAST's own all-gas temperature ─────
+# (IonizedBox.kinetic_temperature, kept without MINIMIZE_MEMORY); 21cmFAST takes off the X-ray
+# ionised fraction filtered on the smallest scale, gas_temperature.py that of the cell: up to ~1%
+gout = out.parent / (out.name + "_gas_temperature")
+for q in ("gas_temperature", "kinetic_temperature"):
+    gfiles = el.make_quantity(inputs, args.cache, q, ["rect", "angular_plane"], gout, opts, threads=1, clobber=True)
+for g in ("rect", "angular_plane"):
+    with h5py.File(gout / g / "gas_temperature.h5", "r") as f, h5py.File(gout / g / "kinetic_temperature.h5", "r") as r:
+        rel = np.abs(f["lightcone"][...] / r["lightcone"][...] - 1)
+        ok = np.median(rel) < 1e-5 and rel.max() < 2e-2 and f["lightcone"].dtype == np.float32
+    print(f"{g} gas_temperature vs kinetic_temperature: median {np.median(rel):.1e}, max {rel.max():.1e} "
+          f"{'ok' if ok else 'FAIL'}")
+    if not ok:
+        failures.append((f"{g} gas_temperature", ""))
 
 print("ALL OK" if not failures else f"FAILURES: {failures}")
 sys.exit(1 if failures else 0)

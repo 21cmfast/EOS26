@@ -25,7 +25,8 @@ their parts are joined into one file per quantity once complete.
 
 Quantities: any coeval field (density, brightness_temp, tau_21, spin_temperature,
 neutral_fraction, J_21_LW, sfrd_acg, ionisation_rate_G12, n_ion, ...), plus
-los_velocity; the released ones are eos_lightcones.DEFAULT_QUANTITIES. The dv/dr
+los_velocity and eos_lightcones.DERIVED_QUANTITIES (gas_temperature, the temperature of all
+the gas); the released ones are eos_lightcones.DEFAULT_QUANTITIES. The dv/dr
 correction and RSDs (finalise_lightcones.py) need brightness_temp, tau_21 and
 los_velocity.
 
@@ -53,7 +54,7 @@ import eos_lightcones as el  # noqa: E402
 
 parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 settings.add_common_args(parser)
-parser.add_argument("--quantity", required=True, help="one coeval field, or los_velocity")
+parser.add_argument("--quantity", required=True, help="one coeval field, los_velocity or gas_temperature")
 parser.add_argument("--geometry", nargs="+", choices=el.GEOMETRIES, default=["rect", "angular_plane"],
                     help="lightcones to fill in this pass (default: rect angular_plane)")
 parser.add_argument("--threads", type=int, default=int(os.environ.get("PBS_NCPUS", os.cpu_count() or 1)),

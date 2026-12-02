@@ -32,6 +32,9 @@ consecutive pixels, each filled by its own call to ``make_lightcones_on_disk`` i
 thread, with every box read once and shared between the threads (``SharedFields``).
 When all parts of a quantity are complete, they are joined into one file, the same as
 a single call on the whole map would write.
+
+Besides the coeval fields and los_velocity, the quantities can be ``DERIVED_QUANTITIES``,
+computed at each node redshift from several coeval fields (``DerivedFields``).
 """
 
 from __future__ import annotations
@@ -45,6 +48,7 @@ from collections.abc import Iterable, Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+import h5py
 import numpy as np
 from astropy import units
 
@@ -84,6 +88,13 @@ DVDR_INPUTS = ("tau_21", "los_velocity")
 #: Made only for finalise and not released: moved to <out>/intermediate/<dir>/ once the
 #: lightcone with RSDs is complete (with RSDS).
 NOT_RELEASED = ("tau_21", "brightness_temp_dvdr")
+#: Quantities computed at each node redshift from several coeval fields (``DerivedFields``).
+#: gas_temperature is the temperature of all the gas, ionised included, as 21cmFAST's
+#: IonizedBox.kinetic_temperature, which runs with MINIMIZE_MEMORY (EOS26) do not keep; it
+#: is computed from GAS_TEMPERATURE_INPUTS as in postprocess/gas_temperature.py.
+DERIVED_QUANTITIES = ("gas_temperature",)
+GAS_TEMPERATURE_INPUTS = ("neutral_fraction", "z_reion", "density", "kinetic_temp_neutral",
+                          "xray_ionised_fraction")
 
 PLANE_N_LON = 2**15  # 0.66 arcmin, 1.5 cMpc at z = 5
 HEALPIX_NSIDE = 1024  # 3.4 arcmin pixels
@@ -299,6 +310,57 @@ def lightconers(inputs, geometry: str, opts: Mapping, *, parts: int = 1, run: _R
     return {f"parts/{name}/{i + 1:02d}-of-{k:02d}": make(pixels[r]) for i, r in enumerate(ranges)}
 
 
+# ── derived quantities ───────────────────────────────────────────────────────
+
+
+class DerivedFields:
+    """tuesday's ``CachedFields`` plus the ``DERIVED_QUANTITIES``.
+
+    A derived box is computed in blocks of ``planes`` planes of the box, from the cache files
+    of its inputs, and returned in float32 (13.5 GB at HII_DIM = 1500).
+    """
+
+    def __init__(self, fields, planes: int = 50):
+        self._fields = fields
+        self.inputs = fields.inputs
+        self.node_redshifts = fields.node_redshifts
+        self.kinds = {**fields.kinds, "gas_temperature": fields.kinds["neutral_fraction"]}
+        self._planes = planes
+
+    @staticmethod
+    def _inputs_of(field: str) -> tuple[str, ...]:
+        return GAS_TEMPERATURE_INPUTS if field == "gas_temperature" else (field,)
+
+    def path(self, redshift: float, field: str) -> Path:
+        return self._fields.path(redshift, self._inputs_of(field)[0])
+
+    def has(self, redshift: float, fields: Iterable[str]) -> bool:
+        return self._fields.has(redshift, [f for q in fields for f in self._inputs_of(q)])
+
+    def read(self, redshift: float, field: str) -> np.ndarray:
+        if field != "gas_temperature":
+            return self._fields.read(redshift, field)
+        import sys
+
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # postprocess/, before the cwd
+        from gas_temperature import gas_temperature
+
+        t_re = self.inputs.astro_params.T_RE
+        files = {q: h5py.File(self._fields.path(redshift, q), "r") for q in GAS_TEMPERATURE_INPUTS}
+        try:
+            data = {q: f[self._fields.kinds[q]]["OutputFields"][q] for q, f in files.items()}
+            out = np.empty(data["neutral_fraction"].shape, np.float32)
+            for i in range(0, out.shape[0], self._planes):
+                b = {q: d[i:i + self._planes].astype(np.float64) for q, d in data.items()}
+                out[i:i + self._planes] = gas_temperature(
+                    b["neutral_fraction"], b["z_reion"], b["density"], b["kinetic_temp_neutral"],
+                    b["xray_ionised_fraction"], redshift, t_re)[0]
+        finally:
+            for f in files.values():
+                f.close()
+        return out
+
+
 # ── boxes shared by threads ──────────────────────────────────────────────────
 
 
@@ -502,7 +564,7 @@ def make_quantity(inputs, cache_dir: str | Path, quantity: str, geometries: Sequ
             result[g] = dst
     if single:
         groups.insert(0, single)
-    source = SharedFields(CachedFields(cache), n_threads=len(groups))
+    source = SharedFields(DerivedFields(CachedFields(cache)), n_threads=len(groups))
     log.info(f"{quantity}: {len(groups)} thread(s) for {list(geometries)} "
              f"({', '.join(f'{len(v[1])} parts of {k}' for k, v in split.items()) or 'no parts'})")
 
