@@ -104,26 +104,4 @@ for j, z in enumerate((6.8, 8.2)):
               f"{np.round(ratio, 2)}")
         assert np.all(np.abs(ratio - 1) < 4 / np.sqrt(d2.shape[0]) + 0.1)
 assert depths[0] != depths[1]  # the case that failed on Gadi: depths that differ between redshifts
-# 5. --full-box: the whole box as a cube, centred on the slice where it fits, else at an end of the lightcone
-d5 = Path("/tmp/lc_test_box/rect")
-d5.mkdir(parents=True, exist_ok=True)
-nb, nl5 = 48, 120
-lc5 = grf((nb, nb, nl5))
-z5 = np.linspace(6, 9, nl5)
-with h5py.File(d5 / "brightness_temp_dvdr_with_rsds.h5", "w") as h:
-    h["lightcone"] = lc5
-    h["lightcone_redshifts"] = z5
-    h.attrs["complete"] = True
-subprocess.run([sys.executable, str(Path(__file__).resolve().parent / "ps_scatter.py"), "--dir", "/tmp/lc_test_box",
-                "--redshifts", "6.4", "7.5", "8.7", "--sizes", "24", "--full-box", "--box", str(nb * cell)], check=True)
-r = np.load("/tmp/lc_test_box/power_spectra/scatter_brightness_temp_dvdr_with_rsds.npz")
-e, ep, eq = ps.log_edges(nb, cell, 8, np.sqrt(3)), ps.log_edges(nb, cell, 16, np.sqrt(2)), ps.log_edges(nb, cell, 8)
-for j, z in enumerate((6.4, 7.5, 8.7)):
-    ic = int(np.argmin(np.abs(z5 - z)))
-    a = min(max(ic - nb // 2, 0), nl5 - nb)
-    d1, d2, *_ = ps.spectra(lc5[None, :, :, a:a + nb], cell, e, ep, eq)
-    assert np.allclose(r["box"][j], d1[0], rtol=1e-5, equal_nan=True)
-    assert np.allclose(r["box_2d"][j], d2[0], rtol=1e-5, equal_nan=True)
-    assert np.isclose(r["z_lo_box"][j], z5[a]) and np.isclose(r["z_hi_box"][j], z5[a + nb - 1])
-print(f"whole box: slices from {r['z_lo_box'].round(2)} to {r['z_hi_box'].round(2)} (clipped at both ends)")
 print("all tests passed")

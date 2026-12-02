@@ -1,0 +1,51 @@
+21cmFAST 4.3.2 -> /scratch/qp00/db9528/venvs/EOS26-v4.3_post-intel/lib/python3.13/site-packages/py21cmfast/__init__.py
+z = 6.00, L = 480 cMpc: 16 sub-volumes of 320^2 x 98 cells (30 s)
+z = 6.00, L = 330 cMpc: 36 sub-volumes of 220^2 x 98 cells (44 s)
+z = 6.00, L = 500 cMpc: 16 sub-volumes of 333^2 x 98 cells (58 s)
+z = 6.00, L = 100 cMpc: 484 sub-volumes of 67^2 x 98 cells (73 s)
+z = 6.00, L = 20 cMpc: 13225 sub-volumes of 13^2 x 98 cells (86 s)
+z = 7.00, L = 480 cMpc: 16 sub-volumes of 320^2 x 105 cells (107 s)
+z = 7.00, L = 330 cMpc: 36 sub-volumes of 220^2 x 105 cells (120 s)
+z = 7.00, L = 500 cMpc: 16 sub-volumes of 333^2 x 105 cells (136 s)
+z = 7.00, L = 100 cMpc: 484 sub-volumes of 67^2 x 105 cells (152 s)
+z = 7.00, L = 20 cMpc: 13225 sub-volumes of 13^2 x 105 cells (165 s)
+z = 7.70, L = 480 cMpc: 16 sub-volumes of 320^2 x 110 cells (190 s)
+z = 7.70, L = 330 cMpc: 36 sub-volumes of 220^2 x 110 cells (207 s)
+z = 7.70, L = 500 cMpc: 16 sub-volumes of 333^2 x 110 cells (224 s)
+z = 7.70, L = 100 cMpc: 484 sub-volumes of 67^2 x 110 cells (241 s)
+z = 7.70, L = 20 cMpc: 13225 sub-volumes of 13^2 x 110 cells (255 s)
+z = 8.90, L = 480 cMpc: 16 sub-volumes of 320^2 x 118 cells (282 s)
+z = 8.90, L = 330 cMpc: 36 sub-volumes of 220^2 x 118 cells (300 s)
+z = 8.90, L = 500 cMpc: 16 sub-volumes of 333^2 x 118 cells (320 s)
+z = 8.90, L = 100 cMpc: 484 sub-volumes of 67^2 x 118 cells (340 s)
+z = 8.90, L = 20 cMpc: 13225 sub-volumes of 13^2 x 118 cells (358 s)
+z = 10.80, L = 480 cMpc: 16 sub-volumes of 320^2 x 128 cells (386 s)
+z = 10.80, L = 330 cMpc: 36 sub-volumes of 220^2 x 128 cells (403 s)
+z = 10.80, L = 500 cMpc: 16 sub-volumes of 333^2 x 128 cells (422 s)
+z = 10.80, L = 100 cMpc: 484 sub-volumes of 67^2 x 128 cells (442 s)
+z = 10.80, L = 20 cMpc: 13225 sub-volumes of 13^2 x 128 cells (458 s)
+z = 13.00, L = 480 cMpc: 16 sub-volumes of 320^2 x 139 cells (492 s)
+z = 13.00, L = 330 cMpc: 36 sub-volumes of 220^2 x 139 cells (515 s)
+z = 13.00, L = 500 cMpc: 16 sub-volumes of 333^2 x 139 cells (541 s)
+z = 13.00, L = 100 cMpc: 484 sub-volumes of 67^2 x 139 cells (570 s)
+z = 13.00, L = 20 cMpc: 13225 sub-volumes of 13^2 x 139 cells (593 s)
+Traceback (most recent call last):
+  File "/scratch/qp00/db9528/EOS26/postprocess/ps_scatter.py", line 204, in <module>
+    main()
+    ~~~~^^
+  File "/scratch/qp00/db9528/EOS26/postprocess/ps_scatter.py", line 199, in main
+    depth_mhz=args.depth_mhz, cell=cell, quantity=args.quantity, **{k: np.array(v) for k, v in res.items()})
+                                                                       ~~~~~~~~^^^
+ValueError: setting an array element with a sequence. The requested array has an inhomogeneous shape after 2 dimensions. The detected shape was (6, 16) + inhomogeneous part.
+
+======================================================================================
+                  Resource Usage on 2026-12-02 16:02:29:
+   Job Id:             185752247.gadi-pbs
+   Project:            qp00
+   Exit Status:        1
+   Service Units:      5.69
+   NCPUs Requested:    16                  CPU Time Used: 00:09:09        
+   Memory Requested:   64.0GB                Memory Used: 7.17GB          
+   Walltime Requested: 01:00:00            Walltime Used: 00:10:40        
+   JobFS Requested:    100.0MB                JobFS Used: 0B              
+======================================================================================

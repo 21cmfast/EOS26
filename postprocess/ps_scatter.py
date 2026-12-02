@@ -4,7 +4,6 @@
     python postprocess/ps_scatter.py                                   # EOS26, 21-cm signal with RSDs
     EOS26_TEMPLATE=EOS26_earlyEoR python postprocess/ps_scatter.py --redshifts 8 10
     python postprocess/ps_scatter.py --depth-mhz 10                    # every sub-volume 10 MHz deep
-    python postprocess/ps_scatter.py --full-box                        # also the whole box as one cube
 
 At each of --redshifts, takes the part of <lightcone dir>/rect/<quantity>.h5 centred on the slice nearest that
 redshift and cuts it into sub-volumes of side L, L x L across and L along the line of sight (cubes), or, with
@@ -19,9 +18,7 @@ sqrt(2 (2 pi / L)^2 + (2 pi / D)^2), sqrt(3) 2 pi / L for a cube) and in cylindr
 as many as the 32 x 16 bins of Breitman et al. 2025), all to the Nyquist k pi / cell. As in tuesday's calculate_ps
 (powerbox's ignore_zero_ki), modes with any k_i = 0 are left out: among them the k_perp = 0 modes, which carry the
 evolution of the mean signal along the line of sight (the slice means, which interferometers do not measure), and
-the k_par = 0 modes. The whole face, with the same depth, is binned the same way as the reference. With
---full-box, the whole box as a cube (n_face slices deep, 2250 cMpc for EOS26, as tuesday's default chunks) is
-added, centred on the slice where the lightcone allows, otherwise its first or last n_face slices. Writes
+the k_par = 0 modes. The whole face, with the same depth, is binned the same way as the reference. Writes
 <lightcone dir>/power_spectra/scatter_<quantity>.npz (with --depth-mhz: scatter_<quantity>_<depth>MHz.npz):
     z, z_lo, z_hi     redshift of the centre slice, and of the first and last slices of each L (n_z, n_L)
     depth_mhz         --depth-mhz (0: cubes)
@@ -33,10 +30,7 @@ added, centred on the slice where the lightcone allows, otherwise its first or l
                       sub-volume is Delta^2 / sqrt(modes)
     kperp_<L>, kpar_<L>   edges of the cylindrical bins [1/cMpc]
     delta2_2d_<L>, full_2d_<L>, modes_2d_<L>   the same in cylindrical bins, (..., n_kperp, n_kpar)
-with <L> the size in cMpc as an integer, and with --full-box
-    box, box_2d       Delta^2 of the whole box as a cube, (n_z, n_k) and (n_z, n_kperp, n_kpar)
-    k_box, modes_box, modes_2d_box, kperp_box, kpar_box   as above, for the cube
-    z_box, z_lo_box, z_hi_box   redshift of its middle, first and last slice (n_z)
+with <L> the size in cMpc as an integer.
 """
 import argparse
 import sys
@@ -136,8 +130,6 @@ def main():
     p.add_argument("--depth-mhz", type=float, default=0.0,
                    help="depth of the sub-volumes and the whole face: the slices within this bandwidth [MHz] "
                         "centred on the slice (default 0: L, cubes)")
-    p.add_argument("--full-box", action="store_true",
-                   help="also the whole box as a cube, n_face slices deep (about 14 GB in memory for EOS26)")
     p.add_argument("--box", type=float, default=2250.0, help="transverse box size, cMpc (default 2250)")
     p.add_argument("--out", default=None, help="output file (default <dir>/power_spectra/scatter_<quantity>.npz)")
     args = p.parse_args()
@@ -209,22 +201,6 @@ def main():
             z_lo.append(lo)
             z_hi.append(hi)
             del chunk
-            if args.full_box:  # the whole box as a cube: centred on the slice where it fits
-                nb = ds.shape[0]
-                a = min(max(ic - nb // 2, 0), zs.size - nb)
-                box = np.asarray(ds[:, :, a:a + nb], dtype=np.float32)
-                edges = log_edges(nb, cell, args.bins_per_decade, np.sqrt(3))
-                e_perp = log_edges(nb, cell, args.bins_2d[0], np.sqrt(2))
-                e_par = log_edges(nb, cell, args.bins_2d[1])
-                d1, d2, kmean, c1, c2 = spectra(box[None], cell, edges, e_perp, e_par)
-                del box
-                for name, value in (("box", d1[0].astype(np.float32)), ("box_2d", d2[0].astype(np.float32)),
-                                    ("z_box", zs[a + nb // 2]), ("z_lo_box", zs[a]), ("z_hi_box", zs[a + nb - 1])):
-                    res.setdefault(name, []).append(value)
-                res.update({"k_box": kmean, "modes_box": c1, "modes_2d_box": c2, "kperp_box": e_perp,
-                            "kpar_box": e_par})
-                print(f"z = {zs[ic]:.2f}: the whole box, {nb}^3 cells, z = {zs[a]:.2f}-{zs[a + nb - 1]:.2f} "
-                      f"({time.time() - t0:.0f} s)", flush=True)
     np.savez(out, z=np.array(z_c), z_lo=np.array(z_lo), z_hi=np.array(z_hi), sizes=np.array(args.sizes),
              depth_mhz=args.depth_mhz, cell=cell, quantity=args.quantity, **{k: np.array(v) for k, v in res.items()})
     print(f"wrote {out}")
