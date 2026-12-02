@@ -94,8 +94,8 @@ def load_data(prefix, zstr):
 
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--counts", default=REPO / "EOS26_earlyEoR_cache" / "uv_luminosity_functions.npz")
-    p.add_argument("--label", default="EOS26 early EoR", help="legend label of the EOS26 curves")
+    p.add_argument("--counts", default=REPO / "EOS26_cache" / "uv_luminosity_functions.npz")
+    p.add_argument("--label", default="EOS26", help="legend label of the EOS26 curves")
     p.add_argument("--width", type=float, default=0.25, help="M_UV bin width of the EOS26 curves [mag]")
     p.add_argument("--min-count", type=int, default=10, help="galaxies per bin below which the curve stops")
     p.add_argument("--near-min", type=float, default=0.05,

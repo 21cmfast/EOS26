@@ -3,19 +3,25 @@
     source envs/use.sh v4.3_post
     python postprocess/ps_scatter.py                                   # EOS26, 21-cm signal with RSDs
     EOS26_TEMPLATE=EOS26_earlyEoR python postprocess/ps_scatter.py --redshifts 8 10
+    python postprocess/ps_scatter.py --depth-mhz 10                    # every sub-volume 10 MHz deep
 
 At each of --redshifts, takes the part of <lightcone dir>/rect/<quantity>.h5 centred on the slice nearest that
-redshift and cuts it into sub-volumes of side L, L x L across and L along the line of sight, for each L of --sizes
+redshift and cuts it into sub-volumes of side L, L x L across and L along the line of sight (cubes), or, with
+--depth-mhz, as deep as the slices within that bandwidth centred on the slice (e.g. 10 MHz, about the bandwidth of
+the power spectrum of an interferometer: 15.36 MHz bands tapered to ~9 MHz for the MWA), for each L of --sizes
 (default: the SKA-Low primary beam at 150 MHz, 480 cMpc; a FYST/EoR-Spec field, 330 cMpc; and the boxes of Lumina,
 500 cMpc, of THESAN, 100 cMpc, and of SPHINX, 20 cMpc). The sub-volumes tile the face without overlap,
 (n_face // n)^2 of them for n = L / cell cells. Each gets Delta^2 = k^3 P(k) / (2 pi^2), averaged over the modes of
-each bin, in log |k| bins (--bins-per-decade, from the smallest |k| of a sub-volume, sqrt(3) 2 pi / L) and in
-cylindrical log (k_perp, k_par) bins (--bins-2d per decade, from sqrt(2) 2 pi / L and 2 pi / L; for a 300 cMpc box
+each bin, in log |k| bins (--bins-per-decade, from the smallest |k| of a sub-volume of depth D,
+sqrt(2 (2 pi / L)^2 + (2 pi / D)^2), sqrt(3) 2 pi / L for a cube) and in cylindrical log (k_perp, k_par) bins
+(--bins-2d per decade, from sqrt(2) 2 pi / L and 2 pi / D; for a 300 cMpc cube
 as many as the 32 x 16 bins of Breitman et al. 2025), all to the Nyquist k pi / cell. As in tuesday's calculate_ps
 (powerbox's ignore_zero_ki), modes with any k_i = 0 are left out: among them the k_perp = 0 modes, which carry the
 evolution of the mean signal along the line of sight (the slice means, which interferometers do not measure), and
-the k_par = 0 modes. The whole face, with the same depth L, is binned the same way as the reference. Writes <lightcone dir>/power_spectra/scatter_<quantity>.npz:
+the k_par = 0 modes. The whole face, with the same depth, is binned the same way as the reference. Writes
+<lightcone dir>/power_spectra/scatter_<quantity>.npz (with --depth-mhz: scatter_<quantity>_<depth>MHz.npz):
     z, z_lo, z_hi     redshift of the centre slice, and of the first and last slices of each L (n_z, n_L)
+    depth_mhz         --depth-mhz (0: cubes)
     sizes             L [cMpc] (n_L)
     k_<L>             mean |k| of the modes in each bin of one sub-volume [1/cMpc] (n_k)
     delta2_<L>        Delta^2 per redshift, sub-volume and k bin (n_z, n_tiles, n_k) [mK^2]
@@ -37,6 +43,7 @@ from scipy import fft
 
 HERE = Path(__file__).resolve().parent
 RSD = "brightness_temp_dvdr_with_rsds"
+NU21 = 1420.405751768  # MHz
 
 
 def log_edges(n: int, cell: float, per_decade: float, first: float = 1.0) -> np.ndarray:
@@ -120,6 +127,9 @@ def main():
                    help="sub-volume sides L [cMpc]")
     p.add_argument("--bins-per-decade", type=float, default=8)
     p.add_argument("--bins-2d", nargs=2, type=float, default=[16, 8], help="k_perp and k_par bins per decade")
+    p.add_argument("--depth-mhz", type=float, default=0.0,
+                   help="depth of the sub-volumes and the whole face: the slices within this bandwidth [MHz] "
+                        "centred on the slice (default 0: L, cubes)")
     p.add_argument("--box", type=float, default=2250.0, help="transverse box size, cMpc (default 2250)")
     p.add_argument("--out", default=None, help="output file (default <dir>/power_spectra/scatter_<quantity>.npz)")
     args = p.parse_args()
@@ -134,7 +144,8 @@ def main():
 
         lc_dir = el.default_out_dir(settings.inputs_for_run(False, False)[0])
     path = lc_dir / "rect" / f"{args.quantity}.h5"
-    out = Path(args.out) if args.out else lc_dir / "power_spectra" / f"scatter_{args.quantity}.npz"
+    tag = f"_{args.depth_mhz:g}MHz" if args.depth_mhz else ""
+    out = Path(args.out) if args.out else lc_dir / "power_spectra" / f"scatter_{args.quantity}{tag}.npz"
     out.parent.mkdir(parents=True, exist_ok=True)
 
     t0 = time.time()
@@ -149,23 +160,27 @@ def main():
         z_c, z_lo, z_hi = [], [], []
         for z in args.redshifts:
             ic = int(np.argmin(np.abs(zs - z)))
-            n_max = max(ns)
-            i0 = ic - n_max // 2
-            if i0 < 0 or i0 + n_max > zs.size:
-                sys.exit(f"z = {z}: the {n_max}-slice chunk around slice {ic} leaves the lightcone")
-            chunk = np.asarray(ds[:, :, i0:i0 + n_max], dtype=np.float32)
+            if args.depth_mhz:  # every sub-volume spans the slices within the band: (first slice, number)
+                nu = NU21 / (1 + zs)
+                band = np.flatnonzero(np.abs(nu - nu[ic]) <= args.depth_mhz / 2)
+                spans = [(band[0], band.size)] * len(ns)
+            else:  # cubes centred on the slice
+                spans = [(ic - n // 2, n) for n in ns]
+            i0, i1 = min(a for a, _ in spans), max(a + nl for a, nl in spans)
+            if i0 < 0 or i1 > zs.size:
+                sys.exit(f"z = {z}: slices {i0}-{i1} around slice {ic} leave the lightcone")
+            chunk = np.asarray(ds[:, :, i0:i1], dtype=np.float32)
             z_c.append(zs[ic])
             lo, hi = [], []
-            for s, n in zip(args.sizes, ns):
-                a = ic - n // 2 - i0
-                sub = chunk[:, :, a:a + n]
-                lo.append(zs[i0 + a])
-                hi.append(zs[i0 + a + n - 1])
+            for s, n, (a, nl) in zip(args.sizes, ns, spans):
+                sub = chunk[:, :, a - i0:a - i0 + nl]
+                lo.append(zs[a])
+                hi.append(zs[a + nl - 1])
                 # the |k| bins start at the smallest |k| of a sub-volume, so that the whole face is compared
-                # over the same range (its own modes below it all have k_par = 2 pi / L)
-                edges = log_edges(n, cell, args.bins_per_decade, np.sqrt(3))
+                # over the same range (its own modes below it all have k_par = 2 pi / depth)
+                edges = log_edges(n, cell, args.bins_per_decade, np.sqrt(2 + (n / nl) ** 2))
                 e_perp = log_edges(n, cell, args.bins_2d[0], np.sqrt(2))
-                e_par = log_edges(n, cell, args.bins_2d[1])
+                e_par = log_edges(nl, cell, args.bins_2d[1])
                 d1, d2, kmean, c1, c2 = spectra(tiles(sub, n), cell, edges, e_perp, e_par)
                 f1, f2, *_ = spectra(sub[None], cell, edges, e_perp, e_par)  # the whole face, same depth
                 key = int(round(s))
@@ -174,14 +189,14 @@ def main():
                     res.setdefault(name, []).append(value.astype(np.float32))
                 res.update({f"k_{key}": kmean, f"modes_{key}": c1, f"modes_2d_{key}": c2,
                             f"kperp_{key}": e_perp, f"kpar_{key}": e_par})
-                print(f"z = {zs[ic]:.2f}, L = {s:g} cMpc: {d1.shape[0]} sub-volumes of {n}^3 cells "
+                print(f"z = {zs[ic]:.2f}, L = {s:g} cMpc: {d1.shape[0]} sub-volumes of {n}^2 x {nl} cells "
                       f"({time.time() - t0:.0f} s)", flush=True)
                 del sub
             z_lo.append(lo)
             z_hi.append(hi)
             del chunk
     np.savez(out, z=np.array(z_c), z_lo=np.array(z_lo), z_hi=np.array(z_hi), sizes=np.array(args.sizes),
-             cell=cell, quantity=args.quantity, **{k: np.array(v) for k, v in res.items()})
+             depth_mhz=args.depth_mhz, cell=cell, quantity=args.quantity, **{k: np.array(v) for k, v in res.items()})
     print(f"wrote {out}")
 
 

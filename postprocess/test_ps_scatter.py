@@ -80,4 +80,22 @@ for L in (120, 60, 30):
     print(f"L={L}: {d2.shape[0]} tiles; scatter / Gaussian expectation (bins with >= 10 modes): {np.round(ratio, 2)}")
     print(f"   mean tile / whole face: {np.round((np.nanmean(d2, 0) / full)[good], 2)}")
     assert np.all(np.abs(ratio - 1) < 4 / np.sqrt(d2.shape[0]) + 0.1)
+
+# 4. --depth-mhz: every sub-volume and the whole face as deep as the slices within the band
+subprocess.run([sys.executable, str(Path(__file__).resolve().parent / "ps_scatter.py"), "--dir", "/tmp/lc_test",
+                "--redshifts", "7.5", "--sizes", "120", "30", "--depth-mhz", "10", "--box", str(nf * cell)], check=True)
+r = np.load("/tmp/lc_test/power_spectra/scatter_brightness_temp_dvdr_with_rsds_10MHz.npz")
+zs = np.linspace(6, 9, nl)
+nu = 1420.405751768 / (1 + zs)
+band = np.abs(nu - nu[np.argmin(np.abs(zs - 7.5))]) <= 5
+assert float(r["depth_mhz"]) == 10
+assert np.allclose(r["z_lo"][0], zs[band].min()) and np.allclose(r["z_hi"][0], zs[band].max())
+for L in (120, 30):
+    d2, modes, k = r[f"delta2_{L}"][0], r[f"modes_{L}"], r[f"k_{L}"]
+    k_min = 2 * np.pi / (cell * np.array([L / cell, L / cell, band.sum()]))  # the smallest k_i of a sub-volume
+    assert k[np.isfinite(k)].min() >= np.sqrt((k_min ** 2).sum()) * (1 - 1e-6)
+    good = modes >= 10
+    ratio = (np.nanstd(d2, 0) / np.nanmean(d2, 0))[good] * np.sqrt(modes[good])
+    print(f"L={L}, 10 MHz = {band.sum()} slices: {d2.shape[0]} tiles; scatter / Gaussian: {np.round(ratio, 2)}")
+    assert np.all(np.abs(ratio - 1) < 4 / np.sqrt(d2.shape[0]) + 0.1)
 print("all tests passed")

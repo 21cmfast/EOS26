@@ -1,6 +1,6 @@
 """Paper figures of the EOS26 lightcones: the angular plane as a to-scale arc, and lightcone bands.
 
-    EOS26_TEMPLATE=EOS26_earlyEoR python postprocess/plot_paper_lightcones.py arc
+    python postprocess/plot_paper_lightcones.py arc          # the fiducial run (EOS26_TEMPLATE, default EOS26)
     EOS26_TEMPLATE=EOS26_earlyEoR python postprocess/plot_paper_lightcones.py bands
     python postprocess/plot_paper_lightcones.py arc --quantities density neutral_fraction --width 90
 
@@ -18,22 +18,21 @@ bands  One plane of the rectilinear lightcone of each quantity (box cells x = 0,
        --band-width cMpc in y), z = 5-35 from left to right. Input: rect/<quantity> of
        <lightcone dir>/figure_data.h5 (postprocess/export_figure_data.py).
        Output: plots/bands_<run>.{png,pdf}.
-releases  The 21-cm signal with velocity terms of EOS21 (plots/EOS21/Lightcones, 1.5 cMpc cells) and of both
-       EOS26 runs (rect/ of figure_data.h5), one band each as in bands, on one colour scale. EOS16 is not on
-       disk yet. Output: plots/releases_21cm.{png,pdf}.
-eor    Full width: the neutral fraction with the observations and the Qin et al. (2025) band
-       (postprocess/xhi_data.py, as plot_xHI_history.ipynb). Output: plots/eor_history_<run>.{png,pdf}.
-global21  Full width, 1 x 2: the mean 21-cm brightness temperature, with the 16-84 and 2.5-97.5 percentiles
-       of the angular-plane cells, and the 21-cm power at k = 0.1/cMpc (power_spectra/ of
-       postprocess/power_spectra.py). Output: plots/global21_<run>.{png,pdf}.
-thermal  Full width: violins of the gas temperature of the fully ionised and the neutral (x_HI >= 0.95) cells
-       (<cache>/gas_temperature.npz of postprocess/gas_temperature.py) at --violin-z, with the temperature at the
-       mean density of the fully ionised cells, the median temperature of the neutral cells, T_CMB and the
-       Lya-forest T_0 of Gaikwad et al. (2020). Output: plots/thermal_<run>.{png,pdf}.
-       Both vs z, for both EOS26 runs (fiducial and early EoR; see eos26_runs for where the fiducial curves
-       come from until its lightcones exist), EOS21 (plots/EOS21) and EOS16 (plots/EOS16, 1024^3 runs). Means
-       are box means at the node redshifts (global_mean of the angular-plane stores). They read the runs'
-       lightcone directories (not --dir).
+releases  The 21-cm signal with velocity terms of EOS21 (plots/EOS21/Lightcones, 1.5 cMpc cells) and of the
+       fiducial EOS26 run (rect/ of figure_data.h5), one band each as in bands, on one colour scale. EOS16 is not
+       on disk yet. Output: plots/releases_21cm.{png,pdf}.
+eor    Full width: the neutral fraction of both EOS26 runs (fiducial and early EoR), EOS21 (plots/EOS21) and EOS16
+       (plots/EOS16, 1024^3 runs), with the observations and the Qin et al. (2025) band (postprocess/xhi_data.py,
+       as plot_xHI_history.ipynb). Output: plots/eor_history_<run>.{png,pdf}.
+global21  Full width, 1 x 2: the mean 21-cm brightness temperature of the fiducial EOS26 run, with the 16-84 and
+       2.5-97.5 percentiles of its angular-plane cells, and the 21-cm power at k = 0.1/cMpc (power_spectra/ of
+       postprocess/power_spectra.py), with EOS21 and EOS16. Output: plots/global21_<run>.{png,pdf}.
+       eor and global21 use box means at the node redshifts (global_mean of the angular-plane stores) and read
+       the runs' lightcone directories (not --dir).
+thermal  Full width: violins of the gas temperature of the fully ionised and the neutral (x_HI >= 0.95) cells of
+       the fiducial run (EOS26_cache/gas_temperature.npz of postprocess/gas_temperature.py) at --violin-z, with the
+       temperature at the mean density of the fully ionised cells, the median temperature of the neutral cells,
+       T_CMB and the Lya-forest T_0 of Gaikwad et al. (2020). Output: plots/thermal_<run>.{png,pdf}.
 
 <lightcone dir> is --dir, else that of the run of $EOS26_TEMPLATE (postprocess/lightcone): on the
 laptop <cache>/lightcones, e.g. EOS26_earlyEoR_cache/lightcones. Each image pixel is the mean of
@@ -576,8 +575,8 @@ def bands(args):
 
 
 def releases(args):
-    """The 21-cm signal of EOS16 (when its lightcones are on disk), EOS21 and both EOS26 runs, one plane each
-    (x = 0, the first --band-width cMpc), on the colour scale of the released T_b."""
+    """The 21-cm signal of EOS21 and the fiducial EOS26 run, one plane each (x = 0, the first --band-width cMpc),
+    on the colour scale of the released T_b."""
     plt = style()
     entries = []
     d21 = REPO / "plots" / "EOS21" / "Lightcones"
@@ -590,30 +589,26 @@ def releases(args):
         entries.append(("EOS21", RSD, np.array(lc[0, : int(round(args.band_width / cell))]), dist, z))
     else:
         print(f"no {d21}/lightcone_brightness_temp.bin")
-    for name, cache in (("EOS26 early EoR", "EOS26_earlyEoR_cache"), ("EOS26 fiducial", "EOS26_cache")):
-        p = run_lc_dir(cache) / "figure_data.h5"
-        if not p.exists():
-            print(f"no {p}")
-            continue
-        with h5py.File(p, "r") as f:
-            key = f"rect/{RSD}" if f"rect/{RSD}" in f else "rect/brightness_temp"
-            entries.append((name, RSD, f[key][: int(round(args.band_width / args.cell))], f["lightcone_distances"][:] / 1e3,
-                            f["lightcone_redshifts"][:]))
+    p = run_lc_dir("EOS26_cache") / "figure_data.h5"
+    with h5py.File(p, "r") as f:
+        entries.append(("EOS26", RSD, f[f"rect/{RSD}"][: int(round(args.band_width / args.cell))],
+                        f["lightcone_distances"][:] / 1e3, f["lightcone_redshifts"][:]))
     entries = [(f"{lab}, " + r"$\delta T_{\rm b}$ [mK]", q, pl, d, z) for lab, q, pl, d, z in entries]
     draw_bands(plt, entries, args, Path(args.out) if args.out else REPO / "plots" / "releases_21cm", label_size=9)
 
 
 # ====================================================================== global histories
 # One colour per release (Dani, 25 Nov: EOS26 black, EOS21 #F1CD00, EOS16 #006C9A or #3DF0AE); within a release
-# the fiducial run is solid and the variant dashed; EOS26 lines thicker.
-EOS_STYLE = {"EOS26 fiducial": dict(color="k", lw=1.8, ls="-", zorder=6),
+# the fiducial run is solid and the variant dashed; EOS26 lines thicker. "EOS26": the fiducial run in the figures
+# without the early-EoR run.
+EOS_STYLE = {"EOS26": dict(color="k", lw=1.8, ls="-", zorder=6),
+             "EOS26 fiducial": dict(color="k", lw=1.8, ls="-", zorder=6),
              "EOS26 early EoR": dict(color="k", lw=1.8, ls="--", zorder=5),
              "EOS21": dict(color="#F1CD00", lw=1.4, ls="-", zorder=4),
              "EOS16 faint galaxies": dict(color="#006C9A", lw=1.2, ls="-", zorder=4),
              "EOS16 bright galaxies": dict(color="#006C9A", lw=1.2, ls="--", zorder=4)}
 EOS16_RUNS = {"EOS16 faint galaxies": "SmallHII_1024", "EOS16 bright galaxies": "LargeHII_1024"}
 K_PS = 0.1  # 1/cMpc, the scale of the power-spectrum panel
-LOG_FIELDS = ("neutral_fraction", "kinetic_temp_neutral", "spin_temperature")
 GFS = {"label": 12, "tick": 10.5, "legend": 9.5}  # font sizes of the global figure [pt]
 
 
@@ -648,27 +643,6 @@ def store_means(lc, qs):
     return out
 
 
-def log_means(pattern):
-    """{q: (z, box mean)} of LOG_FIELDS from the argument summaries of coeval logs (ComputeBrightnessTemp blocks)."""
-    import glob
-    import re
-
-    res = {q: {} for q in LOG_FIELDS}
-    for fn in sorted(glob.glob(str(pattern))):
-        lines = open(fn, errors="replace").read().splitlines()
-        for i, line in enumerate(lines):
-            if "Calling ComputeBrightnessTemp with following args" not in line:
-                continue
-            z = round(float(lines[i + 1].split()[-1]), 4)
-            for row in lines[i + 2:i + 200]:
-                for q in LOG_FIELDS:
-                    if f" {q}:" in row:
-                        v = re.findall(r"[-+]?\d\.\d+e[-+]\d+", row)
-                        if len(v) == 5:  # 1st, End, Min, Max, Mean
-                            res[q][z] = float(v[4])
-    return {q: (np.array(sorted(d)), np.array([d[k] for k in sorted(d)])) for q, d in res.items() if d}
-
-
 def ps_curve(lc):
     """(z, Delta^2 at K_PS) from <lc>/power_spectra, T_b with RSDs if there, else without; None if neither."""
     for name in (RSD, "brightness_temp"):
@@ -679,45 +653,15 @@ def ps_curve(lc):
     return None
 
 
-def eos26_runs():
-    """{label: {quantity: (z, mean)}} of the two EOS26 runs, and notes on where the fiducial run's curves come from.
-
-    Early EoR: its production lightcones. Fiducial: its production lightcones once they exist; until then the
-    coeval logs of the production run (x_HI, T_K, T_S, down to its lowest node so far), and below that, and for
-    T_b and the power spectrum, the 300 cMpc test with the same parameters (its lightcones and coeval logs)."""
-    qs = ["brightness_temp", *LOG_FIELDS]
-    early_lc = run_lc_dir("EOS26_earlyEoR_cache")
-    runs = {"EOS26 early EoR": store_means(early_lc, qs)}
-    ps = ps_curve(early_lc)
+def run_means(cache_name):
+    """{quantity: (z, box mean)} of x_HI and T_b from the angular-plane stores of an EOS26 run, and (z, Delta^2 at
+    K_PS) from its power spectra."""
+    lc = run_lc_dir(cache_name)
+    out = store_means(lc, ["neutral_fraction", "brightness_temp"])
+    ps = ps_curve(lc)
     if ps:
-        runs["EOS26 early EoR"]["delta2"] = ps
-    fid_lc, test_lc = run_lc_dir("EOS26_cache"), run_lc_dir("EOS26_test_HIIDIM200")
-    fid = store_means(fid_lc, qs)
-    notes = []
-    if len(fid) < len(qs):
-        prod = log_means(REPO / "logs" / "EOS26_coeval_*.log")
-        test = {**log_means(REPO / "logs" / "HII_DIM200_reference" / "full_test_*_coevals.log"),
-                **store_means(test_lc, ["brightness_temp"])}
-        zcut = min((z.min() for z, _ in prod.values()), default=np.inf)
-        for q in qs:
-            if q in fid:
-                continue
-            if q in prod:  # production above zcut, the test below
-                zt, vt = test.get(q, (np.zeros(0), np.zeros(0)))
-                below = zt < zcut - 1e-3
-                fid[q] = (np.r_[zt[below], prod[q][0]], np.r_[vt[below], prod[q][1]])
-            elif q in test:
-                fid[q] = test[q]
-        if np.isfinite(zcut):
-            notes.append(f"fiducial x_HI, T_K, T_S: production coeval logs down to z = {zcut:.2f}, the 300 cMpc test below")
-        notes.append("fiducial T_b: the 300 cMpc test")
-    ps = ps_curve(fid_lc) or ps_curve(test_lc)
-    if ps:
-        fid["delta2"] = ps
-        if not ps_curve(fid_lc):
-            notes.append("fiducial Delta^2: the 300 cMpc test")
-    runs = {"EOS26 fiducial": fid, **runs}
-    return runs, notes, early_lc
+        out["delta2"] = ps
+    return out
 
 
 def other_releases():
@@ -733,7 +677,6 @@ def other_releases():
         zc = np.fromfile(d21 / "Power" / "1pt5Gpc_power_zcentral_LC.bin")
         p = np.fromfile(d21 / "Power" / "1pt5Gpc_power_P21bins_LC.bin").reshape(zc.size, k.size)
         rel["EOS21"] = {"brightness_temp": (z, g("brightness_temp")), "neutral_fraction": (z, g("xH")),
-                        "kinetic_temp_neutral": (z, g("Tk")), "spin_temperature": (z, g("Ts")),
                         "delta2": (zc, delta2_at(k, p))}
     for name, run in EOS16_RUNS.items():
         d = REPO / "plots" / "EOS16" / run / "Output_files"
@@ -745,9 +688,7 @@ def other_releases():
             kk, d2 = np.loadtxt(f, usecols=(0, 1), unpack=True)
             rows.append((float(m[1]), float(m[2]), float(m[3]), delta2_at(kk, d2)[0]))
         z, nf, tb, d2 = np.array(sorted(rows)).T
-        ge = np.loadtxt(next((d / "Ts_outs").glob("global_evolution_*_1024_1600Mpc")))  # z, ., T_K, x_e, T_S, T_CMB, ...
-        rel[name] = {"brightness_temp": (z, tb), "neutral_fraction": (z, nf), "delta2": (z, d2),
-                     "kinetic_temp_neutral": (ge[:, 0], ge[:, 2]), "spin_temperature": (ge[:, 0], ge[:, 4])}
+        rel[name] = {"brightness_temp": (z, tb), "neutral_fraction": (z, nf), "delta2": (z, d2)}
     return rel
 
 
@@ -784,8 +725,8 @@ def eor_history(args):
     sys.path.insert(1, str(REPO / "postprocess"))
     import xhi_data
 
-    runs, notes, _ = eos26_runs()
-    models = {**runs, **other_releases()}
+    models = {"EOS26 fiducial": run_means("EOS26_cache"), "EOS26 early EoR": run_means("EOS26_earlyEoR_cache"),
+              **other_releases()}
     fig, ax = plt.subplots(figsize=(args.fig_width, 3.4))
     methods = xhi_data.draw_constraints(ax, ms=4, lw=0.8)
     lines(ax, models, "neutral_fraction")
@@ -797,23 +738,18 @@ def eor_history(args):
               handletextpad=0.4, borderaxespad=0.4, labelspacing=0.25)
     qin = (Patch(color=xhi_data.QIN25_COLOR, alpha=0.25, lw=0), Patch(color=xhi_data.QIN25_COLOR, alpha=0.6, lw=0))
     finish(fig, plt, [ax], models, args, "eor_history", top=0.86, extra=[(qin, "Qin et al. (2025)")])
-    for n in notes:
-        if "x_HI" in n:
-            print("For the caption:", n)
 
 
 def global_21cm(args):
-    """Full width, 1 x 2: the mean 21-cm brightness temperature, with the spread of the cells, and the 21-cm
-    power at k = 0.1/cMpc (power_spectra/ of postprocess/power_spectra.py), vs z."""
+    """Full width, 1 x 2: the mean 21-cm brightness temperature of the fiducial run, with the spread of its cells,
+    and the 21-cm power at k = 0.1/cMpc (power_spectra/ of postprocess/power_spectra.py), vs z, with EOS21 and
+    EOS16."""
     plt = style()
-    runs, notes, early_lc = eos26_runs()
-    models = {**runs, **other_releases()}
+    models = {"EOS26": run_means("EOS26_cache"), **other_releases()}
     fig, (ax_tb, ax_ps) = plt.subplots(1, 2, figsize=(args.fig_width, 2.9))  # panels wider than tall
 
-    # the spread of the cells: the 16-84 and 2.5-97.5 percentiles of the angular plane of the run whose
-    # production lightcones exist (the fiducial run's once they do)
-    band_lc = run_lc_dir("EOS26_cache") if (run_lc_dir("EOS26_cache") / "angular_plane").exists() else early_lc
-    p = band_lc / "angular_plane" / "brightness_temp.h5"
+    # the spread of the cells: the 16-84 and 2.5-97.5 percentiles of the fiducial run's angular plane
+    p = run_lc_dir("EOS26_cache") / "angular_plane" / "brightness_temp.h5"
     if p.exists():
         with h5py.File(p, "r") as h:
             zl = h["lightcone_redshifts"][::args.every]
@@ -830,27 +766,13 @@ def global_21cm(args):
     ax_ps.set_ylabel(r"$\Delta^2_{21}$ [mK$^2$]")
     ax_ps.text(0.97, 0.95, rf"$k = {K_PS:g}$ cMpc$^{{-1}}$", transform=ax_ps.transAxes, ha="right", va="top",
                fontsize=GFS["legend"] + 1)
-    missing = [n for n in runs if "delta2" not in runs[n]]
-    if missing:
-        ax_ps.text(0.97, 0.05, f"to come: {', '.join(missing)}", transform=ax_ps.transAxes, ha="right", va="bottom",
-                   fontsize=GFS["legend"] - 1, color="#c62828")
     for ax in (ax_tb, ax_ps):
         ax.set_xlim(args.zmin, args.zmax)
     finish(fig, plt, [ax_tb, ax_ps], models, args, "global21", top=0.83)
-    print(f"bands from {band_lc}")
-    for n in notes:
-        if "x_HI" not in n:
-            print("For the caption:", n)
 
 
 GAIKWAD20 = dict(z=[5.4, 5.6, 5.8], T0=[11000, 10500, 12000], err=[1600, 2100, 2200])  # their abstract
 PHASE_COLOR = {"ionised": "#b2182b", "neutral": "#01665e"}  # crimson, dark teal
-
-
-def gas_temperature(cache_name):
-    """gas_temperature.npz of a run cache (postprocess/gas_temperature.py), or None."""
-    p = REPO / cache_name / "gas_temperature.npz"
-    return dict(np.load(p)) if p.exists() else None
 
 
 def phase_temperatures(d):
@@ -870,30 +792,27 @@ def phase_temperatures(d):
 
 
 def thermal(args):
-    """Full width: violins of log T of the fully ionised and the neutral cells (all densities) at --violin-z, split in
-    halves when both EOS26 runs have gas_temperature.npz (fiducial left, early EoR right). Lines: the temperature at
-    the mean density of the fully ionised cells and the median temperature of the neutral cells, T_CMB; points:
-    Gaikwad et al. (2020). Legend inside."""
+    """Full width: violins of log T of the fully ionised and the neutral cells (all densities) of the fiducial run at
+    --violin-z. Lines: the temperature at the mean density of the fully ionised cells and the median temperature of
+    the neutral cells, T_CMB; points: Gaikwad et al. (2020). Legend inside."""
     plt = style()
-    runs = {n: gas_temperature(c) for n, c in (("EOS26 fiducial", "EOS26_cache"), ("EOS26 early EoR", "EOS26_earlyEoR_cache"))}
-    runs = {n: d for n, d in runs.items() if d is not None}
+    p = REPO / "EOS26_cache" / "gas_temperature.npz"
+    if not p.exists():
+        sys.exit(f"no {p}: run postprocess/gas_temperature.py on Gadi and copy its output here")
+    d = np.load(p)
     fig, ax = plt.subplots(figsize=(args.fig_width, 2.9))
-    sides = {"EOS26 fiducial": -1, "EOS26 early EoR": 1} if len(runs) == 2 else {n: 0 for n in runs}
-    grey = {"EOS26 fiducial": "0.6", "EOS26 early EoR": "0.82"}
-    for name, d in runs.items():
-        lt = 0.5 * (d["logT_edges"][1:] + d["logT_edges"][:-1])
-        hist = d["counts"][:, :2].sum(axis=(1, 3)).astype(float)  # fully ionised + neutral cells, all densities
-        for zv in args.violin_z:
-            i = int(np.argmin(np.abs(d["z"] - zv)))
-            cdf = np.cumsum(hist[i]) / hist[i].sum()
-            keep = (cdf >= 0.005) & (cdf <= 0.995)  # the central 99% of these cells
-            w = hist[i][keep] / hist[i][keep].max() * args.violin_width
-            ax.fill_betweenx(10 ** lt[keep], d["z"][i] - (w if sides[name] <= 0 else 0),
-                             d["z"][i] + (w if sides[name] >= 0 else 0), where=w > 0,  # the phases apart
-                             facecolor=grey[name], edgecolor="0.25", lw=0.4, zorder=2)
-        tm = phase_temperatures(d)
-        for phase in ("ionised", "neutral"):
-            ax.plot(d["z"], 10 ** tm[phase], color=PHASE_COLOR[phase], lw=1.5, zorder=4)
+    lt = 0.5 * (d["logT_edges"][1:] + d["logT_edges"][:-1])
+    hist = d["counts"][:, :2].sum(axis=(1, 3)).astype(float)  # fully ionised + neutral cells, all densities
+    for zv in args.violin_z:
+        i = int(np.argmin(np.abs(d["z"] - zv)))
+        cdf = np.cumsum(hist[i]) / hist[i].sum()
+        keep = (cdf >= 0.005) & (cdf <= 0.995)  # the central 99% of these cells
+        w = hist[i][keep] / hist[i][keep].max() * args.violin_width
+        ax.fill_betweenx(10 ** lt[keep], d["z"][i] - w, d["z"][i] + w, where=w > 0,  # the phases apart
+                         facecolor="0.82", edgecolor="0.25", lw=0.4, zorder=2)
+    tm = phase_temperatures(d)
+    for phase in ("ionised", "neutral"):
+        ax.plot(d["z"], 10 ** tm[phase], color=PHASE_COLOR[phase], lw=1.5, zorder=4)
     zz = np.linspace(args.zmin, args.zmax, 100)
     ax.plot(zz, 2.7255 * (1 + zz), color="0.35", lw=0.9, ls=":", zorder=3)
     g = GAIKWAD20
@@ -917,7 +836,7 @@ def thermal(args):
     out = Path(args.out) if args.out else REPO / "plots" / f"thermal_{args.run}"
     for ext in ("png", "pdf"):
         fig.savefig(out.with_suffix(f".{ext}"), dpi=args.dpi)
-    print(f"wrote {out}.png/.pdf; runs: {', '.join(runs)}")
+    print(f"wrote {out}.png/.pdf")
 
 
 def main(argv=None):
@@ -939,7 +858,8 @@ def main(argv=None):
     p.add_argument("--sky-size", type=float, default=4.0, help="arc: half-width of the whole sky, cGpc (default 4)")
     p.add_argument("--lens", type=float, default=1.25, help="arc: radius of the lens, cGpc (default 1.25)")
     p.add_argument("--sky-quantity", default="neutral_fraction", help="arc: quantity of the sky maps")
-    p.add_argument("--sky-z", type=float, default=8.9, help="arc: redshift of the sky maps (nearest exported)")
+    p.add_argument("--sky-z", type=float, default=7.7,
+                   help="arc: redshift of the sky maps (nearest exported; default 7.7, the fiducial run's midpoint)")
     p.add_argument("--sky-zoom", type=float, default=4, help="arc: diameter of the lens on the sky, deg (default 4)")
     p.add_argument("--band-width", type=float, default=300, help="bands: transverse width, cMpc (default 300)")
     p.add_argument("--cell", type=float, default=1.5, help="cell size, cMpc")
