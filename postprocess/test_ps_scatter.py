@@ -1,56 +1,83 @@
-"""Checks of ps_scatter.py on Gaussian random fields."""
-import subprocess, sys
+"""Checks of ps_scatter.py: a brute-force estimator, the mean signal along the line of sight, Gaussian fields."""
+import subprocess
+import sys
 from pathlib import Path
-import h5py, numpy as np
+
+import h5py
+import numpy as np
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import ps_scatter as ps
+import ps_scatter as ps  # noqa: E402
 
 rng = np.random.default_rng(1)
 cell = 1.5
 
+
 def grf(shape, slope=-2.0, amp=100.0):
-    kx = [2*np.pi*np.fft.fftfreq(n, d=cell) for n in shape[:2]]
-    kz = 2*np.pi*np.fft.rfftfreq(shape[2], d=cell)
-    k = np.sqrt(kx[0][:,None,None]**2 + kx[1][None,:,None]**2 + kz[None,None,:]**2)
-    pk = np.where(k > 0, amp * np.maximum(k, 1e-3)**slope, 0)
+    kx = [2 * np.pi * np.fft.fftfreq(n, d=cell) for n in shape[:2]]
+    kz = 2 * np.pi * np.fft.rfftfreq(shape[2], d=cell)
+    k = np.sqrt(kx[0][:, None, None] ** 2 + kx[1][None, :, None] ** 2 + kz[None, None, :] ** 2)
+    pk = np.where(k > 0, amp * np.maximum(k, 1e-3) ** slope, 0)
     w = rng.normal(size=shape)
     return np.fft.irfftn(np.fft.rfftn(w) * np.sqrt(pk), s=shape, axes=(0, 1, 2)).astype(np.float32)
 
-# 1. the cube estimator and the face estimator agree on one cube
-f = grf((40, 40, 40))
-e = ps.bin_edges(40, cell, 8)
-a, km, modes = ps.binned_delta2(f[None], cell, e)
-b = ps.face_delta2(f, cell, e)
-print("cube vs face estimator, max rel diff:", np.nanmax(np.abs(a[0]/b - 1)))
-assert np.allclose(a[0], b, rtol=1e-5, equal_nan=True)
-# independent modes: total = (n^3 - 1)/2 within the Nyquist sphere? check against a full fftn count
-k = np.sqrt(sum(g**2 for g in np.meshgrid(*(2*np.pi*np.fft.fftfreq(40, d=cell),)*3, indexing="ij")))
-full_counts = np.histogram(k[k > 0], bins=e)[0] / 2
-print("modes vs full-fftn count / 2, max diff:", np.max(np.abs(modes - full_counts)))
-assert np.allclose(modes, full_counts)
-# Parseval: sum over all modes of P/V equals the variance (no binning cut): check with one bin covering all
-e_all = np.array([1e-9, 10.0])
-kk, w = ps.k_grid(40, cell)
-F = np.fft.rfftn(f - f.mean())
-var_modes = 2 * np.sum(w * np.abs(F)**2) / 40**6
-print("Parseval: 2 sum w|F|^2/N^2 =", var_modes, " var =", f.var())
 
-# 2. a fake lightcone: scatter of the tiles vs the Gaussian expectation
-d = Path("/tmp/lc_test/rect"); d.mkdir(parents=True, exist_ok=True)
+def brute_force(f, edges, e_perp, e_par):
+    """Delta^2 per |k| and (k_perp, k_par) bin from the full FFT, modes with any k_i = 0 left out."""
+    nt, _, nl = f.shape
+    F = np.fft.fftn(f.astype(np.float64))
+    kt, kl = 2 * np.pi * np.fft.fftfreq(nt, d=cell), 2 * np.pi * np.fft.fftfreq(nl, d=cell)
+    KX, KY, KZ = np.meshgrid(kt, kt, kl, indexing="ij")
+    keep = (KX != 0) & (KY != 0) & (KZ != 0)
+    k, kp, kq = np.sqrt(KX ** 2 + KY ** 2 + KZ ** 2), np.sqrt(KX ** 2 + KY ** 2), np.abs(KZ)
+    d = k ** 3 * np.abs(F) ** 2 * cell ** 6 / (2 * np.pi ** 2 * f.size * cell ** 3)
+    with np.errstate(invalid="ignore"):
+        d1 = np.array([d[keep & (k >= a) & (k < b)].mean() if (keep & (k >= a) & (k < b)).any() else np.nan
+                       for a, b in zip(edges[:-1], edges[1:])])
+        n1 = np.array([(keep & (k >= a) & (k < b)).sum() / 2 for a, b in zip(edges[:-1], edges[1:])])
+        d2 = np.array([[d[m].mean() if (m := keep & (kp >= a) & (kp < b) & (kq >= c) & (kq < e)).any() else np.nan
+                        for c, e in zip(e_par[:-1], e_par[1:])] for a, b in zip(e_perp[:-1], e_perp[1:])])
+    return d1, n1, d2
+
+
+# 1. the estimator against the brute-force one, on two boxes with an even and an odd depth
+for shape in ((24, 24, 20), (24, 24, 17)):
+    f = np.stack([grf(shape), grf(shape)])
+    e, ep, eq = ps.log_edges(shape[2], cell, 8), ps.log_edges(shape[2], cell, 4), ps.log_edges(shape[2], cell, 3)
+    d1, d2, kmean, c1, c2 = ps.spectra(f, cell, e, ep, eq)
+    for j in range(2):
+        r1, n1, r2 = brute_force(f[j], e, ep, eq)
+        ok, ok2 = np.isfinite(r1), np.isfinite(r2)
+        assert np.allclose(d1[j][ok], r1[ok], rtol=1e-4) and np.all(np.isnan(d1[j][~ok]))
+        assert np.allclose(d2[j][ok2], r2[ok2], rtol=1e-4) and np.all(np.isnan(d2[j][~ok2]))
+    assert np.allclose(c1, n1)
+    print(f"{shape}: |k| and cylindrical Delta^2 and mode counts agree with the brute-force estimator")
+
+# 2. a signal that changes only along the line of sight (the mean of each slice) gives no power
+g = grf((24, 24, 20))[None]
+f = g + np.linspace(-100, -20, 20, dtype=np.float32)
+e, ep, eq = ps.log_edges(20, cell, 8), ps.log_edges(20, cell, 4), ps.log_edges(20, cell, 3)
+a, b = ps.spectra(f, cell, e, ep, eq)[0], ps.spectra(g, cell, e, ep, eq)[0]
+assert np.allclose(a[np.isfinite(a)], b[np.isfinite(b)], rtol=1e-4)
+print("adding a mean that changes along the line of sight (-100 to -20 mK) leaves Delta^2 unchanged")
+
+# 3. a fake lightcone: scatter of the tiles vs the Gaussian expectation
+d = Path("/tmp/lc_test/rect")
+d.mkdir(parents=True, exist_ok=True)
 nf, nl = 240, 200
 lc = grf((nf, nf, nl), slope=-1.5, amp=200.0)
 with h5py.File(d / "brightness_temp_dvdr_with_rsds.h5", "w") as h:
     h["lightcone"] = lc
     h["lightcone_redshifts"] = np.linspace(6, 9, nl)
     h.attrs["complete"] = True
-subprocess.run([sys.executable, str(Path(__file__).parent / "ps_scatter.py"), "--dir", "/tmp/lc_test",
+subprocess.run([sys.executable, str(Path(__file__).resolve().parent / "ps_scatter.py"), "--dir", "/tmp/lc_test",
                 "--redshifts", "7.5", "--sizes", "120", "60", "30", "--box", str(nf * cell)], check=True)
 r = np.load("/tmp/lc_test/power_spectra/scatter_brightness_temp_dvdr_with_rsds.npz")
 for L in (120, 60, 30):
-    d2, full, modes, k = r[f"delta2_{L}"][0], r[f"full_{L}"][0], r[f"modes_{L}"], r[f"k_{L}"]
-    ratio = np.nanmean(d2, 0) / full
-    rel_sd = np.nanstd(d2, 0) / np.nanmean(d2, 0)
-    print(f"L={L}: {d2.shape[0]} tiles; k = {np.round(k, 3)}")
-    print("   mean tile / full:", np.round(ratio, 2))
-    print("   rel. scatter    :", np.round(rel_sd, 2))
-    print("   1/sqrt(modes)   :", np.round(1/np.sqrt(modes), 2))
+    d2, full, modes = r[f"delta2_{L}"][0], r[f"full_{L}"][0], r[f"modes_{L}"]
+    good = modes >= 10
+    ratio = (np.nanstd(d2, 0) / np.nanmean(d2, 0))[good] * np.sqrt(modes[good])
+    print(f"L={L}: {d2.shape[0]} tiles; scatter / Gaussian expectation (bins with >= 10 modes): {np.round(ratio, 2)}")
+    print(f"   mean tile / whole face: {np.round((np.nanmean(d2, 0) / full)[good], 2)}")
+    assert np.all(np.abs(ratio - 1) < 4 / np.sqrt(d2.shape[0]) + 0.1)
+print("all tests passed")

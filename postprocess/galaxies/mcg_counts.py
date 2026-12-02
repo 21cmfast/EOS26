@@ -40,8 +40,14 @@ x = const. Writes <cache>/mcg_counts.npz (or --out) with
     m_turn_mcg  median M_turn,MCG of the sampled cells [Msun] (n_z), and m_atom (n_z)
 For each of --image-redshifts (nearest node), the MCGs brighter than --image-muv in the Eulerian plane
 x = --image-plane, Poisson-sampled from the expected numbers of the Lagrangian planes within
---image-buffer cells of it, uniformly within their cell:
+--image-buffer cells of it, uniformly within their cell, together with that plane of the snapshot and the
+galaxies of the catalogue in it (the PerturbedHaloCatalog of galaxy_properties.py, Eulerian positions with
+rint(x / cell) = --image-plane, as for the MCGs) brighter than --image-bright-muv, with
+M_UV = 51.63 - 2.5 log10(SFR / 1.15e-28) of their ACG + MCG SFR (as in Fig. 1, plot_fov_zoom.py):
     image_z (n_i), image_<i> (n, 3): y, z [cMpc] and M_UV of each MCG
+    image_planes_<i>  delta T_b [mK], x_HI and density delta of the plane (3, HII_DIM, n_los); cell (j, k)
+                      is centred on (j, k) * cell, as the MCG positions
+    image_galaxies_<i> (m, 3): y, z [cMpc] and M_UV of the catalogue galaxies (empty if the catalogue is missing)
 """
 from __future__ import annotations
 
@@ -289,6 +295,8 @@ def main():
     p.add_argument("--image-redshifts", nargs="*", type=float, default=[8.9, 10.8, 13.0])
     p.add_argument("--image-plane", type=int, default=0)
     p.add_argument("--image-buffer", type=int, default=8, help="Lagrangian planes on each side of the image plane")
+    p.add_argument("--image-bright-muv", type=float, default=-17.0,
+                   help="faintest M_UV of the catalogue galaxies saved with each image (default -17)")
     p.add_argument("--image-muv", type=float, default=-8.0,
                    help="faintest M_UV of the image MCGs (default -8: ~1e7 MCGs in a 1500^2 plane at z ~ 10)")
     p.add_argument("--seed", type=int, default=1)
@@ -311,7 +319,7 @@ def main():
     rng = np.random.default_rng(args.seed)
     res = {k: [] for k in ("z", "counts", "volume", "total_volume", "sfr_mcg", "sfr_mcg_run", "m_turn_mcg",
                            "m_atom")}
-    images = {}
+    images, image_planes, image_galaxies = {}, {}, {}
     t0 = time.perf_counter()
     with c_state(run.inputs, broadcast_inputs=True):
         growth_init = lib.dicke(run.inputs.simulation_options.INITIAL_REDSHIFT)
@@ -358,13 +366,52 @@ def main():
                      f"M_atom {m_atom:.2e} ({time.perf_counter() - t0:.0f} s)")
         if z in image_nodes:
             images[z] = sample_image(run, tab, planes, cells, corners, ok, args, rng)
+            image_planes[z] = np.stack([
+                field(run.path(kind, z), kind, name, args.image_plane)
+                for kind, name in (("BrightnessTemp", "brightness_temp"), ("IonizedBox", "neutral_fraction"),
+                                   ("PerturbedField", "density"))])
+            image_galaxies[z] = plane_galaxies(run, z, args.image_plane, args.image_bright_muv, log)
             log.info(f"z={z:.3f}: image plane {args.image_plane}: {images[z].shape[0]} MCGs brighter than "
-                     f"M_UV={args.image_muv}")
-    extra = {f"image_{i}": images[z] for i, z in enumerate(sorted(images))}
+                     f"M_UV={args.image_muv}, {image_galaxies[z].shape[0]} catalogue galaxies brighter than "
+                     f"{args.image_bright_muv}")
+    extra = {}
+    for i, z in enumerate(sorted(images)):
+        extra.update({f"image_{i}": images[z], f"image_planes_{i}": image_planes[z],
+                      f"image_galaxies_{i}": image_galaxies[z]})
     np.savez(out, muv_edges=MUV_EDGES, tb_edges=TB_EDGES, neutral=NEUTRAL, image_z=np.array(sorted(images)),
-             image_muv=args.image_muv, image_plane=args.image_plane, cell=run.cell,
+             image_muv=args.image_muv, image_bright_muv=args.image_bright_muv, image_plane=args.image_plane,
+             cell=run.cell,
              **{k: np.array(v) for k, v in res.items()}, **extra)
     log.info(f"wrote {out} ({time.perf_counter() - t0:.0f} s)")
+
+
+def plane_galaxies(run: Run, z: float, plane: int, muv_max: float, log, chunk: int = 50_000_000):
+    """Catalogue galaxies brighter than muv_max in the Eulerian plane x = plane at node z: (m, 3) y, z [cMpc], M_UV.
+
+    Read in chunks from the PerturbedHaloCatalog of galaxy_properties.py (Eulerian halo_coords in cMpc,
+    sfr_acg and sfr_mcg in Msun/s, cut to the n_halos attribute). Empty if the file is missing.
+    """
+    from galaxy_properties import output_path
+
+    path = output_path(run.cache_dir, run.inputs, z)
+    if not path.exists():
+        log.warning(f"z={z:.3f}: no {path}: no catalogue galaxies in the image")
+        return np.zeros((0, 3), np.float32)
+    parts = []
+    with h5py.File(path, "r") as f:
+        g = f[next(iter(f))]["OutputFields"]
+        n_halos = int(g.attrs.get("n_halos", g["halo_masses"].shape[0]))
+        for a in range(0, n_halos, chunk):
+            b = min(a + chunk, n_halos)
+            c = g["halo_coords"][a:b]
+            sel = np.rint(c[:, 0] / run.cell).astype(np.int64) % run.n == plane
+            if not sel.any():
+                continue
+            sfr = (g["sfr_acg"][a:b][sel].astype(np.float64) + g["sfr_mcg"][a:b][sel]) * SECONDS_PER_YEAR
+            muv = muv_from_sfr(sfr)
+            keep = muv < muv_max
+            parts.append(np.column_stack([c[sel][keep, 1], c[sel][keep, 2], muv[keep]]).astype(np.float32))
+    return np.concatenate(parts) if parts else np.zeros((0, 3), np.float32)
 
 
 def sample_image(run: Run, tab: Tables, planes, cells, corners, ok, args, rng):

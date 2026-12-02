@@ -6,19 +6,24 @@
 
 At each of --redshifts, takes the part of <lightcone dir>/rect/<quantity>.h5 centred on the slice nearest that
 redshift and cuts it into sub-volumes of side L, L x L across and L along the line of sight, for each L of --sizes
-(default: the SKA-Low station beam at 150 MHz, 480 cMpc; a LIM field, 330 cMpc; and simulation boxes of 500, 100
-and 20 cMpc). The sub-volumes tile the face without overlap, (n_face // n)^2 of them for n = L / cell cells.
-Each gets Delta^2(k) = k^3 P(k) / (2 pi^2) of the field minus its own mean, averaged over the modes of each log k
-bin (--bins-per-decade, from the fundamental mode 2 pi / L to the Nyquist k pi / cell; k = 0 left out). The whole
-face, with the same depth L, is binned the same way as the reference. Writes
-<lightcone dir>/power_spectra/scatter_<quantity>.npz with
+(default: the SKA-Low primary beam at 150 MHz, 480 cMpc; a FYST/EoR-Spec field, 330 cMpc; and the boxes of Lumina,
+500 cMpc, of THESAN, 100 cMpc, and of SPHINX, 20 cMpc). The sub-volumes tile the face without overlap,
+(n_face // n)^2 of them for n = L / cell cells. Each gets Delta^2 = k^3 P(k) / (2 pi^2), averaged over the modes of
+each bin, in log |k| bins (--bins-per-decade, from the smallest |k| of a sub-volume, sqrt(3) 2 pi / L) and in
+cylindrical log (k_perp, k_par) bins (--bins-2d per decade, from sqrt(2) 2 pi / L and 2 pi / L; for a 300 cMpc box
+as many as the 32 x 16 bins of Breitman et al. 2025), all to the Nyquist k pi / cell. As in tuesday's calculate_ps
+(powerbox's ignore_zero_ki), modes with any k_i = 0 are left out: among them the k_perp = 0 modes, which carry the
+evolution of the mean signal along the line of sight (the slice means, which interferometers do not measure), and
+the k_par = 0 modes. The whole face, with the same depth L, is binned the same way as the reference. Writes <lightcone dir>/power_spectra/scatter_<quantity>.npz:
     z, z_lo, z_hi     redshift of the centre slice, and of the first and last slices of each L (n_z, n_L)
     sizes             L [cMpc] (n_L)
-    k_<L>             mean k of the modes in each bin of one sub-volume [1/cMpc] (n_k)
+    k_<L>             mean |k| of the modes in each bin of one sub-volume [1/cMpc] (n_k)
     delta2_<L>        Delta^2 per redshift, sub-volume and k bin (n_z, n_tiles, n_k) [mK^2]
     full_<L>          Delta^2 of the whole face, same depth and bins (n_z, n_k)
     modes_<L>         independent modes per bin of one sub-volume (n_k): the Gaussian error of one
                       sub-volume is Delta^2 / sqrt(modes)
+    kperp_<L>, kpar_<L>   edges of the cylindrical bins [1/cMpc]
+    delta2_2d_<L>, full_2d_<L>, modes_2d_<L>   the same in cylindrical bins, (..., n_kperp, n_kpar)
 with <L> the size in cMpc as an integer.
 """
 import argparse
@@ -34,62 +39,69 @@ HERE = Path(__file__).resolve().parent
 RSD = "brightness_temp_dvdr_with_rsds"
 
 
-def k_grid(n: int, cell: float) -> tuple[np.ndarray, np.ndarray]:
-    """|k| [1/cMpc] of the rfftn modes of an n^3 box, and the weight of each mode as independent modes.
-
-    A real field has F(-k) = F(k)*, so rfftn keeps half of the modes: each mode with 0 < k_z < k_Nyquist
-    stands for one independent mode (itself and its conjugate), and the k_z = 0 and k_z = k_Nyquist planes,
-    which hold both members of each pair, count one half per mode.
-    """
-    kx = 2 * np.pi * fft.fftfreq(n, d=cell)
-    kz = 2 * np.pi * fft.rfftfreq(n, d=cell)
-    k = np.sqrt(kx[:, None, None] ** 2 + kx[None, :, None] ** 2 + kz[None, None, :] ** 2)
-    w = np.ones(kz.size)
-    w[0] = 0.5
-    if n % 2 == 0:
-        w[-1] = 0.5
-    return k, np.broadcast_to(w, k.shape)
-
-
-def bin_edges(n: int, cell: float, per_decade: int) -> np.ndarray:
-    """Log k bin edges from the fundamental mode 2 pi / (n cell) to the Nyquist k pi / cell, both included."""
-    n_bins = max(1, int(np.ceil(per_decade * np.log10(n / 2))))
-    edges = np.geomspace(2 * np.pi / (n * cell), np.pi / cell, n_bins + 1)
+def log_edges(n: int, cell: float, per_decade: float, first: float = 1.0) -> np.ndarray:
+    """Log bin edges from first times the fundamental mode 2 pi / (n cell) to the Nyquist k pi / cell, both
+    included. With the modes with any k_i = 0 left out, the smallest |k| in a cube is sqrt(3) 2 pi / (n cell)
+    and the smallest k_perp is sqrt(2) 2 pi / (n cell)."""
+    k0 = first * 2 * np.pi / (n * cell)
+    n_bins = max(1, int(np.ceil(per_decade * np.log10(np.pi / cell / k0))))
+    edges = np.geomspace(k0, np.pi / cell, n_bins + 1)
     edges[0] *= 1 - 1e-6
     edges[-1] *= 1 + 1e-6
     return edges
 
 
-def binned_delta2(fields: np.ndarray, cell: float, edges: np.ndarray, workers: int = -1):
-    """Delta^2 per k bin of each field of fields (m, n, n, n_los), each minus its own mean.
+def spectra(fields: np.ndarray, cell: float, edges, edges_perp, edges_par, workers: int = -1):
+    """Delta^2 of each box of fields (m, n_t, n_t, n_los), the line of sight last, in |k| bins and in
+    (k_perp, k_par) bins. Modes with any k_i = 0 are left out (see the module docstring).
 
-    Returns delta2 (m, n_k), the mean k of the modes of each bin (n_k) and the independent modes per bin (n_k).
-    The field is in its own units (e.g. mK), so Delta^2 is in units^2.
+    Returns d1 (m, n_k), d2 (m, n_perp, n_par), the mean |k| per |k| bin (n_k) and the independent modes
+    per bin, (n_k) and (n_perp, n_par). A real field has F(-k) = F(k)*, so rfftn keeps half of the modes:
+    each mode with 0 < k_par < k_Nyquist stands for one independent mode (itself and its conjugate), and
+    the k_par = k_Nyquist plane, which holds both members of each pair, counts one half per mode.
     """
-    m, nx, ny, nz = fields.shape
-    if not nx == ny == nz:
-        raise ValueError(f"sub-volumes must be cubes, got {fields.shape[1:]}")
-    k, w = k_grid(nx, cell)
-    idx = np.digitize(k.ravel(), edges) - 1  # bin of each mode; -1 or n_k: outside
-    ok = (idx >= 0) & (idx < edges.size - 1) & (k.ravel() > 0)
-    idx, wk, kk = idx[ok], w.ravel()[ok], k.ravel()[ok]
-    n_k = edges.size - 1
-    modes = np.bincount(idx, weights=wk, minlength=n_k)
-    k_mean = np.bincount(idx, weights=wk * kk, minlength=n_k) / np.maximum(modes, 1e-30)
-    volume = (nx * cell) ** 3
-    # Delta^2 of one mode: k^3 |F|^2 / (2 pi^2 V), with F the continuous Fourier transform (sum * cell^3)
-    factor = (wk * kk ** 3 * cell ** 6 / (2 * np.pi ** 2 * volume))
-    out = np.empty((m, n_k))
-    group = max(1, int(5e7 // nx ** 3))  # sub-volumes per FFT call, ~0.4 GB of complex modes
+    m, nt, nt2, nl = fields.shape
+    if nt != nt2:
+        raise ValueError(f"sub-volumes must be square across, got {fields.shape[1:]}")
+    kt = 2 * np.pi * fft.fftfreq(nt, d=cell)
+    kl = 2 * np.pi * fft.rfftfreq(nl, d=cell)
+    wl = np.ones(kl.size)
+    wl[0] = 0.0  # k_par = 0 left out
+    if nl % 2 == 0:
+        wl[-1] = 0.5
+    n1, n_perp, n_par = edges.size - 1, edges_perp.size - 1, edges_par.size - 1
+    factor = cell ** 6 / (2 * np.pi ** 2 * nt * nt * nl * cell ** 3)  # Delta^2 = k^3 |F|^2 cell^6 / (2 pi^2 V)
+    s1, s2 = np.zeros((m, n1)), np.zeros((m, n_perp * n_par))
+    c1, c2, ksum = np.zeros(n1), np.zeros(n_perp * n_par), np.zeros(n1)
+    ky = kt[1:]  # k_y = 0 left out
+    group = max(1, int(5e7 // (nt * nt * nl)))  # boxes per FFT call
     for a in range(0, m, group):
-        f = fields[a:a + group].astype(np.float64)
-        f -= f.mean(axis=(1, 2, 3), keepdims=True)
-        p = np.abs(fft.rfftn(f, axes=(1, 2, 3), workers=workers)) ** 2
-        p = p.reshape(p.shape[0], -1)[:, ok]
-        for j in range(p.shape[0]):
-            out[a + j] = np.bincount(idx, weights=factor * p[j], minlength=n_k) / np.maximum(modes, 1e-30)
-    out[:, modes == 0] = np.nan
-    return out, k_mean, modes
+        F = fft.rfftn(fields[a:a + group], axes=(1, 2, 3), workers=workers)
+        g = F.shape[0]
+        tile = np.arange(g)[:, None]
+        for i in range(1, nt):  # k_x = 0 left out
+            k_perp = np.sqrt(kt[i] ** 2 + ky ** 2)[:, None] * np.ones(kl.size)
+            k_par = np.ones(ky.size)[:, None] * kl
+            k = np.sqrt(k_perp ** 2 + k_par ** 2)
+            w = np.broadcast_to(wl, k.shape)
+            i1 = np.digitize(k, edges) - 1
+            ip, iq = np.digitize(k_perp, edges_perp) - 1, np.digitize(k_par, edges_par) - 1
+            ok1 = (w > 0) & (i1 >= 0) & (i1 < n1)
+            ok2 = (w > 0) & (ip >= 0) & (ip < n_perp) & (iq >= 0) & (iq < n_par)
+            d = (np.abs(F[:, i, 1:, :]).astype(np.float64) ** 2) * (w * k ** 3 * factor)  # (g, n_y - 1, n_par)
+            s1[a:a + g] += np.bincount((tile * n1 + i1[ok1]).ravel(), weights=d[:, ok1].ravel(),
+                                       minlength=g * n1).reshape(g, n1)
+            i2 = ip * n_par + iq
+            s2[a:a + g] += np.bincount((tile * n_perp * n_par + i2[ok2]).ravel(), weights=d[:, ok2].ravel(),
+                                       minlength=g * n_perp * n_par).reshape(g, -1)
+            if a == 0:
+                c1 += np.bincount(i1[ok1], weights=w[ok1], minlength=n1)
+                ksum += np.bincount(i1[ok1], weights=(w * k)[ok1], minlength=n1)
+                c2 += np.bincount(i2[ok2], weights=w[ok2], minlength=n_perp * n_par)
+        del F
+    with np.errstate(invalid="ignore", divide="ignore"):
+        d1, d2, kmean = s1 / c1, s2 / c2, ksum / c1
+    return d1, d2.reshape(m, n_perp, n_par), kmean, c1, c2.reshape(n_perp, n_par)
 
 
 def tiles(chunk: np.ndarray, n: int) -> np.ndarray:
@@ -106,7 +118,8 @@ def main():
     p.add_argument("--redshifts", nargs="+", type=float, default=[6.0, 7.0, 7.7, 8.9, 10.8, 13.0])
     p.add_argument("--sizes", nargs="+", type=float, default=[480.0, 330.0, 500.0, 100.0, 20.0],
                    help="sub-volume sides L [cMpc]")
-    p.add_argument("--bins-per-decade", type=int, default=8)
+    p.add_argument("--bins-per-decade", type=float, default=8)
+    p.add_argument("--bins-2d", nargs=2, type=float, default=[16, 8], help="k_perp and k_par bins per decade")
     p.add_argument("--box", type=float, default=2250.0, help="transverse box size, cMpc (default 2250)")
     p.add_argument("--out", default=None, help="output file (default <dir>/power_spectra/scatter_<quantity>.npz)")
     args = p.parse_args()
@@ -125,15 +138,14 @@ def main():
     out.parent.mkdir(parents=True, exist_ok=True)
 
     t0 = time.time()
+    res = {}
     with h5py.File(path, "r") as h:
         if not h.attrs.get("complete", False):
             sys.exit(f"{path} is not complete")
         ds = h["lightcone"]
         zs = h["lightcone_redshifts"][:]
-        n_face = ds.shape[0]
-        cell = args.box / n_face
+        cell = args.box / ds.shape[0]
         ns = [int(round(s / cell)) for s in args.sizes]
-        res = {f"{key}_{int(round(s))}": [] for s in args.sizes for key in ("delta2", "full")}
         z_c, z_lo, z_hi = [], [], []
         for z in args.redshifts:
             ic = int(np.argmin(np.abs(zs - z)))
@@ -149,16 +161,20 @@ def main():
                 sub = chunk[:, :, a:a + n]
                 lo.append(zs[i0 + a])
                 hi.append(zs[i0 + a + n - 1])
-                edges = bin_edges(n, cell, args.bins_per_decade)
-                d2, k_mean, modes = binned_delta2(tiles(sub, n), cell, edges)
-                # whole face: same depth, binned with the same edges (a 2-D face, so not a cube: own k grid)
-                full = face_delta2(sub, cell, edges)
+                # the |k| bins start at the smallest |k| of a sub-volume, so that the whole face is compared
+                # over the same range (its own modes below it all have k_par = 2 pi / L)
+                edges = log_edges(n, cell, args.bins_per_decade, np.sqrt(3))
+                e_perp = log_edges(n, cell, args.bins_2d[0], np.sqrt(2))
+                e_par = log_edges(n, cell, args.bins_2d[1])
+                d1, d2, kmean, c1, c2 = spectra(tiles(sub, n), cell, edges, e_perp, e_par)
+                f1, f2, *_ = spectra(sub[None], cell, edges, e_perp, e_par)  # the whole face, same depth
                 key = int(round(s))
-                res[f"delta2_{key}"].append(d2.astype(np.float32))
-                res[f"full_{key}"].append(full)
-                res.setdefault(f"k_{key}", k_mean)
-                res.setdefault(f"modes_{key}", modes)
-                print(f"z = {zs[ic]:.2f}, L = {s:g} cMpc: {d2.shape[0]} sub-volumes of {n}^3 cells "
+                for name, value in ((f"delta2_{key}", d1), (f"full_{key}", f1[0]),
+                                    (f"delta2_2d_{key}", d2), (f"full_2d_{key}", f2[0])):
+                    res.setdefault(name, []).append(value.astype(np.float32))
+                res.update({f"k_{key}": kmean, f"modes_{key}": c1, f"modes_2d_{key}": c2,
+                            f"kperp_{key}": e_perp, f"kpar_{key}": e_par})
+                print(f"z = {zs[ic]:.2f}, L = {s:g} cMpc: {d1.shape[0]} sub-volumes of {n}^3 cells "
                       f"({time.time() - t0:.0f} s)", flush=True)
                 del sub
             z_lo.append(lo)
@@ -167,33 +183,6 @@ def main():
     np.savez(out, z=np.array(z_c), z_lo=np.array(z_lo), z_hi=np.array(z_hi), sizes=np.array(args.sizes),
              cell=cell, quantity=args.quantity, **{k: np.array(v) for k, v in res.items()})
     print(f"wrote {out}")
-
-
-def face_delta2(chunk: np.ndarray, cell: float, edges: np.ndarray, workers: int = -1) -> np.ndarray:
-    """Delta^2 per k bin of the whole chunk (n_face, n_face, n_los), minus its mean."""
-    nx, ny, nz = chunk.shape
-    kx = 2 * np.pi * fft.fftfreq(nx, d=cell)
-    kz = 2 * np.pi * fft.rfftfreq(nz, d=cell)
-    w = np.ones(kz.size)
-    w[0] = 0.5
-    if nz % 2 == 0:
-        w[-1] = 0.5
-    f = chunk.astype(np.float32) - chunk.mean(dtype=np.float64)
-    F = fft.rfftn(f, workers=workers)
-    del f
-    n_k = edges.size - 1
-    num, den = np.zeros(n_k), np.zeros(n_k)
-    volume = nx * ny * nz * cell ** 3
-    for i in range(nx):  # one plane at a time, to keep memory low
-        k = np.sqrt(kx[i] ** 2 + kx[:, None] ** 2 + kz[None, :] ** 2)
-        idx = np.digitize(k, edges) - 1
-        ok = (idx >= 0) & (idx < n_k) & (k > 0)
-        wk = np.broadcast_to(w, k.shape)[ok]
-        d2 = k[ok] ** 3 * np.abs(F[i][ok]) ** 2 * cell ** 6 / (2 * np.pi ** 2 * volume)
-        num += np.bincount(idx[ok], weights=wk * d2, minlength=n_k)
-        den += np.bincount(idx[ok], weights=wk, minlength=n_k)
-    with np.errstate(invalid="ignore"):
-        return num / den
 
 
 if __name__ == "__main__":
