@@ -1,0 +1,44 @@
+21cmFAST 4.3.2 -> /scratch/qp00/db9528/venvs/EOS26-v4.3_post-intel/lib/python3.13/site-packages/py21cmfast/__init__.py
+z = 6.00, L = 480 cMpc: 16 sub-volumes of 320^3 cells (236 s)
+z = 6.00, L = 330 cMpc: 36 sub-volumes of 220^3 cells (261 s)
+z = 6.00, L = 500 cMpc: 16 sub-volumes of 333^3 cells (320 s)
+z = 6.00, L = 100 cMpc: 484 sub-volumes of 67^3 cells (335 s)
+z = 6.00, L = 20 cMpc: 13225 sub-volumes of 13^3 cells (338 s)
+z = 7.00, L = 480 cMpc: 16 sub-volumes of 320^3 cells (386 s)
+z = 7.00, L = 330 cMpc: 36 sub-volumes of 220^3 cells (411 s)
+z = 7.00, L = 500 cMpc: 16 sub-volumes of 333^3 cells (459 s)
+z = 7.00, L = 100 cMpc: 484 sub-volumes of 67^3 cells (475 s)
+z = 7.00, L = 20 cMpc: 13225 sub-volumes of 13^3 cells (477 s)
+z = 7.70, L = 480 cMpc: 16 sub-volumes of 320^3 cells (520 s)
+z = 7.70, L = 330 cMpc: 36 sub-volumes of 220^3 cells (545 s)
+z = 7.70, L = 500 cMpc: 16 sub-volumes of 333^3 cells (590 s)
+z = 7.70, L = 100 cMpc: 484 sub-volumes of 67^3 cells (606 s)
+z = 7.70, L = 20 cMpc: 13225 sub-volumes of 13^3 cells (608 s)
+z = 8.90, L = 480 cMpc: 16 sub-volumes of 320^3 cells (654 s)
+z = 8.90, L = 330 cMpc: 36 sub-volumes of 220^3 cells (679 s)
+z = 8.90, L = 500 cMpc: 16 sub-volumes of 333^3 cells (725 s)
+z = 8.90, L = 100 cMpc: 484 sub-volumes of 67^3 cells (740 s)
+z = 8.90, L = 20 cMpc: 13225 sub-volumes of 13^3 cells (743 s)
+z = 10.80, L = 480 cMpc: 16 sub-volumes of 320^3 cells (789 s)
+z = 10.80, L = 330 cMpc: 36 sub-volumes of 220^3 cells (814 s)
+z = 10.80, L = 500 cMpc: 16 sub-volumes of 333^3 cells (861 s)
+z = 10.80, L = 100 cMpc: 484 sub-volumes of 67^3 cells (876 s)
+z = 10.80, L = 20 cMpc: 13225 sub-volumes of 13^3 cells (878 s)
+z = 13.00, L = 480 cMpc: 16 sub-volumes of 320^3 cells (926 s)
+z = 13.00, L = 330 cMpc: 36 sub-volumes of 220^3 cells (951 s)
+z = 13.00, L = 500 cMpc: 16 sub-volumes of 333^3 cells (997 s)
+z = 13.00, L = 100 cMpc: 484 sub-volumes of 67^3 cells (1013 s)
+z = 13.00, L = 20 cMpc: 13225 sub-volumes of 13^3 cells (1015 s)
+wrote /scratch/qp00/db9528/lightcones/EOS26_earlyEoR_cache/power_spectra/scatter_brightness_temp_dvdr_with_rsds.npz
+
+======================================================================================
+                  Resource Usage on 2026-12-01 01:45:14:
+   Job Id:             185617729.gadi-pbs
+   Project:            qp00
+   Exit Status:        0
+   Service Units:      9.46
+   NCPUs Requested:    16                  CPU Time Used: 00:15:54        
+   Memory Requested:   64.0GB                Memory Used: 24.02GB         
+   Walltime Requested: 02:00:00            Walltime Used: 00:17:44        
+   JobFS Requested:    100.0MB                JobFS Used: 0B              
+======================================================================================

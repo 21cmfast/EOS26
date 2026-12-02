@@ -1,0 +1,25 @@
+00:00:00 INFO     00.260 GB angular_plane: finalised in 56 s                                                                                                    
+05:18:31 INFO     00.232 GB healpix_nside1024: finalised in 19112 s                                                                                             
+21:17:00 INFO     00.171 GB patch_nside4096: finalised in 57509 s                                                                                               
+22:27:57 INFO     00.179 GB rect: finalised in 4257 s                                                                                                           
+22:27:57 INFO     00.179 GB angular_plane: /scratch/qp00/db9528/lightcones/EOS26_cache/angular_plane.h5                                                         
+22:27:57 INFO     00.179 GB healpix_nside1024: /scratch/qp00/db9528/lightcones/EOS26_cache/healpix_nside1024.h5                                                 
+22:27:57 INFO     00.179 GB patch_nside4096: /scratch/qp00/db9528/lightcones/EOS26_cache/patch_nside4096.h5                                                     
+22:27:57 INFO     00.179 GB rect: /scratch/qp00/db9528/lightcones/EOS26_cache/rect.h5                                                                           
+22:27:57 INFO     00.179 GB Completed in 80944.0s                                                                                                               
+
+==== PBS output of job 185576450 (EOS26_lightcone_finalise.o185576450, EOS26_lightcone_finalise.e185576450), folded in by pbs_scripts/fold_pbs_output.py ====
+---- stdout not already in this log ----
+21cmFAST 4.3.2 -> /scratch/qp00/db9528/venvs/EOS26-v4.3_post-intel/lib/python3.13/site-packages/py21cmfast/__init__.py
+---- PBS resource summary ----
+======================================================================================
+                  Resource Usage on 2026-12-02 03:08:55:
+   Job Id:             185576450.gadi-pbs
+   Project:            qp00
+   Exit Status:        0
+   Service Units:      540.04
+   NCPUs Requested:    12                  CPU Time Used: 20:20:48        
+   Memory Requested:   48.0GB                Memory Used: 48.0GB          
+   Walltime Requested: 24:00:00            Walltime Used: 22:30:06        
+   JobFS Requested:    100.0MB                JobFS Used: 0B              
+======================================================================================

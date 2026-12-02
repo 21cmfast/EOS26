@@ -1,0 +1,35 @@
+2026-12-02 03:10:08,803 neutral_fraction: slice 1231 (z = 10.7692), mean of slices 1228-1235 read in 6.8 s
+2026-12-02 03:10:15,066 brightness_temp: slice 1231 (z = 10.7692), mean of slices 1228-1235 read in 6.2 s
+2026-12-02 03:10:20,613 sfrd_acg: slice 1231 (z = 10.7692), mean of slices 1228-1235 read in 5.5 s
+2026-12-02 03:10:26,614 density: slice 1231 (z = 10.7692), mean of slices 1228-1235 read in 6.0 s
+2026-12-02 03:10:26,617 galaxies of node z = 10.7641: /g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/10.7641/PerturbedHaloCatalog.h5
+2026-12-02 03:10:32,996 galaxies: 292386 of 55651876 within 6.0 cMpc of plane 1231
+2026-12-02 03:10:33,287 halo check: mean 1+delta at the halos 1.21 (a shifted plane: 1.00)
+2026-12-02 03:10:33,461 wrote plots/fov_slab8_EOS26_120.7MHz.npz
+2026-12-02 03:10:33,461 slice: EOS26, z = 10.7692 (120.7 MHz), 1500² cells of 1.5 cMpc, D_c = 9795 cMpc, 1 deg = 171.0 cMpc
+2026-12-02 03:10:34,914   SPHEREx deep field: 11.3 deg = 1825 cMpc
+2026-12-02 03:10:34,914   CCAT/FYST EoR-Spec: 2 deg = 323 cMpc
+2026-12-02 03:10:34,914   JWST COSMOS-3D: 0.574 deg = 93 cMpc
+2026-12-02 03:10:34,914   Roman UDF: 1 deg = 162 cMpc
+2026-12-02 03:10:35,074 panel: 16 galaxies
+2026-12-02 03:10:40,961 wrote plots/fov_check_EOS26_120.7MHz.pdf and .png
+2026-12-02 03:10:40,961   MWA: 24.70 deg at 150.0 MHz = 3994 cMpc (1.78 box)
+2026-12-02 03:10:40,961   HERA: 8.20 deg at 150.0 MHz = 1326 cMpc (0.59 box)
+2026-12-02 03:10:40,961   LOFAR: 3.70 deg at 150.0 MHz = 598 cMpc (0.27 box)
+2026-12-02 03:10:40,961   SKA-Low: 3.00 deg at 150.0 MHz = 485 cMpc (0.22 box)
+
+==== PBS output of job 185576498 (EOS26_fov_zoom.o185576498, EOS26_fov_zoom.e185576498), folded in by pbs_scripts/fold_pbs_output.py ====
+---- stdout not already in this log ----
+21cmFAST 4.3.2 -> /scratch/qp00/db9528/venvs/EOS26-v4.3_post-intel/lib/python3.13/site-packages/py21cmfast/__init__.py
+---- PBS resource summary ----
+======================================================================================
+                  Resource Usage on 2026-12-02 03:10:45:
+   Job Id:             185576498.gadi-pbs
+   Project:            qp00
+   Exit Status:        0
+   Service Units:      0.51
+   NCPUs Requested:    4                   CPU Time Used: 00:00:16        
+   Memory Requested:   48.0GB                Memory Used: 4.93GB          
+   Walltime Requested: 01:00:00            Walltime Used: 00:01:16        
+   JobFS Requested:    100.0MB                JobFS Used: 0B              
+======================================================================================
