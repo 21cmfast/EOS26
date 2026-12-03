@@ -1,0 +1,56 @@
+00:00:00 INFO     00.194 GB gc.isenabled() = False (expected: False)                                                                                            
+00:00:00 INFO     00.195 GB EOS26: gas_temperature [rect angular_plane], cache /g/data/qp00/db9528/EOS26_cache/ -> /scratch/qp00/db9528/lightcones/EOS26_cache; 
+                            options {'zmin': 5.01, 'zmax': 35.0, 'plane_n_lon': 32768, 'healpix_nside': 1024, 'healpix_level': 2, 'patch_nside': 4096,          
+                            'patch_level': 1, 'patch_radius_deg': 45.0, 'patch_center_deg': (0.0, 0.0), 'rotation': None, 'rsds': True}                         
+00:00:18 INFO     00.286 GB gas_temperature: 1 thread(s) for ['rect', 'angular_plane'] (no parts)                                                               
+
+==== PBS output of job 185769007 (EOS26_lightcone.o185769007, EOS26_lightcone.e185769007), folded in by pbs_scripts/fold_pbs_output.py ====
+---- stdout not already in this log ----
+21cmFAST 4.3.2 -> /scratch/qp00/db9528/venvs/EOS26-v4.3_post-intel/lib/python3.13/site-packages/py21cmfast/__init__.py
+---- stderr ----
+Traceback (most recent call last):
+  File "/scratch/qp00/db9528/EOS26/postprocess/lightcone/lightcone_quantity.py", line 108, in <module>
+    files = el.make_quantity(inputs, cache_dir, args.quantity, args.geometry, out_dir, opts,
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                             threads=args.threads, partial=args.partial, clobber=args.clobber,
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/scratch/qp00/db9528/EOS26/postprocess/lightcone/eos_lightcones.py", line 521, in make_quantity
+    return dst
+  File "/home/376/db9528/.local/share/uv/python/cpython-3.13.14-linux-x86_64-gnu/lib/python3.13/concurrent/futures/_base.py", line 460, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "/home/376/db9528/.local/share/uv/python/cpython-3.13.14-linux-x86_64-gnu/lib/python3.13/concurrent/futures/_base.py", line 402, in __get_result
+    raise self._exception
+  File "/home/376/db9528/.local/share/uv/python/cpython-3.13.14-linux-x86_64-gnu/lib/python3.13/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+  File "/scratch/qp00/db9528/EOS26/postprocess/lightcone/eos_lightcones.py", line 512, in fill
+            joined.set_global_mean(node, float(mean))
+    joined.mark_done(range(joined.done.size))
+  File "/scratch/qp00/db9528/venvs/EOS26-v4.3_post-intel/lib/python3.13/site-packages/tuesday/simulators/py21cmfast/lightcones.py", line 644, in make_lightcones_on_disk
+    source.has(nodes[0], [field])  # an unknown field raises a KeyError
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "/scratch/qp00/db9528/EOS26/postprocess/lightcone/eos_lightcones.py", line 332, in has
+    return GAS_TEMPERATURE_INPUTS if field == "gas_temperature" else (field,)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/scratch/qp00/db9528/venvs/EOS26-v4.3_post-intel/lib/python3.13/site-packages/tuesday/simulators/py21cmfast/lightcones.py", line 370, in has
+    return all(self.path(redshift, field).exists() for field in fields)
+  File "/scratch/qp00/db9528/venvs/EOS26-v4.3_post-intel/lib/python3.13/site-packages/tuesday/simulators/py21cmfast/lightcones.py", line 370, in <genexpr>
+    return all(self.path(redshift, field).exists() for field in fields)
+               ~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/scratch/qp00/db9528/venvs/EOS26-v4.3_post-intel/lib/python3.13/site-packages/tuesday/simulators/py21cmfast/lightcones.py", line 346, in path
+    raise KeyError(
+    ...<2 lines>...
+    )
+KeyError: "'gas_temperature' is not a coeval field of this run; the fields are ['J_21_LW', 'brightness_temp', 'cumulative_recombinations', 'density', 'fesc_weighted_sfrd', 'ionisation_rate_G12', 'kinetic_temp_neutral', 'n_ion', 'neutral_fraction', 'sfrd_acg', 'sfrd_mcg', 'spin_temperature', 'tau_21', 'velocity_x', 'velocity_y', 'velocity_z', 'xray_emissivity', 'xray_ionised_fraction', 'z_reion']"
+---- PBS resource summary ----
+======================================================================================
+                  Resource Usage on 2026-12-02 21:19:55:
+   Job Id:             185769007.gadi-pbs
+   Project:            qp00
+   Exit Status:        1
+   Service Units:      0.68
+   NCPUs Requested:    12                  CPU Time Used: 00:00:17        
+   Memory Requested:   64.0GB                Memory Used: 694.61MB        
+   Walltime Requested: 10:00:00            Walltime Used: 00:01:16        
+   JobFS Requested:    100.0MB                JobFS Used: 0B              
+======================================================================================

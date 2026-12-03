@@ -1,0 +1,50 @@
+21cmFAST 4.3.2 -> /scratch/qp00/db9528/venvs/EOS26-v4.3_post-intel/lib/python3.13/site-packages/py21cmfast/__init__.py
+z = 6.00, L = 480 cMpc: 16 sub-volumes of 320^2 x 320 cells (94 s)
+z = 6.00, L = 330 cMpc: 36 sub-volumes of 220^2 x 220 cells (128 s)
+z = 6.00, L = 500 cMpc: 16 sub-volumes of 333^2 x 333 cells (198 s)
+z = 6.00, L = 100 cMpc: 484 sub-volumes of 67^2 x 67 cells (210 s)
+z = 6.00, L = 20 cMpc: 13225 sub-volumes of 13^2 x 13 cells (213 s)
+z = 6.00: the whole box, 1500^3 cells, z = 5.00-13.12 (487 s)
+z = 7.00, L = 480 cMpc: 16 sub-volumes of 320^2 x 320 cells (549 s)
+z = 7.00, L = 330 cMpc: 36 sub-volumes of 220^2 x 220 cells (583 s)
+z = 7.00, L = 500 cMpc: 16 sub-volumes of 333^2 x 333 cells (653 s)
+z = 7.00, L = 100 cMpc: 484 sub-volumes of 67^2 x 67 cells (665 s)
+z = 7.00, L = 20 cMpc: 13225 sub-volumes of 13^2 x 13 cells (668 s)
+z = 7.00: the whole box, 1500^3 cells, z = 5.00-13.12 (886 s)
+z = 7.70, L = 480 cMpc: 16 sub-volumes of 320^2 x 320 cells (949 s)
+z = 7.70, L = 330 cMpc: 36 sub-volumes of 220^2 x 220 cells (985 s)
+z = 7.70, L = 500 cMpc: 16 sub-volumes of 333^2 x 333 cells (1055 s)
+z = 7.70, L = 100 cMpc: 484 sub-volumes of 67^2 x 67 cells (1067 s)
+z = 7.70, L = 20 cMpc: 13225 sub-volumes of 13^2 x 13 cells (1070 s)
+z = 7.70: the whole box, 1500^3 cells, z = 5.00-13.12 (1291 s)
+z = 8.90, L = 480 cMpc: 16 sub-volumes of 320^2 x 320 cells (1372 s)
+z = 8.90, L = 330 cMpc: 36 sub-volumes of 220^2 x 220 cells (1406 s)
+z = 8.90, L = 500 cMpc: 16 sub-volumes of 333^2 x 333 cells (1477 s)
+z = 8.90, L = 100 cMpc: 484 sub-volumes of 67^2 x 67 cells (1491 s)
+z = 8.90, L = 20 cMpc: 13225 sub-volumes of 13^2 x 13 cells (1493 s)
+z = 8.90: the whole box, 1500^3 cells, z = 5.61-15.40 (1774 s)
+z = 10.80, L = 480 cMpc: 16 sub-volumes of 320^2 x 320 cells (1838 s)
+z = 10.80, L = 330 cMpc: 36 sub-volumes of 220^2 x 220 cells (1873 s)
+z = 10.80, L = 500 cMpc: 16 sub-volumes of 333^2 x 333 cells (1945 s)
+z = 10.80, L = 100 cMpc: 484 sub-volumes of 67^2 x 67 cells (1958 s)
+z = 10.80, L = 20 cMpc: 13225 sub-volumes of 13^2 x 13 cells (1960 s)
+z = 10.80: the whole box, 1500^3 cells, z = 6.63-19.62 (2186 s)
+z = 13.00, L = 480 cMpc: 16 sub-volumes of 320^2 x 320 cells (2247 s)
+z = 13.00, L = 330 cMpc: 36 sub-volumes of 220^2 x 220 cells (2281 s)
+z = 13.00, L = 500 cMpc: 16 sub-volumes of 333^2 x 333 cells (2351 s)
+z = 13.00, L = 100 cMpc: 484 sub-volumes of 67^2 x 67 cells (2364 s)
+z = 13.00, L = 20 cMpc: 13225 sub-volumes of 13^2 x 13 cells (2366 s)
+z = 13.00: the whole box, 1500^3 cells, z = 7.74-24.93 (2581 s)
+wrote /scratch/qp00/db9528/lightcones/EOS26_cache/power_spectra/scatter_brightness_temp_dvdr_with_rsds.npz
+
+======================================================================================
+                  Resource Usage on 2026-12-02 17:19:28:
+   Job Id:             185755659.gadi-pbs
+   Project:            qp00
+   Exit Status:        0
+   Service Units:      35.05
+   NCPUs Requested:    16                  CPU Time Used: 00:40:47        
+   Memory Requested:   96.0GB                Memory Used: 43.62GB         
+   Walltime Requested: 02:00:00            Walltime Used: 00:43:49        
+   JobFS Requested:    100.0MB                JobFS Used: 0B              
+======================================================================================

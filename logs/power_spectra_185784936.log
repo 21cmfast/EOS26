@@ -1,0 +1,37 @@
+/scratch/qp00/db9528/venvs/EOS26-v4.3_post-intel/lib/python3.13/site-packages/powerbox/tools.py:929: UserWarning: One or more radial bins had no cells within it.
+  return angular_average(
+brightness_temp: chunk z = 5.00-5.78 (597 s)
+brightness_temp: chunk z = 5.38-6.23 (850 s)
+brightness_temp: chunk z = 5.79-6.73 (1059 s)
+brightness_temp: chunk z = 6.24-7.28 (1249 s)
+brightness_temp: chunk z = 6.74-7.88 (1484 s)
+brightness_temp: chunk z = 7.28-8.56 (1722 s)
+brightness_temp: chunk z = 7.89-9.32 (1959 s)
+brightness_temp: chunk z = 8.57-10.17 (2195 s)
+brightness_temp: chunk z = 9.33-11.14 (2429 s)
+brightness_temp: chunk z = 10.19-12.23 (2665 s)
+brightness_temp: chunk z = 11.15-13.48 (2900 s)
+brightness_temp: chunk z = 12.25-14.91 (3137 s)
+brightness_temp: chunk z = 13.50-16.57 (3370 s)
+brightness_temp: chunk z = 14.93-18.50 (3604 s)
+brightness_temp: chunk z = 16.59-20.76 (3833 s)
+brightness_temp: chunk z = 18.53-23.45 (4069 s)
+brightness_temp: chunk z = 20.80-26.67 (4306 s)
+brightness_temp: chunk z = 23.49-30.56 (4541 s)
+wrote /scratch/qp00/db9528/lightcones/EOS26_cache/power_spectra/brightness_temp.npz: 18 chunks, z = 5.38-26.69
+
+==== PBS output of job 185784936 (EOS26_power_spectra.o185784936, EOS26_power_spectra.e185784936), folded in by pbs_scripts/fold_pbs_output.py ====
+---- stdout not already in this log ----
+21cmFAST 4.3.2 -> /scratch/qp00/db9528/venvs/EOS26-v4.3_post-intel/lib/python3.13/site-packages/py21cmfast/__init__.py
+---- PBS resource summary ----
+======================================================================================
+                  Resource Usage on 2026-12-03 03:08:55:
+   Job Id:             185784936.gadi-pbs
+   Project:            qp00
+   Exit Status:        0
+   Service Units:      61.35
+   NCPUs Requested:    12                  CPU Time Used: 01:13:55        
+   Memory Requested:   96.0GB                Memory Used: 73.86GB         
+   Walltime Requested: 08:00:00            Walltime Used: 01:16:41        
+   JobFS Requested:    100.0MB                JobFS Used: 0B              
+======================================================================================

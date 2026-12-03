@@ -1,36 +1,36 @@
 21cmFAST 4.3.2 -> /scratch/qp00/db9528/venvs/EOS26-v4.3_post-intel/lib/python3.13/site-packages/py21cmfast/__init__.py
-[    1.7 s] rect/density
+[    1.6 s] rect/density
 [    2.9 s] rect/brightness_temp
-[    5.3 s] rect/spin_temperature
-[    6.6 s] rect/neutral_fraction
-[    8.0 s] rect/kinetic_temp_neutral
-[    9.6 s] rect/J_21_LW
-[   10.8 s] rect/sfrd_acg
+[    4.1 s] rect/spin_temperature
+[    5.8 s] rect/neutral_fraction
+[    7.6 s] rect/kinetic_temp_neutral
+[    9.0 s] rect/J_21_LW
+[   10.6 s] rect/sfrd_acg
 [   13.2 s] rect/cumulative_recombinations
-[   14.5 s] rect/los_velocity
-[   15.8 s] rect/ionisation_rate_G12
-[   17.1 s] rect/sfrd_mcg
-[   19.7 s] rect/n_ion
-[   21.2 s] rect/xray_emissivity
-[   21.4 s] rect/brightness_temp_dvdr_with_rsds
-[   70.4 s] patch: 1529316 of 29483660 pixels within 10.0 deg
-[  169.0 s] healpix/density at z = [8.902, 10.8]
-[  437.3 s] patch/density at z = [8.902, 10.8]
-[  579.5 s] healpix/neutral_fraction at z = [8.902, 10.8]
-[  867.1 s] patch/neutral_fraction at z = [8.902, 10.8]
-[  957.1 s] healpix/brightness_temp_dvdr_with_rsds at z = [8.902, 10.8]
-[  957.1 s] patch: brightness_temp_dvdr_with_rsds is not made yet (finalise job), using brightness_temp
-[ 1209.7 s] patch/brightness_temp at z = [8.902, 10.8]
-[ 1209.9 s] wrote /scratch/qp00/db9528/lightcones/EOS26_earlyEoR_cache/figure_data.h5 (565 MB)
+[   14.3 s] rect/los_velocity
+[   15.6 s] rect/ionisation_rate_G12
+[   16.8 s] rect/sfrd_mcg
+[   18.1 s] rect/n_ion
+[   19.4 s] rect/xray_emissivity
+[   19.5 s] rect/gas_temperature: not made, skipped
+[   19.7 s] rect/brightness_temp_dvdr_with_rsds
+[   57.9 s] patch: 1529316 of 29483660 pixels within 10.0 deg
+[  145.6 s] healpix/density at z = [8.902, 10.8]
+[  355.1 s] patch/density at z = [8.902, 10.8]
+[  446.1 s] healpix/neutral_fraction at z = [8.902, 10.8]
+[  635.4 s] patch/neutral_fraction at z = [8.902, 10.8]
+[  722.7 s] healpix/brightness_temp_dvdr_with_rsds at z = [8.902, 10.8]
+[  901.8 s] patch/brightness_temp_dvdr_with_rsds at z = [8.902, 10.8]
+[  902.1 s] wrote /scratch/qp00/db9528/lightcones/EOS26_cache/figure_data.h5 (565 MB)
 
 ======================================================================================
-                  Resource Usage on 2026-11-25 18:37:53:
-   Job Id:             185175500.gadi-pbs
+                  Resource Usage on 2026-12-02 21:36:08:
+   Job Id:             185769028.gadi-pbs
    Project:            qp00
    Exit Status:        0
-   Service Units:      1.42
-   NCPUs Requested:    1                   CPU Time Used: 00:02:07        
-   Memory Requested:   8.0GB                 Memory Used: 8.0GB           
-   Walltime Requested: 01:00:00            Walltime Used: 00:21:17        
+   Service Units:      4.06
+   NCPUs Requested:    1                   CPU Time Used: 00:01:38        
+   Memory Requested:   32.0GB                Memory Used: 32.0GB          
+   Walltime Requested: 02:00:00            Walltime Used: 00:15:13        
    JobFS Requested:    100.0MB                JobFS Used: 0B              
 ======================================================================================

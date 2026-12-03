@@ -1,0 +1,25 @@
+00:00:00 INFO     00.195 GB gc.isenabled() = False (expected: False)                                                                                            
+00:00:00 INFO     00.196 GB EOS26: gas_temperature [rect angular_plane], cache /g/data/qp00/db9528/EOS26_cache/ -> /scratch/qp00/db9528/lightcones/EOS26_cache; 
+                            options {'zmin': 5.01, 'zmax': 35.0, 'plane_n_lon': 32768, 'healpix_nside': 1024, 'healpix_level': 2, 'patch_nside': 4096,          
+                            'patch_level': 1, 'patch_radius_deg': 45.0, 'patch_center_deg': (0.0, 0.0), 'rotation': None, 'rsds': True}                         
+00:00:08 INFO     00.287 GB gas_temperature: 1 thread(s) for ['rect', 'angular_plane'] (no parts)                                                               
+09:58:51 INFO     25.532 GB gas_temperature: filled in 35923 s, 92 boxes read                                                                                   
+09:58:51 INFO     25.528 GB Completed gas_temperature (rect angular_plane) in 35931.7s -> {'rect':                                                              
+                            PosixPath('/scratch/qp00/db9528/lightcones/EOS26_cache/rect/gas_temperature.h5'), 'angular_plane':                                  
+                            PosixPath('/scratch/qp00/db9528/lightcones/EOS26_cache/angular_plane/gas_temperature.h5')}                                          
+
+==== PBS output of job 185769027 (EOS26_lightcone.o185769027, EOS26_lightcone.e185769027), folded in by pbs_scripts/fold_pbs_output.py ====
+---- stdout not already in this log ----
+21cmFAST 4.3.2 -> /scratch/qp00/db9528/venvs/EOS26-v4.3_post-intel/lib/python3.13/site-packages/py21cmfast/__init__.py
+---- PBS resource summary ----
+======================================================================================
+                  Resource Usage on 2026-12-03 07:20:06:
+   Job Id:             185769027.gadi-pbs
+   Project:            qp00
+   Exit Status:        0
+   Service Units:      319.58
+   NCPUs Requested:    12                  CPU Time Used: 06:56:21        
+   Memory Requested:   64.0GB                Memory Used: 64.0GB          
+   Walltime Requested: 10:00:00            Walltime Used: 09:59:13        
+   JobFS Requested:    100.0MB                JobFS Used: 0B              
+======================================================================================
