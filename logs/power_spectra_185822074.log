@@ -1,0 +1,21 @@
+usage: power_spectra.py [-h] [--dir DIR]
+                        [--quantities QUANTITIES [QUANTITIES ...]]
+                        [--chunk CHUNK] [--step STEP] [--k-bins K_BINS]
+                        [--box BOX] [--coeval] [--workers WORKERS]
+power_spectra.py: error: unrecognized arguments: --depth-mhz 10
+
+==== PBS output of job 185822074 (EOS26_power_spectra.o185822074, EOS26_power_spectra.e185822074), folded in by pbs_scripts/fold_pbs_output.py ====
+---- stdout not already in this log ----
+21cmFAST 4.3.2 -> /scratch/qp00/db9528/venvs/EOS26-v4.3_post-intel/lib/python3.13/site-packages/py21cmfast/__init__.py
+---- PBS resource summary ----
+======================================================================================
+                  Resource Usage on 2026-12-03 14:52:37:
+   Job Id:             185822074.gadi-pbs
+   Project:            qp00
+   Exit Status:        2
+   Service Units:      0.72
+   NCPUs Requested:    12                  CPU Time Used: 00:00:06        
+   Memory Requested:   96.0GB                Memory Used: 452.6MB         
+   Walltime Requested: 08:00:00            Walltime Used: 00:00:54        
+   JobFS Requested:    100.0MB                JobFS Used: 0B              
+======================================================================================

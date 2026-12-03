@@ -1,0 +1,20 @@
+Traceback (most recent call last):
+  File "/scratch/qp00/db9528/EOS26/postprocess/power_spectra.py", line 151, in <module>
+    zs = np.fromfile(lc_dir / "lightcone_redshifts.bin")
+FileNotFoundError: [Errno 2] No such file or directory: 'plots/EOS21/Lightcones/lightcone_redshifts.bin'
+
+==== PBS output of job 185822611 (EOS26_power_spectra.o185822611, EOS26_power_spectra.e185822611), folded in by pbs_scripts/fold_pbs_output.py ====
+---- stdout not already in this log ----
+21cmFAST 4.3.2 -> /scratch/qp00/db9528/venvs/EOS26-v4.3_post-intel/lib/python3.13/site-packages/py21cmfast/__init__.py
+---- PBS resource summary ----
+======================================================================================
+                  Resource Usage on 2026-12-03 14:59:43:
+   Job Id:             185822611.gadi-pbs
+   Project:            qp00
+   Exit Status:        1
+   Service Units:      0.41
+   NCPUs Requested:    12                  CPU Time Used: 00:00:08        
+   Memory Requested:   96.0GB                Memory Used: 620.33MB        
+   Walltime Requested: 08:00:00            Walltime Used: 00:00:31        
+   JobFS Requested:    100.0MB                JobFS Used: 0B              
+======================================================================================

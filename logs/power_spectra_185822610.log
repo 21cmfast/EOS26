@@ -1,0 +1,57 @@
+/scratch/qp00/db9528/venvs/EOS26-v4.3_post-intel/lib/python3.13/site-packages/powerbox/tools.py:929: UserWarning: One or more radial bins had no cells within it.
+  return angular_average(
+brightness_temp_dvdr_with_rsds: chunk z = 27.77-35.06 (214 s)
+brightness_temp_dvdr_with_rsds: chunk z = 25.13-30.97 (388 s)
+brightness_temp_dvdr_with_rsds: chunk z = 22.93-27.74 (545 s)
+brightness_temp_dvdr_with_rsds: chunk z = 21.07-25.11 (695 s)
+brightness_temp_dvdr_with_rsds: chunk z = 19.48-22.91 (836 s)
+brightness_temp_dvdr_with_rsds: chunk z = 18.11-21.05 (966 s)
+brightness_temp_dvdr_with_rsds: chunk z = 16.90-19.46 (1094 s)
+brightness_temp_dvdr_with_rsds: chunk z = 15.84-18.09 (1226 s)
+brightness_temp_dvdr_with_rsds: chunk z = 14.90-16.89 (1345 s)
+brightness_temp_dvdr_with_rsds: chunk z = 14.06-15.82 (1461 s)
+brightness_temp_dvdr_with_rsds: chunk z = 13.30-14.89 (1573 s)
+brightness_temp_dvdr_with_rsds: chunk z = 12.61-14.05 (1684 s)
+brightness_temp_dvdr_with_rsds: chunk z = 11.99-13.29 (1787 s)
+brightness_temp_dvdr_with_rsds: chunk z = 11.42-12.60 (1892 s)
+brightness_temp_dvdr_with_rsds: chunk z = 10.90-11.98 (1990 s)
+brightness_temp_dvdr_with_rsds: chunk z = 10.43-11.41 (2086 s)
+brightness_temp_dvdr_with_rsds: chunk z = 9.98-10.89 (2176 s)
+brightness_temp_dvdr_with_rsds: chunk z = 9.57-10.42 (2270 s)
+brightness_temp_dvdr_with_rsds: chunk z = 9.19-9.97 (2354 s)
+brightness_temp_dvdr_with_rsds: chunk z = 8.84-9.56 (2441 s)
+brightness_temp_dvdr_with_rsds: chunk z = 8.51-9.18 (2521 s)
+brightness_temp_dvdr_with_rsds: chunk z = 8.20-8.84 (2601 s)
+brightness_temp_dvdr_with_rsds: chunk z = 7.91-8.51 (2682 s)
+brightness_temp_dvdr_with_rsds: chunk z = 7.64-8.20 (2759 s)
+brightness_temp_dvdr_with_rsds: chunk z = 7.39-7.91 (2840 s)
+brightness_temp_dvdr_with_rsds: chunk z = 7.15-7.64 (2911 s)
+brightness_temp_dvdr_with_rsds: chunk z = 6.92-7.39 (2987 s)
+brightness_temp_dvdr_with_rsds: chunk z = 6.71-7.14 (3055 s)
+brightness_temp_dvdr_with_rsds: chunk z = 6.50-6.91 (3124 s)
+brightness_temp_dvdr_with_rsds: chunk z = 6.31-6.70 (3189 s)
+brightness_temp_dvdr_with_rsds: chunk z = 6.13-6.50 (3251 s)
+brightness_temp_dvdr_with_rsds: chunk z = 5.95-6.31 (3314 s)
+brightness_temp_dvdr_with_rsds: chunk z = 5.79-6.12 (3373 s)
+brightness_temp_dvdr_with_rsds: chunk z = 5.63-5.95 (3437 s)
+brightness_temp_dvdr_with_rsds: chunk z = 5.47-5.78 (3493 s)
+brightness_temp_dvdr_with_rsds: chunk z = 5.33-5.62 (3550 s)
+brightness_temp_dvdr_with_rsds: chunk z = 5.19-5.47 (3604 s)
+brightness_temp_dvdr_with_rsds: chunk z = 5.06-5.33 (3658 s)
+wrote /scratch/qp00/db9528/lightcones/EOS26_cache/power_spectra/brightness_temp_dvdr_with_rsds_10MHz.npz: 38 chunks, z = 5.19-31.11
+
+==== PBS output of job 185822610 (EOS26_power_spectra.o185822610, EOS26_power_spectra.e185822610), folded in by pbs_scripts/fold_pbs_output.py ====
+---- stdout not already in this log ----
+21cmFAST 4.3.2 -> /scratch/qp00/db9528/venvs/EOS26-v4.3_post-intel/lib/python3.13/site-packages/py21cmfast/__init__.py
+---- PBS resource summary ----
+======================================================================================
+                  Resource Usage on 2026-12-03 16:00:42:
+   Job Id:             185822610.gadi-pbs
+   Project:            qp00
+   Exit Status:        0
+   Service Units:      49.17
+   NCPUs Requested:    12                  CPU Time Used: 00:57:24        
+   Memory Requested:   96.0GB                Memory Used: 49.38GB         
+   Walltime Requested: 08:00:00            Walltime Used: 01:01:28        
+   JobFS Requested:    100.0MB                JobFS Used: 0B              
+======================================================================================
