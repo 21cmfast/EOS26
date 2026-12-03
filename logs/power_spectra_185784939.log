@@ -1,0 +1,119 @@
+/scratch/qp00/db9528/venvs/EOS26-v4.3_post-intel/lib/python3.13/site-packages/powerbox/tools.py:929: UserWarning: One or more radial bins had no cells within it.
+  return angular_average(
+snapshot z = 5.00 (1956 s)
+/scratch/qp00/db9528/venvs/EOS26-v4.3_post-intel/lib/python3.13/site-packages/powerbox/tools.py:929: UserWarning: One or more radial bins had no cells within it.
+  return angular_average(
+snapshot z = 5.24 (2361 s)
+/scratch/qp00/db9528/venvs/EOS26-v4.3_post-intel/lib/python3.13/site-packages/powerbox/tools.py:929: UserWarning: One or more radial bins had no cells within it.
+  return angular_average(
+/scratch/qp00/db9528/venvs/EOS26-v4.3_post-intel/lib/python3.13/site-packages/powerbox/tools.py:929: UserWarning: One or more radial bins had no cells within it.
+  return angular_average(
+/scratch/qp00/db9528/venvs/EOS26-v4.3_post-intel/lib/python3.13/site-packages/powerbox/tools.py:929: UserWarning: One or more radial bins had no cells within it.
+  return angular_average(
+snapshot z = 5.37 (2950 s)
+snapshot z = 5.49 (2998 s)
+snapshot z = 5.12 (3020 s)
+snapshot z = 5.62 (3834 s)
+snapshot z = 5.76 (4217 s)
+snapshot z = 5.89 (5703 s)
+snapshot z = 6.17 (5836 s)
+snapshot z = 6.03 (5901 s)
+snapshot z = 6.46 (6226 s)
+snapshot z = 6.31 (6250 s)
+snapshot z = 6.61 (7970 s)
+snapshot z = 6.76 (8159 s)
+snapshot z = 6.92 (8291 s)
+snapshot z = 7.08 (8307 s)
+snapshot z = 7.24 (8539 s)
+snapshot z = 7.40 (10143 s)
+snapshot z = 7.92 (10389 s)
+snapshot z = 7.57 (10531 s)
+snapshot z = 7.74 (10642 s)
+snapshot z = 8.09 (10745 s)
+snapshot z = 8.28 (12369 s)
+snapshot z = 8.46 (12473 s)
+snapshot z = 8.65 (12862 s)
+snapshot z = 9.04 (12964 s)
+snapshot z = 8.84 (13006 s)
+snapshot z = 9.24 (14485 s)
+snapshot z = 9.45 (14490 s)
+snapshot z = 9.87 (15143 s)
+snapshot z = 9.66 (15269 s)
+snapshot z = 10.09 (15421 s)
+snapshot z = 10.31 (16615 s)
+snapshot z = 10.53 (16667 s)
+snapshot z = 10.76 (17273 s)
+snapshot z = 11.00 (17712 s)
+snapshot z = 11.24 (17806 s)
+snapshot z = 11.48 (18741 s)
+snapshot z = 11.73 (19118 s)
+snapshot z = 11.99 (19446 s)
+snapshot z = 12.51 (19743 s)
+snapshot z = 12.25 (19993 s)
+snapshot z = 12.78 (20899 s)
+snapshot z = 13.06 (21434 s)
+snapshot z = 13.34 (21637 s)
+snapshot z = 13.63 (21695 s)
+snapshot z = 13.92 (22328 s)
+snapshot z = 14.22 (23175 s)
+snapshot z = 15.15 (23668 s)
+snapshot z = 14.52 (23744 s)
+snapshot z = 14.83 (23846 s)
+snapshot z = 15.47 (24602 s)
+snapshot z = 15.80 (25374 s)
+snapshot z = 16.14 (25656 s)
+snapshot z = 16.48 (26092 s)
+snapshot z = 16.83 (26102 s)
+snapshot z = 17.19 (26924 s)
+snapshot z = 17.55 (27612 s)
+snapshot z = 17.92 (27616 s)
+snapshot z = 18.69 (28367 s)
+snapshot z = 18.30 (28434 s)
+snapshot z = 19.08 (29162 s)
+snapshot z = 19.48 (29840 s)
+snapshot z = 19.89 (30026 s)
+snapshot z = 20.31 (30639 s)
+snapshot z = 20.74 (30664 s)
+snapshot z = 21.17 (31366 s)
+snapshot z = 21.61 (32090 s)
+snapshot z = 22.07 (32340 s)
+snapshot z = 22.53 (32922 s)
+snapshot z = 23.00 (33095 s)
+snapshot z = 23.48 (33704 s)
+snapshot z = 23.97 (34382 s)
+snapshot z = 24.47 (34659 s)
+snapshot z = 24.98 (35232 s)
+snapshot z = 25.50 (35449 s)
+snapshot z = 26.02 (36004 s)
+snapshot z = 26.57 (36651 s)
+snapshot z = 27.12 (36929 s)
+snapshot z = 27.68 (37542 s)
+snapshot z = 28.25 (37767 s)
+snapshot z = 28.84 (38313 s)
+snapshot z = 29.43 (38945 s)
+snapshot z = 30.04 (39254 s)
+snapshot z = 30.66 (39807 s)
+snapshot z = 31.30 (39999 s)
+snapshot z = 31.94 (40583 s)
+snapshot z = 32.60 (41215 s)
+snapshot z = 33.27 (41503 s)
+snapshot z = 33.96 (41901 s)
+snapshot z = 34.66 (42137 s)
+snapshot z = 35.37 (42575 s)
+wrote /scratch/qp00/db9528/lightcones/EOS26_cache/power_spectra/coeval_brightness_temp.npz: 92 snapshots, z = 5.00-35.37
+
+==== PBS output of job 185784939 (EOS26_power_spectra.o185784939, EOS26_power_spectra.e185784939), folded in by pbs_scripts/fold_pbs_output.py ====
+---- stdout not already in this log ----
+21cmFAST 4.3.2 -> /scratch/qp00/db9528/venvs/EOS26-v4.3_post-intel/lib/python3.13/site-packages/py21cmfast/__init__.py
+---- PBS resource summary ----
+======================================================================================
+                  Resource Usage on 2026-12-03 13:43:44:
+   Job Id:             185784939.gadi-pbs
+   Project:            qp00
+   Exit Status:        0
+   Service Units:      1703.96
+   NCPUs Requested:    48                  CPU Time Used: 57:39:13        
+   Memory Requested:   1.44TB                Memory Used: 1.38TB          
+   Walltime Requested: 12:00:00            Walltime Used: 11:49:59        
+   JobFS Requested:    500.0MB                JobFS Used: 0B              
+======================================================================================

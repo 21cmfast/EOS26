@@ -25,8 +25,8 @@ eor    Full width: the neutral fraction of both EOS26 runs (fiducial and early E
        (plots/EOS16, 1024^3 runs), with the observations and the Qin et al. (2025) band (postprocess/xhi_data.py,
        as plot_xHI_history.ipynb). Output: plots/eor_history_<run>.{png,pdf}.
 global21  Full width, 1 x 2: the mean 21-cm brightness temperature of the fiducial EOS26 run, with the 16-84 and
-       2.5-97.5 percentiles of its angular-plane cells, and the 21-cm power at k = 0.1/cMpc (power_spectra/ of
-       postprocess/power_spectra.py), with EOS21 and EOS16. Output: plots/global21_<run>.{png,pdf}.
+       2.5-97.5 percentiles of its angular-plane cells, and the 21-cm power at k = 0.1/cMpc of the snapshots
+       (power_spectra/ of postprocess/power_spectra.py --coeval, with the dv/dr term), with EOS21 and EOS16. Output: plots/global21_<run>.{png,pdf}.
        eor and global21 use box means at the node redshifts (global_mean of the angular-plane stores) and read
        the runs' lightcone directories (not --dir).
 thermal  Full width: violins of the gas temperature of the fully ionised and the neutral (x_HI >= 0.95) cells of
@@ -80,6 +80,7 @@ SPEC = {
     "J_21_LW": ("Lyman–Werner background", r"$\log_{10} J_{\rm LW,21}$", "Blues_r", "log", (-2, 1.5), 1),
     "ionisation_rate_G12": ("Photoionisation rate", r"$\log_{10}\,\Gamma_{12}$", "cividis", "log", (-2, 0.5), 1),
     "kinetic_temp_neutral": ("Neutral-gas temperature", r"$\log_{10} T_{\rm K}$ [K]", "inferno", "log", (0.7, 3.4), 1),
+    "gas_temperature": ("Gas temperature", r"$\log_{10} T$ [K]", "Qin25", "log", (1.0, 4.6), 1),
     "spin_temperature": ("Spin temperature", r"$\log_{10} T_{\rm S}$ [K]", "plasma", "log", (0.7, 3.4), 1),
     "neutral_fraction": ("Neutral fraction", r"$x_{\rm HI}$", "gray", "lin", (0, 1), 1),
     "cumulative_recombinations": ("Recombinations", r"$N_{\rm rec}$", "Reds_r", "lin", (0, 3), 1),
@@ -91,12 +92,19 @@ SPEC = {
 # with their values, not their logarithms)
 ARC_NAME = {"density": "Density\n" r"$1+\delta$", "sfrd_acg": "Star formation\n" r"[$M_\odot$ yr$^{-1}$ cMpc$^{-3}$]",
             "J_21_LW": "Lyman–Werner\n" r"$J_{\rm LW,21}$", "kinetic_temp_neutral": "Neutral-gas temperature\n[K]",
+            "gas_temperature": "Gas temperature\n[K]",
             "spin_temperature": "Spin temperature\n[K]", RSD: "21-cm signal\n[mK]", "brightness_temp": "21-cm signal\n[mK]",
             "neutral_fraction": "Neutral fraction"}
-ARC = ["density", "sfrd_acg", "kinetic_temp_neutral", RSD, "neutral_fraction"]
+ARC = ["density", "sfrd_acg", "gas_temperature", RSD, "neutral_fraction"]
 # n_ion and xray_emissivity are left out of the figure: they follow the star formation of ACGs
-BANDS = ["density", "los_velocity", "sfrd_acg", "sfrd_mcg", "J_21_LW", "ionisation_rate_G12", "kinetic_temp_neutral",
+BANDS = ["density", "los_velocity", "sfrd_acg", "sfrd_mcg", "J_21_LW", "ionisation_rate_G12", "gas_temperature",
          "spin_temperature", "neutral_fraction", "cumulative_recombinations", RSD]
+
+
+# The gas-temperature colour map of Qin et al. (2025, Fig. 11): white, red at two thirds, dark red (fitted to their
+# colour bar, rms 0.016 in RGB).
+QIN25_TEMPERATURE = colors.LinearSegmentedColormap.from_list(
+    "Qin25", [(0.0, "white"), (0.67, "red"), (1.0, (0.36, 0.0, 0.0))])
 
 
 def eor_colormap(vmin, vmax):
@@ -122,7 +130,7 @@ def colour_scale(q, values=None):
     if lim is None:
         t = transform(values)
         lim = tuple(np.nanpercentile(t[np.isfinite(t)], [1, 99.5]))
-    cm = eor_colormap(*lim) if cmap == "EoR" else colormaps[cmap]
+    cm = eor_colormap(*lim) if cmap == "EoR" else QIN25_TEMPERATURE if cmap == "Qin25" else colormaps[cmap]
     cm = cm.with_extremes(bad=cm(0.0))  # zeros of log quantities: the lowest colour
     return cm, colors.Normalize(*lim), transform
 
@@ -510,6 +518,7 @@ BAND_LABELS = {"density": r"$\log(1+\delta)$", "los_velocity": "$v_\\parallel$\n
                "sfrd_acg": r"$\log\dot\rho_\ast^{\rm ACG}$", "sfrd_mcg": r"$\log\dot\rho_\ast^{\rm MCG}$",
                "n_ion": r"$\log N_{\rm ion}$", "xray_emissivity": r"$\log\epsilon_{\rm X}$", "J_21_LW": r"$\log J_{21}$",
                "ionisation_rate_G12": r"$\log\Gamma_{12}$", "kinetic_temp_neutral": "$\\log T_{\\rm K}$\n[K]",
+               "gas_temperature": "$\\log T$\n[K]",
                "spin_temperature": "$\\log T_{\\rm S}$\n[K]", "neutral_fraction": r"$x_{\rm HI}$",
                "cumulative_recombinations": r"$N_{\rm rec}$", RSD: "$\\delta T_{\\rm b}$\n[mK]"}
 
@@ -626,11 +635,12 @@ GFS = {"label": 12, "tick": 10.5, "legend": 9.5}  # font sizes of the global fig
 
 
 def delta2_at(k, d2, k0=K_PS):
-    """Delta^2 at k0 by log-log interpolation over the finite bins (rows of d2: redshifts)."""
+    """Delta^2 at k0 by log-log interpolation over the finite bins (rows of d2: redshifts; k shared or per row)."""
+    d2 = np.atleast_2d(d2)
     out = []
-    for row in np.atleast_2d(d2):
-        ok = np.isfinite(row) & (row > 0) & (k > 0)
-        out.append(10 ** np.interp(np.log10(k0), np.log10(k[ok]), np.log10(row[ok])) if ok.sum() > 1 else np.nan)
+    for kr, row in zip(np.broadcast_to(k, d2.shape), d2):
+        ok = np.isfinite(row) & (row > 0) & (kr > 0)
+        out.append(10 ** np.interp(np.log10(k0), np.log10(kr[ok]), np.log10(row[ok])) if ok.sum() > 1 else np.nan)
     return np.array(out)
 
 
@@ -657,13 +667,12 @@ def store_means(lc, qs):
 
 
 def ps_curve(lc):
-    """(z, Delta^2 at K_PS) from <lc>/power_spectra, T_b with RSDs if there, else without; None if neither."""
-    for name in (RSD, "brightness_temp"):
-        p = lc / "power_spectra" / f"{name}.npz"
-        if p.exists():
-            d = np.load(p)
-            return d["z"], delta2_at(d["k"], d["delta2"])
-    return None
+    """(z, Delta^2 at K_PS) of the snapshots with the dv/dr term (power_spectra.py --coeval); None if not made."""
+    p = lc / "power_spectra" / "coeval_brightness_temp_dvdr.npz"
+    if not p.exists():
+        return None
+    d = np.load(p)
+    return d["z"], delta2_at(d["k"], d["delta2"])
 
 
 def run_means(cache_name):
@@ -686,11 +695,14 @@ def other_releases():
     if d21.exists():
         z = np.fromfile(d21 / "Global" / "node_redshifts.bin")
         g = lambda n: np.fromfile(d21 / "Global" / f"global_{n}.bin")  # noqa: E731
-        k = np.fromfile(d21 / "Power" / "1pt5Gpc_power_kbins_LC.bin")
-        zc = np.fromfile(d21 / "Power" / "1pt5Gpc_power_zcentral_LC.bin")
-        p = np.fromfile(d21 / "Power" / "1pt5Gpc_power_P21bins_LC.bin").reshape(zc.size, k.size)
+        # the snapshot power spectra (unsorted redshifts); their k values were halved locally on 2 Dec 2026 (the
+        # released ones are twice too large; original in Claude outputs/ps_bumps/)
+        k = np.fromfile(d21 / "Power" / "1pt5Gpc_EOS_coeval_pow_kbins.bin")
+        zc = np.fromfile(d21 / "Power" / "1pt5Gpc_EOS_coeval_pow_zlist.bin")
+        p = np.fromfile(d21 / "Power" / "1pt5Gpc_EOS_coeval_pow_P21.bin").reshape(zc.size, k.size)
+        o = np.argsort(zc)
         rel["EOS21"] = {"brightness_temp": (z, g("brightness_temp")), "neutral_fraction": (z, g("xH")),
-                        "delta2": (zc, delta2_at(k, p))}
+                        "delta2": (zc[o], delta2_at(k, p[o]))}
     for name, run in EOS16_RUNS.items():
         d = REPO / "plots" / "EOS16" / run / "Output_files"
         if not d.exists():
@@ -755,8 +767,8 @@ def eor_history(args):
 
 def global_21cm(args):
     """Full width, 1 x 2: the mean 21-cm brightness temperature of the fiducial run, with the spread of its cells,
-    and the 21-cm power at k = 0.1/cMpc (power_spectra/ of postprocess/power_spectra.py), vs z, with EOS21 and
-    EOS16."""
+    and the 21-cm power at k = 0.1/cMpc of its snapshots with the dv/dr term (power_spectra/ of
+    postprocess/power_spectra.py --coeval), vs z, with EOS21 and EOS16 (their snapshot power spectra)."""
     plt = style()
     models = {"EOS26": run_means("EOS26_cache"), **other_releases()}
     fig, (ax_tb, ax_ps) = plt.subplots(1, 2, figsize=(args.fig_width, 2.9))  # panels wider than tall

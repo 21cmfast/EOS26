@@ -9,11 +9,14 @@
 
 # Power spectra of the 21-cm signal of an EOS26 run (postprocess/power_spectra.py, tuesday's calculate_ps).
 #
-#   qsub postprocess/power_spectra_job.sh                                         # lightcone, T_b with dv/dr and RSDs
-#   qsub -v ARGS="--quantities brightness_temp" postprocess/power_spectra_job.sh  # lightcone, T_b without them
-#   qsub -q hugemem -l ncpus=48,mem=1470gb,walltime=12:00:00 \
-#        -v ARGS="--coeval --workers 5" postprocess/power_spectra_job.sh         # snapshot boxes, ~230 GB each
-# The lightcone runs need ~40 GB (a 382.5 cMpc chunk is 2.3 GB). The snapshot run is resumable.
+#   qsub -v ARGS="--depth-mhz 10" postprocess/power_spectra_job.sh          # lightcone in 10 MHz bands (released)
+#   qsub -v ARGS="--quantities brightness_temp --depth-mhz 10" postprocess/power_spectra_job.sh   # no velocity terms
+#   qsub postprocess/power_spectra_job.sh                                    # lightcone in 382.5 cMpc chunks
+#   qsub -v ARGS="--raw-lightcone plots/EOS21/Lightcones --box 1500 --depth-mhz 10" postprocess/power_spectra_job.sh
+#   qsub -q hugemem -l ncpus=48,mem=1470gb,walltime=16:00:00 \
+#        -v ARGS="--coeval --workers 4" postprocess/power_spectra_job.sh    # snapshots with dv/dr (released)
+# Add EOS26_TEMPLATE=EOS26_earlyEoR to -v for the early-EoR model. The lightcone runs need ~40 GB; the snapshot
+# run ~250 GB per worker and is resumable.
 # Env: ARGS, EOS26_TEMPLATE (EOS26), EOS26_VERSION (v4.3_post).
 
 export PATH="$HOME/.local/bin:$PATH"
