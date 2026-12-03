@@ -1,0 +1,57 @@
+/scratch/qp00/db9528/venvs/EOS26-v4.3_post-intel/lib/python3.13/site-packages/powerbox/tools.py:929: UserWarning: One or more radial bins had no cells within it.
+  return angular_average(
+lightcone_brightness_temp: chunk z = 27.78-35.08 (68 s)
+lightcone_brightness_temp: chunk z = 25.14-30.98 (110 s)
+lightcone_brightness_temp: chunk z = 22.93-27.75 (148 s)
+lightcone_brightness_temp: chunk z = 21.08-25.11 (184 s)
+lightcone_brightness_temp: chunk z = 19.48-22.91 (219 s)
+lightcone_brightness_temp: chunk z = 18.11-21.06 (252 s)
+lightcone_brightness_temp: chunk z = 16.91-19.46 (283 s)
+lightcone_brightness_temp: chunk z = 15.84-18.10 (317 s)
+lightcone_brightness_temp: chunk z = 14.90-16.89 (348 s)
+lightcone_brightness_temp: chunk z = 14.06-15.82 (378 s)
+lightcone_brightness_temp: chunk z = 13.30-14.89 (406 s)
+lightcone_brightness_temp: chunk z = 12.61-14.05 (434 s)
+lightcone_brightness_temp: chunk z = 12.00-13.29 (463 s)
+lightcone_brightness_temp: chunk z = 11.42-12.60 (492 s)
+lightcone_brightness_temp: chunk z = 10.91-11.99 (519 s)
+lightcone_brightness_temp: chunk z = 10.42-11.41 (545 s)
+lightcone_brightness_temp: chunk z = 9.98-10.90 (569 s)
+lightcone_brightness_temp: chunk z = 9.58-10.42 (594 s)
+lightcone_brightness_temp: chunk z = 9.20-9.98 (617 s)
+lightcone_brightness_temp: chunk z = 8.84-9.57 (641 s)
+lightcone_brightness_temp: chunk z = 8.51-9.19 (664 s)
+lightcone_brightness_temp: chunk z = 8.20-8.84 (686 s)
+lightcone_brightness_temp: chunk z = 7.91-8.51 (710 s)
+lightcone_brightness_temp: chunk z = 7.64-8.20 (733 s)
+lightcone_brightness_temp: chunk z = 7.39-7.91 (758 s)
+lightcone_brightness_temp: chunk z = 7.15-7.64 (780 s)
+lightcone_brightness_temp: chunk z = 6.92-7.38 (801 s)
+lightcone_brightness_temp: chunk z = 6.71-7.14 (822 s)
+lightcone_brightness_temp: chunk z = 6.50-6.92 (843 s)
+lightcone_brightness_temp: chunk z = 6.31-6.70 (863 s)
+lightcone_brightness_temp: chunk z = 6.13-6.50 (882 s)
+lightcone_brightness_temp: chunk z = 5.95-6.30 (902 s)
+lightcone_brightness_temp: chunk z = 5.79-6.12 (921 s)
+lightcone_brightness_temp: chunk z = 5.63-5.95 (939 s)
+lightcone_brightness_temp: chunk z = 5.48-5.78 (958 s)
+lightcone_brightness_temp: chunk z = 5.33-5.63 (977 s)
+lightcone_brightness_temp: chunk z = 5.19-5.47 (996 s)
+lightcone_brightness_temp: chunk z = 5.06-5.33 (1014 s)
+wrote plots/EOS21/Lightcones/power_spectra/lightcone_brightness_temp_10MHz.npz: 38 chunks, z = 5.19-31.12
+
+==== PBS output of job 185836514 (EOS26_power_spectra.o185836514, EOS26_power_spectra.e185836514), folded in by pbs_scripts/fold_pbs_output.py ====
+---- stdout not already in this log ----
+21cmFAST 4.3.2 -> /scratch/qp00/db9528/venvs/EOS26-v4.3_post-intel/lib/python3.13/site-packages/py21cmfast/__init__.py
+---- PBS resource summary ----
+======================================================================================
+                  Resource Usage on 2026-12-03 16:50:22:
+   Job Id:             185836514.gadi-pbs
+   Project:            qp00
+   Exit Status:        0
+   Service Units:      14.32
+   NCPUs Requested:    12                  CPU Time Used: 00:16:46        
+   Memory Requested:   96.0GB                Memory Used: 30.05GB         
+   Walltime Requested: 08:00:00            Walltime Used: 00:17:54        
+   JobFS Requested:    100.0MB                JobFS Used: 0B              
+======================================================================================
