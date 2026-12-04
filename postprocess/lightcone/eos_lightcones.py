@@ -115,6 +115,10 @@ FRAME_ROTATION = None
 RSDS = True
 #: Sub-cells per cell for the RSDs (run_lightcone's default).
 N_RSD_SUBCELLS = 4
+#: Version of brightness_temp_dvdr_with_rsds, kept in its metadata ("rsd_version"). 2: the
+#: dv/dr-corrected T_b is multiplied by g = |1 + H^-1 dv/dr| before 21cmFAST's RSD shift, so that
+#: g enters once (21cmFAST issue #847). finalise makes a file of another version again.
+RSD_VERSION = 2
 
 
 # ── geometries ───────────────────────────────────────────────────────────────
@@ -677,13 +681,130 @@ def _set_aside(out_dir: Path, d: Path, link: Path) -> None:
             src.replace(kept / src.name)
 
 
+def _older(target: Path, *sources: Path) -> bool:
+    """Whether ``target`` was written before one of ``sources``."""
+    return any(src.exists() and target.stat().st_mtime < src.stat().st_mtime for src in sources)
+
+
+def _rsd_version(path: Path) -> int | None:
+    """The RSD_VERSION of a complete brightness_temp_dvdr_with_rsds file (1 before versions)."""
+    from tuesday.core.lightcones.store import LightconeStore
+
+    if not _complete(path):
+        return None
+    with LightconeStore.open(path) as store:
+        return int(store.metadata.get("rsd_version", 1))
+
+
+def velocity_gradient_term(los_velocity, redshifts, inputs, *, clip: bool) -> np.ndarray:
+    """g = |1 + H^-1 dv/dr| along the last axis, as 21cmFAST's include_dvdr_in_tau21 computes it
+    for lightcones (slices one cell apart, not periodic); dv/dr clipped to +-MAX_DVDR H if ``clip``
+    (as include_dvdr_in_tau21 without USE_TS_FLUCT). ``los_velocity`` in Mpc/s."""
+    hubble = inputs.cosmo_params.cosmo.H(np.asarray(redshifts)).to_value("1/s")
+    cell = inputs.simulation_options.cell_size.to_value("Mpc")
+    dvdr = np.gradient(np.asarray(los_velocity, dtype=np.float64), cell, axis=-1, edge_order=2)
+    if clip:
+        cap = inputs.astro_params.MAX_DVDR * hubble
+        dvdr = np.clip(dvdr, -cap, cap)
+    return np.abs(1.0 + dvdr / hubble)
+
+
+def fix_los_velocity_sign(d: Path, *, max_memory: float) -> bool:
+    """Make the los_velocity of an angular geometry positive away from the observer.
+
+    cosmotile (and with it 21cmFAST's AngularLightconer and tuesday's angular lightconers) gives the
+    line-of-sight velocity of angular lightcones positive towards the observer. 21cmFAST's dv/dr
+    correction and RSD shift take it positive away from the observer, along increasing distance, as
+    the rectilinear los_velocity (the box's v_z). The store is written again with the opposite sign
+    (metadata "los_velocity_sign": "away"); returns whether it was.
+    """
+    from tuesday.core.lightcones.store import LightconeStore
+
+    path = d / "los_velocity.h5"
+    if d.name == "rect" or not _complete(path):
+        return False
+    with LightconeStore.open(path) as src:
+        if src.metadata.get("los_velocity_sign") == "away":
+            return False
+        tmp = path.with_name(f".{path.name}.tmp")
+        rows = max(1, int(max_memory // (8 * int(np.prod(src.shape[1:])))))
+        with LightconeStore.open_or_create(
+                tmp, quantity="los_velocity", shape=src.shape, distances=src.distances,
+                redshifts=src.redshifts, node_redshifts=src.node_redshifts,
+                metadata=src.metadata | {"los_velocity_sign": "away"},
+                chunks=src.lightcone.chunks, clobber=True) as dst:
+            for start in range(0, src.shape[0], rows):
+                dst.lightcone[start:start + rows] = -src.lightcone[start:start + rows]
+            for node, mean in enumerate(src.global_mean):
+                if np.isfinite(mean):
+                    dst.set_global_mean(node, -float(mean))
+            dst.mark_done(range(dst.done.size))
+    tmp.replace(path)
+    log.info(f"{d.name}: los_velocity made positive away from the observer")
+    return True
+
+
+def apply_rsds_to_dvdr_on_disk(d: Path, inputs, *, n_rsd_subcells: int = N_RSD_SUBCELLS,
+                               max_memory: float = 8e9, clobber: bool = False) -> Path:
+    """brightness_temp_dvdr_with_rsds.h5 from brightness_temp_dvdr.h5 and los_velocity.h5 in ``d``.
+
+    21cmFAST's RSD shift (apply_rsds) conserves the line-of-sight integral of its input, so it
+    divides a field by g = |1 + H^-1 dv/dr|: right for densities, but the dv/dr-corrected T_b
+    already has this factor (21cmFAST issue #847). As planned there for scalar fields, T_b with
+    dv/dr is multiplied by g first (unclipped with USE_TS_FLUCT), so that the result is its value
+    moved to the redshift-space position (Mao et al. 2012, eq. 51). Otherwise as tuesday's
+    apply_rsds_on_disk: blocks of lines of sight that fit in ``max_memory``, written under a
+    temporary name. Replace by 21cmFAST's apply_rsds(..., density_like=False) when it has it.
+    """
+    from py21cmfast.rsds import apply_rsds
+    from tuesday.core.lightcones.store import LightconeStore
+    from tuesday.simulators.py21cmfast.lightcones import DVDR, WITH_RSDS
+
+    src, vel, out = d / f"{DVDR}.h5", d / "los_velocity.h5", d / f"{DVDR}{WITH_RSDS}.h5"
+    if _rsd_version(out) == RSD_VERSION and not _older(out, src, vel) and not clobber:
+        return out
+    clip = not inputs.astro_options.USE_TS_FLUCT
+    tmp = out.with_name(f".{out.name}.tmp")
+    with LightconeStore.open(src) as field, LightconeStore.open(vel) as velocity:
+        if not np.allclose(field.distances, velocity.distances, rtol=1e-10):
+            raise ValueError(f"{src} and {vel} differ")
+        n = field.shape[-1]
+        # bytes per value: as tuesday's apply_rsds_on_disk, plus the gradient term
+        per_value = 112 * n_rsd_subcells + 96
+        rows = max(1, int(max_memory // (per_value * int(np.prod(field.shape[1:])))))
+        chunk = field.lightcone.chunks[0]
+        if rows > chunk:
+            rows = rows // chunk * chunk
+        with LightconeStore.open_or_create(
+                tmp, quantity=f"{DVDR}{WITH_RSDS}", shape=field.shape, distances=field.distances,
+                redshifts=field.redshifts, node_redshifts=field.node_redshifts,
+                metadata=field.metadata | {"n_rsd_subcells": n_rsd_subcells,
+                                           "rsd_version": RSD_VERSION},
+                chunks=field.lightcone.chunks, clobber=True) as result:
+            for start in range(0, field.shape[0], rows):
+                block = slice(start, start + rows)
+                values = field.lightcone[block]
+                v = velocity.lightcone[block].reshape(-1, n)
+                g = velocity_gradient_term(v, field.redshifts, inputs, clip=clip)
+                shifted = apply_rsds(field=values.reshape(-1, n) * g, los_velocity=v,
+                                     redshifts=field.redshifts, inputs=inputs, periodic=False,
+                                     n_rsd_subcells=n_rsd_subcells)
+                result.lightcone[block] = np.reshape(np.asarray(shifted, dtype=np.float32), values.shape)
+            result.mark_done(range(result.done.size))
+    tmp.replace(out)
+    return out
+
+
 def finalise(out_dir: str | Path, inputs, opts: Mapping, *, max_memory: float = 8e9,
              degrade_nside: int | None = None, clobber: bool = False) -> dict[str, Path]:
     """dv/dr, RSDs and a linked lightcone file per geometry; the intermediate files aside.
 
-    For every geometry directory in ``out_dir`` (not ``parts`` or ``intermediate``):
-    brightness_temp_dvdr (when brightness_temp, los_velocity and tau_21 are complete
-    there); with RSDs, brightness_temp_dvdr_with_rsds; with ``degrade_nside``, the
+    For every geometry directory in ``out_dir`` (not ``parts`` or ``intermediate``): the
+    los_velocity of the angular geometries made positive away from the observer
+    (fix_los_velocity_sign); brightness_temp_dvdr (when brightness_temp, los_velocity and
+    tau_21 are complete there; made again if older than them); with RSDs,
+    brightness_temp_dvdr_with_rsds (apply_rsds_to_dvdr_on_disk; made again if of another
+    RSD_VERSION or older than its inputs); with ``degrade_nside``, the
     full-sky maps averaged to that Nside (not for EOS26); and ``<dir>.h5``, a 21cmFAST
     lightcone file linking to the complete files (``LightCone.from_file`` reads it; it
     needs the files next to it). In it, as in run_lightcone's output,
@@ -696,7 +817,7 @@ def finalise(out_dir: str | Path, inputs, opts: Mapping, *, max_memory: float = 
     when it needs them (e.g. with ``clobber``). Delete ``intermediate`` to save space.
     """
     from tuesday.simulators.py21cmfast.lightcones import (
-        DVDR, WITH_RSDS, apply_rsds_on_disk, include_dvdr_on_disk, link_lightcone_file,
+        DVDR, WITH_RSDS, include_dvdr_on_disk, link_lightcone_file,
     )
 
     out_dir = Path(out_dir)
@@ -710,17 +831,20 @@ def finalise(out_dir: str | Path, inputs, opts: Mapping, *, max_memory: float = 
     for d in dirs:
         t = time.perf_counter()
         rsd_file = d / f"{DVDR}{WITH_RSDS}.h5"
-        rsds_done = bool(opts["rsds"]) and _complete(rsd_file) and not clobber
+        rsds_done = bool(opts["rsds"]) and _rsd_version(rsd_file) == RSD_VERSION and not clobber
         if not rsds_done:
             _restore(out_dir, d)
             need = ["brightness_temp", "los_velocity"]
             if inputs.astro_options.USE_TS_FLUCT:
                 need.append("tau_21")
             if all(_complete(d / f"{q}.h5") for q in need):
-                include_dvdr_on_disk(d, inputs, max_memory=max_memory, clobber=clobber)
+                fix_los_velocity_sign(d, max_memory=max_memory)
+                dvdr = d / f"{DVDR}.h5"
+                stale = dvdr.exists() and _older(dvdr, *(d / f"{q}.h5" for q in need))
+                include_dvdr_on_disk(d, inputs, max_memory=max_memory, clobber=clobber or stale)
                 if opts["rsds"]:
-                    apply_rsds_on_disk(d, inputs, [DVDR], n_rsd_subcells=N_RSD_SUBCELLS,
-                                       max_memory=max_memory, clobber=clobber)
+                    apply_rsds_to_dvdr_on_disk(d, inputs, n_rsd_subcells=N_RSD_SUBCELLS,
+                                               max_memory=max_memory, clobber=clobber)
             else:
                 log.info(f"{d.name}: no dv/dr yet; missing or incomplete: "
                          f"{[q for q in need if not _complete(d / f'{q}.h5')]}")

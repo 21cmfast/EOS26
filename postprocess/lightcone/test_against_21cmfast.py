@@ -12,7 +12,9 @@ that the rotation is exercised, where EOS26 uses none and (0, 0)) twice:
   HEALPix geometries split into parts filled in threads and joined, dv/dr, Nside 2
   maps averaged from Nside 4, linked lightcone files);
 * with p21c.run_lightcone and the same lightconers (the reference, with its default
-  dv/dr correction).
+  dv/dr correction), with two fixes that finalise makes and 21cmFAST 4.3 does not: the
+  angular los_velocity positive away from the observer, and, for the RSDs, T_b with dv/dr
+  multiplied by g = |1 + H^-1 dv/dr| before the shift (21cmFAST issue #847).
 
 and compares every lightcone and global mean. Also: the joined parts against a single
 unsplit pass; the Nside 2 maps against run_lightcone at Nside 2 with 16 sub-pixels
@@ -26,6 +28,7 @@ all-gas temperature, kinetic_temperature.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import logging
 import shutil
 import sys
@@ -96,9 +99,10 @@ def check(label, mine, theirs, exact=False):
 
 def reference(lightconer, **kw):
     t = time.time()
-    lc = p21c.run_lightcone(lightconer=attrs_evolve(lightconer, quantities=tuple(QUANTITIES)),
-                            inputs=inputs, cache=cache, regenerate=False, write=write,
-                            progressbar=False, **kw)
+    with velocity_away():
+        lc = p21c.run_lightcone(lightconer=attrs_evolve(lightconer, quantities=tuple(QUANTITIES)),
+                                inputs=inputs, cache=cache, regenerate=False, write=write,
+                                progressbar=False, **kw)
     log.info(f"reference {type(lightconer).__name__}: {time.time() - t:.1f} s")
     return lc
 
@@ -106,6 +110,38 @@ def reference(lightconer, **kw):
 def attrs_evolve(obj, **kw):
     import attrs
     return attrs.evolve(obj, **kw)
+
+
+@contextlib.contextmanager
+def velocity_away():
+    """21cmFAST's angular los_velocity positive away from the observer, as finalise makes it."""
+    from py21cmfast.lightconers import AngularLightconer
+
+    orig = AngularLightconer.interpolate_los_velocity_slice
+    AngularLightconer.interpolate_los_velocity_slice = lambda self, *a, **k: -orig(self, *a, **k)
+    try:
+        yield
+    finally:
+        AngularLightconer.interpolate_los_velocity_slice = orig
+
+
+@contextlib.contextmanager
+def rsds_volume_element():
+    """run_lightcone with T_b multiplied by g before the RSD shift (the fix planned in 21cmFAST #847)."""
+    import py21cmfast.drivers.lightcone as driver
+
+    orig = driver._apply_rsds
+
+    def fixed(field, los_velocity, redshifts, inputs, **kw):
+        g = el.velocity_gradient_term(los_velocity, redshifts, inputs,
+                                      clip=not inputs.astro_options.USE_TS_FLUCT)
+        return orig(field=field * g, los_velocity=los_velocity, redshifts=redshifts, inputs=inputs, **kw)
+
+    driver._apply_rsds = fixed
+    try:
+        yield
+    finally:
+        driver._apply_rsds = orig
 
 
 # the EOS26 choices (decision list, 17 Nov)
@@ -267,9 +303,10 @@ if not args.no_rsds:
         failures.append(("clobber set aside", ""))
     for g in rgeoms:
         lcn = el.lightconers(inputs, g, opts)[g]
-        ref = p21c.run_lightcone(lightconer=attrs_evolve(lcn, quantities=("brightness_temp",)),
-                                 inputs=inputs, cache=cache, regenerate=False, write=write,
-                                 progressbar=False, apply_rsds=True)
+        with velocity_away(), rsds_volume_element():
+            ref = p21c.run_lightcone(lightconer=attrs_evolve(lcn, quantities=("brightness_temp",)),
+                                     inputs=inputs, cache=cache, regenerate=False, write=write,
+                                     progressbar=False, apply_rsds=True)
         mine = p21c.LightCone.from_file(rlinks[g]) if g == "rect" else None
         with h5py.File(rlinks[g], "r") as f:
             lo = int(f.attrs.get("lowz_buffer_pixels", 0))

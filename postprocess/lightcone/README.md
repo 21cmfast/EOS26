@@ -6,7 +6,7 @@ The lightconing is tuesday's; this folder only fixes the EOS26 geometries and ru
 
 - **Slices:** those of 21cmFAST's `run_lightcone` (one cell apart, interpolated between the two bracketing node redshifts). tuesday's `make_lightcones_on_disk` calls each lightconer's own `make_lightcone_slices`.
 - **Angular geometries:** tuesday's `FastAngularLightconer`. It samples the two boxes first and interpolates the samples, and averages each HEALPix pixel over its sub-pixels.
-- **dv/dr and RSDs:** 21cmFAST's `include_dvdr_in_tau21` and `apply_rsds`, applied on disk by tuesday.
+- **dv/dr and RSDs:** 21cmFAST's `include_dvdr_in_tau21` (tuesday, on disk) and `apply_rsds`, with g = |1 + H⁻¹ dv/dr| applied once: the dv/dr-corrected T_b is multiplied by g before the shift (`apply_rsds_to_dvdr_on_disk`; 21cmFAST issue #847, where `apply_rsds` alone conserves the line-of-sight integral and so divides by g a second time).
 
 `test_against_21cmfast.py` checks the results against `run_lightcone` (see [Validation](#validation)).
 
@@ -37,7 +37,8 @@ All are constants at the top of `eos_lightcones.py`, with command-line overrides
 - **Shells:** one cell (1.5 cMpc) apart in comoving distance (110 kHz at z = 5, 89 kHz at z = 8, 45 kHz at z = 35).
 - **Rectilinear lightcone:** plain periodic box, z = 5–35. Structure at z = 5 reappears at z ≈ 13.1 at the same transverse position.
 - **dv/dr:** applied to the pixel-averaged maps, as in 21cmFAST.
-- **RSDs:** on. The lightcones are made on the distances the RSDs need (2–3 more slices at each end), and finalise writes `brightness_temp_dvdr_with_rsds` (T_b with dv/dr and RSDs).
+- **RSDs:** on. The lightcones are made on the distances the RSDs need (2–3 more slices at each end), and finalise writes `brightness_temp_dvdr_with_rsds` (T_b with dv/dr and RSDs, g applied once; its metadata has `rsd_version` = `RSD_VERSION`, and finalise remakes a file of another version).
+- **Line-of-sight velocity:** positive away from the observer in every geometry, as 21cmFAST's dv/dr correction and RSDs take it. cosmotile gives the angular one positive towards the observer, so finalise flips the stored `los_velocity` of the angular geometries once (metadata `los_velocity_sign` = `away`) and remakes the dv/dr-corrected T_b there.
     - This needs node redshifts beyond both ends, so `ZMIN` is 5.01 (the lowest EOS26 node is z = 5.0; the RSDs need 3 cMpc below `ZMIN`).
     - RSDs cannot be added to lightcones made without them. Override: `--no-rsds`; PBS: `RSDS=0`.
 - **Released T_b:** `brightness_temp` (no dv/dr, no RSDs) and `brightness_temp_dvdr_with_rsds`. tau_21 and the dv/dr-only T_b are made for finalise only and then set aside in `<out>/intermediate/`.
@@ -115,7 +116,7 @@ The freeze file it writes records the tuesday commit.
     - the mean of each box read (`global_mean`);
     - which intervals are done;
     - a description of the lightconer.
-- `<geometry>/brightness_temp_dvdr_with_rsds.h5`: T_b with the dv/dr correction and RSDs.
+- `<geometry>/brightness_temp_dvdr_with_rsds.h5`: T_b with the dv/dr correction and RSDs (g applied once).
 - `<geometry>.h5`: a 21cmFAST lightcone file (a few kB) that links to the released files of `<geometry>/`. `p21c.LightCone.from_file` reads it, leaving out the slices beyond z = 5.01–35 that only the RSDs need. As in `run_lightcone`'s output, its `brightness_temp_with_rsds` is T_b with dv/dr and RSDs and `brightness_temp_no_dvdr` the T_b without either. The links are relative, so it must stay next to its folder. Also released; no standalone copies.
 - `intermediate/<geometry>/`: tau_21 and `brightness_temp_dvdr` (dv/dr only), not released. A rerun of finalise moves them back when it needs them (e.g. with `--clobber`). Delete the folder to save 0.9 TB per run once the products are checked.
 - `parts/`: HEALPix parts while a quantity is incomplete. They are joined into `<geometry>/<quantity>.h5` and deleted (`--keep-parts` keeps them).
@@ -143,12 +144,12 @@ It runs them through `make_quantity` + `finalise`, then compares with `run_light
 
 Result on 18 November 2026 (21cmFAST 4.3.2; tuesday main 699e875, with #131 and #134; cosmotile 0.3.0), 138 checks, all passed:
 
-- **Lightcones:** every lightcone of the 15 fields (the 13 coeval fields of the test, tau_21 and los_velocity; with the dv/dr-corrected `brightness_temp`) is identical bit for bit to `run_lightcone`'s, in all four geometries. This includes ionisation_rate_G12, cumulative_recombinations, sfrd_mcg, n_ion and xray_emissivity.
+- **Lightcones:** every lightcone of the 15 fields (the 13 coeval fields of the test, tau_21 and los_velocity; with the dv/dr-corrected `brightness_temp`) is identical bit for bit to `run_lightcone`'s, in all four geometries (the reference with the angular `los_velocity` positive away from the observer, as finalise makes it). This includes ionisation_rate_G12, cumulative_recombinations, sfrd_mcg, n_ion and xray_emissivity.
 - **Global means:** equal at the node redshifts the lightcones use. The files have NaN at the 3 nodes outside z = 6–34, which they do not read.
 - **Joined parts:** equal bit for bit to one unsplit pass.
 - **Nside 2 maps** (averaged from Nside 4, `degrade_nside=2`): match `run_lightcone` at Nside 2 with 16 sub-pixels to 1.6×10⁻⁷ for density, neutral_fraction, z_reion and tau_21. The averaged `brightness_temp` equals tuesday's `degrade` of the Nside 4 map.
 - **Angular plane:** tuesday's `FastAngularLightconer` equals 21cmFAST's own `AngularLightconer` bit for bit.
-- **RSDs:** `brightness_temp_with_rsds` (rect, angular plane) equals `run_lightcone(apply_rsds=True)` bit for bit.
+- **RSDs:** `brightness_temp_with_rsds` (rect, angular plane) equals `run_lightcone(apply_rsds=True)` to 5×10⁻⁸, with the fix planned in 21cmFAST #847 applied to the reference (T_b multiplied by g before the shift).
 - **Set aside:** after finalise with RSDs, tau_21 and `brightness_temp_dvdr` are in `intermediate/` and not in the linked files, which hold `brightness_temp_no_dvdr`, `brightness_temp_with_rsds` and the other quantities and open with `LightCone.from_file`. Rerunning finalise, or a tau_21 job, changes nothing; finalise with `--clobber` takes the set-aside files back, uses them and sets them aside again.
 - **Index files:** the rect and angular-plane index files open with `LightCone.from_file`. Rerunning a finished quantity does nothing.
 - **Boxes read:** each box was read exactly once per quantity (56 node redshifts, 3 fields for los_velocity), with rect + angular plane and 3 + 3 HEALPix parts in 7 threads.

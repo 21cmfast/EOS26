@@ -5,12 +5,16 @@
 
 For every geometry directory of the run's lightcones (rect, angular_plane,
 healpix_nside<N>, patch_nside<N>; see lightcone_quantity.py for where they are):
+  * the angular geometries: los_velocity.h5 made positive away from the observer, as the
+    rectilinear one and as 21cmFAST's dv/dr correction and RSDs take it (cosmotile gives it
+    positive towards the observer); once, recorded in its metadata;
   * brightness_temp_dvdr.h5, when brightness_temp, tau_21 and los_velocity are complete
     there: 21cmFAST's dv/dr correction, as run_lightcone applies it by default
-    (tuesday's include_dvdr_on_disk);
+    (tuesday's include_dvdr_on_disk); made again if older than these;
   * with RSDs (the default; --no-rsds if the lightcones were made without):
-    brightness_temp_dvdr_with_rsds.h5, T_b with dv/dr and RSDs (tuesday's
-    apply_rsds_on_disk);
+    brightness_temp_dvdr_with_rsds.h5, T_b with dv/dr and RSDs, with g = |1 + H^-1 dv/dr|
+    applied once (eos_lightcones.apply_rsds_to_dvdr_on_disk; 21cmFAST issue #847); a file
+    made before (another eos_lightcones.RSD_VERSION) is made again;
   * <dir>.h5 next to the directory: a 21cmFAST lightcone file that links to the complete
     files (tuesday's link_lightcone_file). It reads with p21c.LightCone.from_file, but
     only next to its directory: moved alone, or with the files deleted, it cannot be read.
