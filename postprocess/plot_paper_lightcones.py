@@ -33,6 +33,11 @@ global21  Full width, 1 x 2: the mean 21-cm brightness temperature of the fiduci
        (power_spectra/ of postprocess/power_spectra.py --coeval, with the dv/dr term), with EOS21 and EOS16. Output: plots/global21_<run>.{png,pdf}.
        eor and global21 use box means at the node redshifts (global_mean of the angular-plane stores) and read
        the runs' lightcone directories (not --dir).
+sfrd   One column: the star formation rate density (SFRD) of ACGs, MCGs and both, box means of the fiducial run
+       (and both, of the early-EoR run), against z, and that of the galaxies brighter than M_UV = -18 at the redshifts
+       of their UV LFs (<cache>/uv_luminosity_functions.npz), computed as observers do: the UV luminosity density times
+       1.15e-28 M_sun/yr/(erg/s/Hz). With the Madau & Dickinson (2014) fit (z <= 8) and the spectroscopic lower limits
+       of Harikane et al. (2024, Table 4; M_UV < -18). Output: plots/sfrd_<run>.{png,pdf}.
 thermal  Full width: violins of the gas temperature of the fully ionised and the neutral (x_HI >= 0.95) cells of
        the fiducial run (EOS26_cache/gas_temperature.npz of postprocess/gas_temperature.py) at --violin-z, with the
        temperature at the mean density of the fully ionised cells, the median temperature of the neutral cells,
@@ -517,6 +522,7 @@ def scale_map(fig, args, r_in, r_out, d_lc, z_lc):
 # ====================================================================== the bands
 BAND_FS = {"label": 10, "cbar": 9, "axis": 12}  # font sizes of the bands figures [pt], at the full page width
 BAND_LABEL_W = 0.32  # inches for the vertical labels right of the colour bars (two lines)
+ROMAN = ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x", "xi", "xii", "xiii", "xiv", "xv"]
 # Short labels of the bands figure (the caption names the quantities and gives the other units; log is log10)
 BAND_LABELS = {"density": r"$\log(1+\delta)$", "los_velocity": "$v_\\parallel$\n[km s$^{-1}$]",
                "sfrd_acg": r"$\log\dot\rho_\ast^{\rm ACG}$", "sfrd_mcg": r"$\log\dot\rho_\ast^{\rm MCG}$",
@@ -530,11 +536,13 @@ BAND_LABELS = {"density": r"$\log(1+\delta)$", "los_velocity": "$v_\\parallel$\n
 def draw_bands(plt, entries, args, out, label_size=BAND_FS["label"], label_w=BAND_LABEL_W):
     """Bands of lightcone planes, one under the other, to scale in comoving distance (transverse width
     --band-width cMpc), z = --zmin to --zmax, each with its colour bar and, right of it, its label (label_w inches
-    wide; a newline puts the units on a second line).
+    wide; a newline puts the units on a second line), and its roman numeral on the left, by which the text refers
+    to it.
     entries: [(label, colour-scale quantity, plane (n_cells, n_slices) in physical units, distances [cGpc], z)]."""
     W, n = args.fig_width, len(entries)
     cbw, cb_pad, tick_w = 0.012, 0.006, 0.42  # colour bar: width, gap (figure fractions), tick labels (inches)
-    left = 0.035  # left edge of the bands; the right one leaves room for the colour bars and the labels
+    num_w = 0.34  # inches: the roman numerals left of the bands
+    left = 0.035 + num_w / W  # left edge of the bands; the right one leaves room for the colour bars and the labels
     right = 1 - cb_pad - cbw - (tick_w + label_w + 0.02) / W
     spans = []
     for _, _, _, dist, zs in entries:
@@ -557,6 +565,8 @@ def draw_bands(plt, entries, args, out, label_size=BAND_FS["label"], label_w=BAN
         cb = fig.colorbar(plt.cm.ScalarMappable(norm=norm, cmap=cm), cax=cax)
         cb.ax.tick_params(labelsize=BAND_FS["cbar"], length=1.5, pad=1)
         cb.set_label(label, fontsize=label_size, linespacing=1.15, labelpad=3)
+        fig.text(left - 0.06 / W, y0 + 0.5 * band_h / H, f"({ROMAN[i]})", ha="right", va="center",
+                 fontsize=BAND_FS["label"])
         cb.outline.set_linewidth(0.4)
         # the two ends of the colour scale, their labels aligned inwards so that they do not touch those of the
         # next band
@@ -838,6 +848,66 @@ def finish(fig, plt, axs, models, args, name, top, extra=(), legend_ax=None, fs=
     print(f"wrote {out}.png/.pdf")
 
 
+KAPPA_UV = 1.15e-28  # M_sun/yr per erg/s/Hz: Madau & Dickinson (2014), Salpeter IMF; also 21cmFAST's
+# Harikane et al. (2024, Table 4): spectroscopic 1-sigma lower limits on log rho_SFR,UV [M_sun/yr/Mpc^3], M_UV < -18,
+# Salpeter, no dust correction: (z_ave, value, +err, -err)
+HARIKANE24 = [(8.90, -2.94, 0.23, 0.27), (10.04, -3.38, 0.38, 0.39), (11.97, -3.59, 0.23, 0.31)]
+
+
+def madau14(z):
+    """The cosmic SFRD fit of Madau & Dickinson (2014, Eq. 15), M_sun/yr/Mpc^3 (Salpeter)."""
+    return 0.015 * (1 + z) ** 2.7 / (1 + ((1 + z) / 2.9) ** 5.6)
+
+
+def uv_sfrd(path, muv_lim=-18.0):
+    """(z, SFRD) of the galaxies brighter than muv_lim in uv_luminosity_functions.npz: KAPPA_UV times their UV
+    luminosity density (intrinsic M_UV, AB)."""
+    d = np.load(path)
+    centre = 0.5 * (d["muv_edges"][1:] + d["muv_edges"][:-1])
+    lum = 10 ** ((51.63 - centre) / 2.5)  # erg/s/Hz
+    return d["z"], KAPPA_UV * (d["counts"] * lum * (centre < muv_lim)).sum(axis=1) / d["volume"]
+
+
+def sfrd(args):
+    """One column: the SFRD of both EOS26 runs (box means), that of their bright galaxies, and the observations."""
+    plt = style()
+    runs = {"EOS26 fiducial": "EOS26_cache", "EOS26 early EoR": "EOS26_earlyEoR_cache"}
+    fig, ax = plt.subplots(figsize=(COLUMN_WIDTH, 3.0))
+    for name, cache in runs.items():
+        m = store_means(run_lc_dir(cache), ["sfrd_acg", "sfrd_mcg"])
+        z, acg = m["sfrd_acg"]
+        o = np.argsort(z)
+        z, acg = z[o], acg[o]
+        zm, mcg = m["sfrd_mcg"]
+        mcg = np.interp(z, zm[np.argsort(zm)], mcg[np.argsort(zm)])
+        st = {k: v for k, v in EOS_STYLE[name].items() if k != "zorder"}
+        if name == "EOS26 fiducial":
+            ax.semilogy(z, (acg + mcg) * SECONDS_PER_YEAR, **st, label="ACGs + MCGs")
+            ax.semilogy(z, acg * SECONDS_PER_YEAR, color="k", lw=1.0, ls="--", label="ACGs")
+            ax.semilogy(z, mcg * SECONDS_PER_YEAR, color="k", lw=1.0, ls=":", label="MCGs")
+            zu, su = uv_sfrd(REPO / cache / "uv_luminosity_functions.npz")
+            ax.semilogy(zu, su, "o-", color="k", ms=3.5, lw=0.8, label=r"$M_{\rm UV}<-18$")
+        else:
+            ax.semilogy(z, (acg + mcg) * SECONDS_PER_YEAR, color="0.55", lw=1.2, ls="-", label="early EoR")
+    zz = np.linspace(5, 8, 50)
+    ax.semilogy(zz, madau14(zz), color="#d08c2c", lw=1.6, label="Madau & Dickinson (2014)")
+    for z0, v, up, lo in HARIKANE24:
+        ax.errorbar(z0, 10 ** v, yerr=[[10 ** v - 10 ** (v - lo)], [10 ** (v + up) - 10 ** v]], fmt="^",
+                    color="#3b6fb6", ms=5, lw=0.9, capsize=1.5)
+    ax.plot([], [], "^", color="#3b6fb6", ms=5, label="Harikane et al. (2024), lower limits")
+    ax.set_xlim(args.zmin, args.zmax)
+    ax.set_ylim(1e-9, 0.2)
+    ax.set_xlabel("Redshift", fontsize=COLUMN_FS["label"])
+    ax.set_ylabel(r"SFRD [$M_\odot$ yr$^{-1}$ cMpc$^{-3}$]", fontsize=COLUMN_FS["label"])
+    ax.tick_params(labelsize=COLUMN_FS["tick"], length=2.5)
+    ax.legend(loc="lower left", fontsize=COLUMN_FS["legend"] - 1, frameon=False, handlelength=1.8, labelspacing=0.3)
+    fig.tight_layout(pad=0.3)
+    out = Path(args.out) if args.out else REPO / "plots" / f"sfrd_{args.run}"
+    for ext in ("png", "pdf"):
+        fig.savefig(out.with_suffix(f".{ext}"), dpi=args.dpi)
+    print(f"wrote {out}.png/.pdf; M_UV < -18:", dict(zip(np.round(zu, 2), np.round(np.log10(su), 2))))
+
+
 def eor_history(args):
     """Full width: the neutral fraction of both EOS26 runs, EOS21 and EOS16, with the observations and the
     Qin et al. (2025) band (postprocess/xhi_data.py, as plot_xHI_history.ipynb)."""
@@ -964,7 +1034,7 @@ def thermal(args):
 
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("what", choices=("arc", "bands", "releases", "eor", "global21", "thermal"))
+    p.add_argument("what", choices=("arc", "bands", "releases", "eor", "global21", "sfrd", "thermal"))
     p.add_argument("--dir", default=None, help="lightcone directory (default: that of the run)")
     p.add_argument("--quantities", nargs="+", default=None)
     p.add_argument("--width", type=float, default=133, help="arc: longitudes shown, deg (default 133: 19 deg per sector)")
@@ -998,7 +1068,7 @@ def main(argv=None):
     import os
 
     args.run = args.run or os.environ.get("EOS26_TEMPLATE", "EOS26")
-    {"arc": arc, "bands": bands, "releases": releases, "eor": eor_history, "global21": global_21cm,
+    {"arc": arc, "bands": bands, "releases": releases, "eor": eor_history, "global21": global_21cm, "sfrd": sfrd,
      "thermal": thermal}[args.what](args)
 
 

@@ -12,6 +12,9 @@ and of the galaxy catalogue.
 | `galaxy_properties.py` | computes and writes the files (resumable) |
 | `galaxy_properties_job.sh` | PBS job (hugemem, 16 cpus, 400 GB, 12 h) |
 | `test_galaxy_properties.py` | check against 21cmFAST on a 32³ run (~4 min, 1 core) |
+| `uv_luminosity_functions.py` | UV luminosity functions of the whole box and of survey-sized fields (COSMOS-3D, COSMOS-Web, COSMOS) at a few redshifts, for the UV LF figure |
+| `uv_luminosity_functions_job.sh` | PBS job (hugemem, 12 cpus, 300 GB, 2 h) |
+| `test_uv_lf_fields.py` | checks of the field counts (~1 s, no simulation data) |
 
 ## Run
 

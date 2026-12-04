@@ -10,7 +10,8 @@ least 0, with beta(M_UV) from Bouwens et al. (2014, Table 3) below z = 8, Cullen
 galaxies in haloes above M_min, so the faint end is incomplete: the curve is dashed (and the panel shaded)
 fainter than the magnitude at which galaxies in haloes within 0.05 dex of M_min make up --near-min of a bin.
 Brighter than --bright (-20), where 21cmFAST's galaxy model is less reliable, the curve is also dashed and the
-panel hatched.
+panel hatched. With --fields (<cache>/uv_lf_fields.npz of uv_luminosity_functions.py), a band shows the 16-84%
+range of the UV LFs of the --field (COSMOS-Web) fields that tile the box, with the same dust attenuation.
 Comparison: Nikolic et al.'s median UV LFs (postprocess/Ivan_UVLFs.txt), the CANUCS UV LFs they fitted
 (Willott et al. 2024, Table 3, in the same colour) and the data in postprocess/UVLF_data (21CMMC files).
 """
@@ -30,7 +31,7 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
 PANELS = [6, 8, 10, 11, 12, 14]
 FS = {"label": 12, "tick": 10.5, "legend": 9.5, "panel": 11}
-EOS_COLOUR, IVAN_COLOUR, DATA_COLOUR = "k", "#b5543c", "0.45"
+EOS_COLOUR, IVAN_COLOUR, DATA_COLOUR, FIELD_COLOUR = "k", "#b5543c", "0.45", "#4a7bb7"
 DATA = [  # (file prefix in UVLF_data, label, marker, {panel z: file z}); the 21CMMC files
     ("LF", "Bouwens+15, +17; Oesch+18", "s", {6: "6", 8: "8", 10: "10"}),  # z6: B17 (HFF), z8: B15, z10: O18
     ("Donnan24_LF", "Donnan+24", "o", {10: "10", 11: "11", 12: "12", 14: "14"}),
@@ -84,6 +85,23 @@ def eos26_lfs(path, width, near_min):
     return out
 
 
+def field_band(path, name):
+    """{panel z: (M_UV, 16th and 84th percentiles of phi)} of the fields `name` in uv_lf_fields.npz.
+
+    The edges of the intrinsic M_UV bins of the field counts are moved to the observed M_UV, and phi
+    is per observed magnitude.
+    """
+    d = np.load(path)
+    j = list(d["names"]).index(name)
+    out = {}
+    for i, zr in enumerate(d["z_request"]):
+        edges = observed(d["muv_edges"], zr)
+        n = d[f"counts_{name}_{i}"].reshape(-1, edges.size - 1)
+        phi = n / (np.diff(edges) * d["side"][j, i] ** 2 * d["depth"][j, i])
+        out[int(round(zr))] = (0.5 * (edges[1:] + edges[:-1]), *np.percentile(phi, [16, 84], axis=0))
+    return out
+
+
 def load_data(prefix, zstr):
     f = HERE / "UVLF_data" / f"{prefix}_lfuncs_z{zstr}.npz"
     if not f.exists():
@@ -96,6 +114,8 @@ def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--counts", default=REPO / "EOS26_cache" / "uv_luminosity_functions.npz")
     p.add_argument("--label", default="EOS26", help="legend label of the EOS26 curves")
+    p.add_argument("--fields", default=REPO / "EOS26_cache" / "uv_lf_fields.npz")
+    p.add_argument("--field", default="COSMOS-Web", help="footprint of the field-to-field band")
     p.add_argument("--width", type=float, default=0.25, help="M_UV bin width of the EOS26 curves [mag]")
     p.add_argument("--min-count", type=int, default=10, help="galaxies per bin below which the curve stops")
     p.add_argument("--near-min", type=float, default=0.05,
@@ -113,11 +133,15 @@ def main(argv=None):
     eos = eos26_lfs(args.counts, args.width, args.near_min) if Path(args.counts).exists() else {}
     if not eos:
         print(f"no {args.counts}: data only")
+    band = field_band(args.fields, args.field) if Path(args.fields).exists() else {}
     ivan = np.loadtxt(HERE / "Ivan_UVLFs.txt")
     ivan_muv = np.linspace(-23, -17, ivan.shape[1])
 
     fig, axs = plt.subplots(2, 3, sharex=True, sharey=True, figsize=(args.fig_width, args.fig_height))
     for ax, z in zip(axs.flat, PANELS):
+        if z in band:  # where at least 16% of the fields have a galaxy in the bin
+            m, lo, hi = band[z]
+            ax.fill_between(m[lo > 0], lo[lo > 0], hi[lo > 0], color=FIELD_COLOUR, alpha=0.35, lw=0)
         if z in eos:
             m, phi, sig, n, lim = eos[z]
             ok = n >= args.min_count
@@ -160,6 +184,8 @@ def main(argv=None):
     if eos:  # filled column by column: EOS26 and Nikolic+26, the grey data, the two shaded areas
         handles += [Patch(color="0.9", label="incomplete catalogue"),
                     Patch(facecolor="none", edgecolor="0.8", hatch="////", lw=0, label="bright end, less reliable")]
+    if band:
+        handles.append(Patch(color=FIELD_COLOUR, alpha=0.35, lw=0, label=f"{args.field} fields, 16\u201384%"))
     fig.legend(handles=handles, loc="upper center", ncol=3, fontsize=FS["legend"], frameon=False)
     fig.tight_layout(rect=(0, 0, 1, 0.855), h_pad=0.3, w_pad=0.3)
     out = Path(args.out)
