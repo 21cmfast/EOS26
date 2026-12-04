@@ -1,0 +1,40 @@
+/scratch/qp00/db9528/venvs/EOS26-v4.3_post-intel/lib/python3.13/site-packages/powerbox/tools.py:929: UserWarning: One or more radial bins had no cells within it.
+  return angular_average(
+/scratch/qp00/db9528/venvs/EOS26-v4.3_post-intel/lib/python3.13/site-packages/powerbox/tools.py:929: UserWarning: One or more radial bins had no cells within it.
+  return angular_average(
+/scratch/qp00/db9528/venvs/EOS26-v4.3_post-intel/lib/python3.13/site-packages/powerbox/tools.py:929: UserWarning: One or more radial bins had no cells within it.
+  return angular_average(
+snapshot z = 26.57 (3331 s)
+/scratch/qp00/db9528/venvs/EOS26-v4.3_post-intel/lib/python3.13/site-packages/powerbox/tools.py:929: UserWarning: One or more radial bins had no cells within it.
+  return angular_average(
+snapshot z = 28.25 (3359 s)
+snapshot z = 27.68 (3385 s)
+snapshot z = 27.12 (3450 s)
+snapshot z = 28.84 (5957 s)
+snapshot z = 29.43 (6190 s)
+snapshot z = 30.04 (6597 s)
+snapshot z = 30.66 (6791 s)
+snapshot z = 31.30 (8456 s)
+snapshot z = 31.94 (9244 s)
+snapshot z = 32.60 (9784 s)
+snapshot z = 33.27 (9983 s)
+snapshot z = 33.96 (11267 s)
+snapshot z = 34.66 (12044 s)
+snapshot z = 35.37 (12168 s)
+wrote /scratch/qp00/db9528/lightcones/EOS26_cache/power_spectra/coeval_brightness_temp_dvdr.npz: 92 snapshots, z = 5.00-35.37
+
+==== PBS output of job 185929701 (EOS26_power_spectra.o185929701, EOS26_power_spectra.e185929701), folded in by pbs_scripts/fold_pbs_output.py ====
+---- stdout not already in this log ----
+21cmFAST 4.3.2 -> /scratch/qp00/db9528/venvs/EOS26-v4.3_post-intel/lib/python3.13/site-packages/py21cmfast/__init__.py
+---- PBS resource summary ----
+======================================================================================
+                  Resource Usage on 2026-12-04 16:12:17:
+   Job Id:             185929701.gadi-pbs
+   Project:            qp00
+   Exit Status:        0
+   Service Units:      490.40
+   NCPUs Requested:    48                  CPU Time Used: 12:17:32        
+   Memory Requested:   1.44TB                Memory Used: 1.18TB          
+   Walltime Requested: 16:00:00            Walltime Used: 03:24:20        
+   JobFS Requested:    500.0MB                JobFS Used: 0B              
+======================================================================================

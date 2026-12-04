@@ -1,0 +1,41 @@
+[    1.5 s] z = 6.030: 2712199 galaxies, 2712199 in the M_UV bins, 391961 of them in haloes below 5.62e+09 solMass
+[    1.7 s]   COSMOS-3D: 0 fields of 85^2 x 426 cMpc^3, 0 galaxies
+[    1.8 s]   COSMOS-Web: 0 fields of 108^2 x 426 cMpc^3, 0 galaxies
+[    2.0 s]   COSMOS: 0 fields of 208^2 x 426 cMpc^3, 0 galaxies
+[    2.5 s] z = 7.916: 1021732 galaxies, 1021732 in the M_UV bins, 178571 of them in haloes below 5.62e+09 solMass
+[    2.6 s]   COSMOS-3D: 9 fields of 91^2 x 298 cMpc^3, 470444 galaxies
+[    2.7 s]   COSMOS-Web: 4 fields of 117^2 x 298 cMpc^3, 334706 galaxies
+[    2.8 s]   COSMOS: 1 fields of 225^2 x 298 cMpc^3, 309602 galaxies
+[    2.9 s] z = 10.086: 228602 galaxies, 228602 in the M_UV bins, 49342 of them in haloes below 5.62e+09 solMass
+[    2.9 s]   COSMOS-3D: 9 fields of 97^2 x 215 cMpc^3, 100496 galaxies
+[    3.0 s]   COSMOS-Web: 4 fields of 124^2 x 215 cMpc^3, 72308 galaxies
+[    3.0 s]   COSMOS: 1 fields of 238^2 x 215 cMpc^3, 66953 galaxies
+[    3.1 s] z = 10.999: 107790 galaxies, 107790 in the M_UV bins, 25390 of them in haloes below 5.62e+09 solMass
+[    3.1 s]   COSMOS-3D: 9 fields of 99^2 x 191 cMpc^3, 45382 galaxies
+[    3.1 s]   COSMOS-Web: 4 fields of 126^2 x 191 cMpc^3, 32840 galaxies
+[    3.1 s]   COSMOS: 1 fields of 243^2 x 191 cMpc^3, 30273 galaxies
+[    3.3 s] z = 11.988: 44006 galaxies, 44006 in the M_UV bins, 11202 of them in haloes below 5.62e+09 solMass
+[    3.3 s]   COSMOS-3D: 4 fields of 100^2 x 170 cMpc^3, 7792 galaxies
+[    3.3 s]   COSMOS-Web: 4 fields of 128^2 x 170 cMpc^3, 12721 galaxies
+[    3.3 s]   COSMOS: 1 fields of 247^2 x 170 cMpc^3, 11696 galaxies
+[    3.3 s] z = 13.920: 6116 galaxies, 6116 in the M_UV bins, 1867 of them in haloes below 5.62e+09 solMass
+[    3.3 s]   COSMOS-3D: 8 fields of 103^2 x 138 cMpc^3, 2024 galaxies
+[    3.3 s]   COSMOS-Web: 8 fields of 132^2 x 138 cMpc^3, 3407 galaxies
+[    3.3 s]   COSMOS: 2 fields of 255^2 x 138 cMpc^3, 3131 galaxies
+[    3.4 s] wrote /g/data/qp00/db9528/EOS26_test_HIIDIM200/uv_luminosity_functions.npz and uv_lf_fields.npz
+
+==== PBS output of job 185969651 (EOS26_uvlf.o185969651, EOS26_uvlf.e185969651), folded in by pbs_scripts/fold_pbs_output.py ====
+---- stdout not already in this log ----
+21cmFAST 4.3.2 -> /scratch/qp00/db9528/venvs/EOS26-v4.3_post-intel/lib/python3.13/site-packages/py21cmfast/__init__.py
+---- PBS resource summary ----
+======================================================================================
+                  Resource Usage on 2026-12-04 19:21:22:
+   Job Id:             185969651.gadi-pbs
+   Project:            qp00
+   Exit Status:        0
+   Service Units:      0.10
+   NCPUs Requested:    4                   CPU Time Used: 00:00:10        
+   Memory Requested:   32.0GB                Memory Used: 1.01GB          
+   Walltime Requested: 00:30:00            Walltime Used: 00:00:23        
+   JobFS Requested:    100.0MB                JobFS Used: 0B              
+======================================================================================

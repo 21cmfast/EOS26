@@ -1,0 +1,57 @@
+[     3.1 s] EOS26: sets [0, 3, 6, 21, 24, 27, 42, 45, 48] (200 cells, 300 cMpc), 970 slices z = 5.0044-8.9968, nodes 5.000-9.041 (27)
+[    42.1 s] density: cropped
+[    78.0 s] neutral_fraction: cropped
+[    88.2 s] box planes: plane - slice index = {-3: 970}; correlation of the best plane min 0.9998, median 1.0000; measured 970 of 970 slices
+[   367.3 s] z = 5.0000 (20 planes): 3588266 halos in the sets, 1329602 with M_UV < -16
+[   619.2 s] z = 5.1200 (42 planes): 7263717 halos in the sets, 2751855 with M_UV < -16
+[   871.6 s] z = 5.2424 (42 planes): 7051543 halos in the sets, 2736485 with M_UV < -16
+[  1153.0 s] z = 5.3672 (41 planes): 6740171 halos in the sets, 2678143 with M_UV < -16
+[  1350.6 s] z = 5.4946 (41 planes): 6305166 halos in the sets, 2563398 with M_UV < -16
+[  1567.1 s] z = 5.6245 (41 planes): 6054846 halos in the sets, 2519124 with M_UV < -16
+[  1785.2 s] z = 5.7570 (40 planes): 5392833 halos in the sets, 2291223 with M_UV < -16
+[  2019.9 s] z = 5.8921 (40 planes): 5119640 halos in the sets, 2225912 with M_UV < -16
+[  2235.9 s] z = 6.0300 (39 planes): 4629180 halos in the sets, 2055398 with M_UV < -16
+[  2406.9 s] z = 6.1706 (39 planes): 4510028 halos in the sets, 2050770 with M_UV < -16
+[  2586.1 s] z = 6.3140 (39 planes): 4268366 halos in the sets, 1982520 with M_UV < -16
+[  2718.1 s] z = 6.4602 (38 planes): 3930761 halos in the sets, 1862121 with M_UV < -16
+[  2843.2 s] z = 6.6095 (38 planes): 3580409 halos in the sets, 1729944 with M_UV < -16
+[  2969.5 s] z = 6.7616 (38 planes): 3172341 halos in the sets, 1558856 with M_UV < -16
+[  3095.8 s] z = 6.9169 (37 planes): 2891579 halos in the sets, 1448953 with M_UV < -16
+[  3218.8 s] z = 7.0752 (37 planes): 2720625 halos in the sets, 1390713 with M_UV < -16
+[  3328.3 s] z = 7.2367 (36 planes): 2469931 halos in the sets, 1285156 with M_UV < -16
+[  3435.0 s] z = 7.4014 (36 planes): 2226355 halos in the sets, 1178803 with M_UV < -16
+[  3511.0 s] z = 7.5695 (36 planes): 2039117 halos in the sets, 1096298 with M_UV < -16
+[  3580.6 s] z = 7.7409 (35 planes): 1829772 halos in the sets, 1001481 with M_UV < -16
+[  3644.6 s] z = 7.9157 (35 planes): 1624029 halos in the sets, 903057 with M_UV < -16
+[  3714.7 s] z = 8.0940 (35 planes): 1462270 halos in the sets, 826109 with M_UV < -16
+[  3777.3 s] z = 8.2759 (34 planes): 1312488 halos in the sets, 755282 with M_UV < -16
+[  3837.7 s] z = 8.4614 (34 planes): 1108548 halos in the sets, 646267 with M_UV < -16
+[  3881.6 s] z = 8.6506 (34 planes): 1004699 halos in the sets, 594216 with M_UV < -16
+[  3925.9 s] z = 8.8436 (33 planes): 870709 halos in the sets, 522172 with M_UV < -16
+[  3962.2 s] z = 9.0405 (10 planes): 233710 halos in the sets, 142367 with M_UV < -16
+[  3964.6 s] set 0: 4704427 galaxies -> /scratch/qp00/db9528/lightcones/EOS26_cache/sam_handoff/set_00
+[  3966.6 s] set 3: 4696793 galaxies -> /scratch/qp00/db9528/lightcones/EOS26_cache/sam_handoff/set_03
+[  3968.5 s] set 6: 4525455 galaxies -> /scratch/qp00/db9528/lightcones/EOS26_cache/sam_handoff/set_06
+[  3975.4 s] set 21: 4723230 galaxies -> /scratch/qp00/db9528/lightcones/EOS26_cache/sam_handoff/set_21
+[  3977.2 s] set 24: 4666466 galaxies -> /scratch/qp00/db9528/lightcones/EOS26_cache/sam_handoff/set_24
+[  3979.2 s] set 27: 4734579 galaxies -> /scratch/qp00/db9528/lightcones/EOS26_cache/sam_handoff/set_27
+[  3982.2 s] set 42: 4763193 galaxies -> /scratch/qp00/db9528/lightcones/EOS26_cache/sam_handoff/set_42
+[  3984.1 s] set 45: 4707727 galaxies -> /scratch/qp00/db9528/lightcones/EOS26_cache/sam_handoff/set_45
+[  3986.7 s] set 48: 4604355 galaxies -> /scratch/qp00/db9528/lightcones/EOS26_cache/sam_handoff/set_48
+[  3986.7 s] done: /scratch/qp00/db9528/lightcones/EOS26_cache/sam_handoff
+
+==== PBS output of job 185950576 (EOS26_sam_handoff.o185950576, EOS26_sam_handoff.e185950576), folded in by pbs_scripts/fold_pbs_output.py ====
+---- stdout not already in this log ----
+21cmFAST 4.3.2 -> /scratch/qp00/db9528/venvs/EOS26-v4.3_post-intel/lib/python3.13/site-packages/py21cmfast/__init__.py
+---- PBS resource summary ----
+======================================================================================
+                  Resource Usage on 2026-12-04 17:01:44:
+   Job Id:             185950576.gadi-pbs
+   Project:            qp00
+   Exit Status:        0
+   Service Units:      27.02
+   NCPUs Requested:    12                  CPU Time Used: 00:43:57        
+   Memory Requested:   48.0GB                Memory Used: 44.77GB         
+   Walltime Requested: 06:00:00            Walltime Used: 01:07:33        
+   JobFS Requested:    100.0MB                JobFS Used: 0B              
+======================================================================================

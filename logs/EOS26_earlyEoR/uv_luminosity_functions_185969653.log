@@ -1,0 +1,41 @@
+[  485.8 s] z = 6.030: 1145502017 galaxies, 1145502017 in the M_UV bins, 165470833 of them in haloes below 5.62e+09 solMass
+[  595.4 s]   COSMOS-3D: 3380 fields of 85^2 x 426 cMpc^3, 432729507 galaxies
+[  699.7 s]   COSMOS-Web: 2000 fields of 108^2 x 426 cMpc^3, 419125724 galaxies
+[  803.4 s]   COSMOS: 500 fields of 208^2 x 426 cMpc^3, 388335863 galaxies
+[  947.0 s] z = 7.916: 432383224 galaxies, 432383224 in the M_UV bins, 75299081 of them in haloes below 5.62e+09 solMass
+[  990.8 s]   COSMOS-3D: 4032 fields of 91^2 x 298 cMpc^3, 207172787 galaxies
+[ 1034.1 s]   COSMOS-Web: 2527 fields of 117^2 x 298 cMpc^3, 212457625 galaxies
+[ 1077.7 s]   COSMOS: 700 fields of 225^2 x 298 cMpc^3, 218033084 galaxies
+[ 1109.8 s] z = 10.086: 96558131 galaxies, 96558131 in the M_UV bins, 20745760 of them in haloes below 5.62e+09 solMass
+[ 1119.9 s]   COSMOS-3D: 5290 fields of 97^2 x 215 cMpc^3, 58606561 galaxies
+[ 1129.9 s]   COSMOS-Web: 3240 fields of 124^2 x 215 cMpc^3, 58740055 galaxies
+[ 1139.8 s]   COSMOS: 810 fields of 238^2 x 215 cMpc^3, 54417678 galaxies
+[ 1155.5 s] z = 10.999: 45557836 galaxies, 45557836 in the M_UV bins, 10707134 of them in haloes below 5.62e+09 solMass
+[ 1160.2 s]   COSMOS-3D: 5324 fields of 99^2 x 191 cMpc^3, 27079270 galaxies
+[ 1164.9 s]   COSMOS-Web: 3179 fields of 126^2 x 191 cMpc^3, 26468542 galaxies
+[ 1169.6 s]   COSMOS: 891 fields of 243^2 x 191 cMpc^3, 27460975 galaxies
+[ 1175.9 s] z = 11.988: 18646331 galaxies, 18646331 in the M_UV bins, 4812165 of them in haloes below 5.62e+09 solMass
+[ 1177.9 s]   COSMOS-3D: 6292 fields of 100^2 x 170 cMpc^3, 12670136 galaxies
+[ 1179.8 s]   COSMOS-Web: 3757 fields of 128^2 x 170 cMpc^3, 12381607 galaxies
+[ 1181.8 s]   COSMOS: 1053 fields of 247^2 x 170 cMpc^3, 12851966 galaxies
+[ 1182.9 s] z = 13.920: 2573149 galaxies, 2573149 in the M_UV bins, 784611 of them in haloes below 5.62e+09 solMass
+[ 1183.1 s]   COSMOS-3D: 7056 fields of 103^2 x 138 cMpc^3, 1832889 galaxies
+[ 1183.3 s]   COSMOS-Web: 4624 fields of 132^2 x 138 cMpc^3, 1965277 galaxies
+[ 1183.6 s]   COSMOS: 1024 fields of 255^2 x 138 cMpc^3, 1614189 galaxies
+[ 1184.4 s] wrote /g/data/qp00/db9528/EOS26_earlyEoR_cache/uv_luminosity_functions.npz and uv_lf_fields.npz
+
+==== PBS output of job 185969653 (EOS26_uvlf.o185969653, EOS26_uvlf.e185969653), folded in by pbs_scripts/fold_pbs_output.py ====
+---- stdout not already in this log ----
+21cmFAST 4.3.2 -> /scratch/qp00/db9528/venvs/EOS26-v4.3_post-intel/lib/python3.13/site-packages/py21cmfast/__init__.py
+---- PBS resource summary ----
+======================================================================================
+                  Resource Usage on 2026-12-04 19:41:05:
+   Job Id:             185969653.gadi-pbs
+   Project:            qp00
+   Exit Status:        0
+   Service Units:      11.97
+   NCPUs Requested:    12                  CPU Time Used: 00:18:36        
+   Memory Requested:   300.0GB               Memory Used: 163.97GB        
+   Walltime Requested: 02:00:00            Walltime Used: 00:19:57        
+   JobFS Requested:    500.0MB                JobFS Used: 0B              
+======================================================================================

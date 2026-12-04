@@ -1,0 +1,22 @@
+usage: power_spectra.py [-h] [--dir DIR]
+                        [--quantities QUANTITIES [QUANTITIES ...]]
+                        [--chunk CHUNK] [--step STEP] [--depth-mhz DEPTH_MHZ]
+                        [--k-bins K_BINS] [--box BOX] [--coeval]
+                        [--workers WORKERS] [--raw-lightcone RAW_LIGHTCONE]
+power_spectra.py: error: unrecognized arguments: dir>/intermediate
+
+==== PBS output of job 185843995 (EOS26_power_spectra.o185843995, EOS26_power_spectra.e185843995), folded in by pbs_scripts/fold_pbs_output.py ====
+---- stdout not already in this log ----
+21cmFAST 4.3.2 -> /scratch/qp00/db9528/venvs/EOS26-v4.3_post-intel/lib/python3.13/site-packages/py21cmfast/__init__.py
+---- PBS resource summary ----
+======================================================================================
+                  Resource Usage on 2026-12-03 17:36:19:
+   Job Id:             185843995.gadi-pbs
+   Project:            qp00
+   Exit Status:        2
+   Service Units:      0.55
+   NCPUs Requested:    12                  CPU Time Used: 00:00:06        
+   Memory Requested:   96.0GB                Memory Used: 454.7MB         
+   Walltime Requested: 08:00:00            Walltime Used: 00:00:41        
+   JobFS Requested:    100.0MB                JobFS Used: 0B              
+======================================================================================
