@@ -17,10 +17,14 @@ arc    The angular plane (the lightcone on the equator of the observer at the bo
 bands  One plane of the rectilinear lightcone of each quantity (box cells x = 0, the first
        --band-width cMpc in y), z = 5-35 from left to right. Input: rect/<quantity> of
        <lightcone dir>/figure_data.h5 (postprocess/export_figure_data.py).
-       Output: plots/bands_<run>.{png,pdf}.
-releases  The 21-cm signal with velocity terms of EOS21 (plots/EOS21/Lightcones, 1.5 cMpc cells) and of the
-       fiducial EOS26 run (rect/ of figure_data.h5), one band each as in bands, on one colour scale. EOS16 is not
-       on disk yet. Output: plots/releases_21cm.{png,pdf}.
+       Output: plots/bands_<run>.{png,pdf}. The whole width of the box in bands as tall as those of
+       the 350 cMpc figure: --band-width 2250 --vscale 0.1556.
+releases  The 21-cm signal of EOS16 (faint galaxies), EOS21 and the fiducial EOS26 run, one under the other, in
+       comoving distance, at the full transverse size of each box, on the colour scale of EOS16, with one colour bar. EOS16: the strip of Mesinger et al. (2016, Fig. 4)
+       (plots/EOS16, the image, not the data); EOS21: plots/EOS21/Lightcones, x = 0; EOS26: rect/ of figure_data.h5.
+       The three are aligned in redshift (axis: the comoving distance of EOS26). Output: plots/releases_21cm.{png,pdf}.
+
+bands and releases are to scale unless --vscale (the vertical scale relative to the horizontal one) is not 1.
 eor    Full width: the neutral fraction of both EOS26 runs (fiducial and early EoR), EOS21 (plots/EOS21) and EOS16
        (plots/EOS16, 1024^3 runs), with the observations and the Qin et al. (2025) band (postprocess/xhi_data.py,
        as plot_xHI_history.ipynb). Output: plots/eor_history_<run>.{png,pdf}.
@@ -537,7 +541,7 @@ def draw_bands(plt, entries, args, out, label_size=BAND_FS["label"], label_w=BAN
         keep = (zs >= args.zmin) & (zs <= args.zmax)
         spans.append((keep, dist[keep][0], dist[keep][-1]))
     d0, d1 = min(s[1] for s in spans), max(s[2] for s in spans)
-    band_h = W * (right - left) * (args.band_width / 1e3) / (d1 - d0)  # to scale, inches
+    band_h = args.vscale * W * (right - left) * (args.band_width / 1e3) / (d1 - d0)  # inches
     gap, top, bottom = 0.05, 0.5, 0.5
     H = top + bottom + n * band_h + (n - 1) * gap
     fig = plt.figure(figsize=(W, H))
@@ -546,7 +550,7 @@ def draw_bands(plt, entries, args, out, label_size=BAND_FS["label"], label_w=BAN
         ax = fig.add_axes([left, y0, right - left, band_h / H])
         cm, norm, transform = colour_scale(q, plane[:, keep])
         ax.imshow(transform(plane[:, keep]), extent=[a0, a1, 0, args.band_width], origin="lower", cmap=cm, norm=norm,
-                  aspect="auto", interpolation="nearest", rasterized=True)
+                  aspect="auto", interpolation=interpolation(plane.shape[0], band_h, args.dpi), rasterized=True)
         ax.set_xlim(d0, d1)
         ax.set_yticks([])
         cax = fig.add_axes([right + cb_pad, y0, cbw, band_h / H])
@@ -595,28 +599,106 @@ def bands(args):
     draw_bands(style(), entries, args, Path(args.out) if args.out else REPO / "plots" / f"bands_{args.run}")
 
 
+def interpolation(rows, height, dpi):
+    """nearest when the image has fewer rows than the band has pixels, else antialiased (no aliasing)."""
+    return "antialiased" if rows > height * dpi else "nearest"
+
+
+# EOS16 (Mesinger et al. 2016, Fig. 4): the strip of the faint-galaxies model made by delT_make_light_rectangle.m in
+# plots/EOS16: three 1600 Mpc light-travel boxes from z = 5 to 86.52, linear in comoving distance (h = 0.678,
+# Omega_m = 0.308 give the redshifts of the box ends to 0.1%) between the axes frame at pixels (x0, x1, y0, y1)
+EOS16_STRIP = REPO / "plots" / "EOS16" / "SmallHII_1024" / "Pics" / "Strips" / "delT_SmallHII_1024.png"
+EOS16_FRAME = (287, 4254, 103, 1285)
+EOS16_TRIM = 8  # pixels inside the frame left out at the top and bottom: the tick marks
+EOS16_DEPTH, EOS16_BOX = 4800.0, 1600.0  # Mpc
+EOS16_TB = (-200, 30)  # mK
+
+
+def eos16_colormap():
+    """The 21-cm colour map of EOS16 (delT_make_light_rectangle.m: 1 mK per colour from -200 to 30 mK)."""
+    seg = [((1, 1, 1), (1, 1, 0), 50), ((1, 1, 0), (1, 0.5, 0), 50), ((1, 0.5, 0), (1, 0, 0), 50),
+           ((1, 0, 0), (0, 0, 0), 50), ((0, 0, 0), (0, 0, 1), 10), ((0, 0, 1), (0, 1, 1), 20)]
+    return colors.ListedColormap(np.concatenate([np.linspace(a, b, n) for a, b, n in seg]), "EOS16")
+
+
+def eos16_strip(z):
+    """The columns of the EOS16 strip at redshifts z (nearest pixel), rows from the top, and the transverse range
+    they cover (Mpc)."""
+    from astropy.cosmology import FlatLambdaCDM
+    from PIL import Image
+
+    im = np.asarray(Image.open(EOS16_STRIP).convert("RGB"))
+    x0, x1, y0, y1 = EOS16_FRAME
+    d = FlatLambdaCDM(H0=67.8, Om0=0.308).comoving_distance([5.0, *z]).value
+    cols = np.rint(x0 + (d[1:] - d[0]) / EOS16_DEPTH * (x1 - x0)).astype(int)
+    t = EOS16_TRIM
+    return im[y0 + t:y1 - t + 1][:, cols], (t / (y1 - y0) * EOS16_BOX, (1 - t / (y1 - y0)) * EOS16_BOX)
+
+
 def releases(args):
-    """The 21-cm signal of EOS21 and the fiducial EOS26 run, one plane each (x = 0, the first --band-width cMpc),
-    on the colour scale of the released T_b."""
+    """The 21-cm signal of EOS16, EOS21 and EOS26, one under the other, aligned in redshift, on the EOS16 colours."""
     plt = style()
-    entries = []
+    with h5py.File(lightcone_dir(args) / "figure_data.h5", "r") as f:
+        dist = f["lightcone_distances"][:]  # cMpc
+        zs = f["lightcone_redshifts"][:]
+        eos26 = f[f"rect/{RSD}"][:]
+    W, fs = args.fig_width, {"tick": 10, "label": 11.5, "name": 9}  # font sizes [pt]
+    left, right = 0.66, 0.92  # inches: the transverse axis; the colour bar and its labels
+    pw = W - left - right
+    d0, d1 = np.interp([args.zmin, args.zmax], zs, dist)
+    d_out = np.linspace(d0, d1, int(pw * args.dpi))
+    z_out = np.interp(d_out, dist, zs)
+    cols = lambda z: np.rint(np.interp(z_out, z, np.arange(z.size))).astype(int)  # noqa: E731
+    rgb16, (lo16, hi16) = eos16_strip(z_out)
     d21 = REPO / "plots" / "EOS21" / "Lightcones"
-    if (d21 / "lightcone_brightness_temp.bin").exists():
-        z = np.fromfile(d21 / "lightcone_redshifts.bin")
-        dist = np.fromfile(d21 / "lightcone_distances.bin") / 1e3
-        n = int(round(np.sqrt((d21 / "lightcone_brightness_temp.bin").stat().st_size / 4 / z.size)))
-        lc = np.memmap(d21 / "lightcone_brightness_temp.bin", dtype=np.float32, mode="r").reshape(n, n, z.size)
-        cell = (dist[1] - dist[0]) * 1e3
-        entries.append(("EOS21", RSD, np.array(lc[0, : int(round(args.band_width / cell))]), dist, z))
-    else:
-        print(f"no {d21}/lightcone_brightness_temp.bin")
-    p = run_lc_dir("EOS26_cache") / "figure_data.h5"
-    with h5py.File(p, "r") as f:
-        entries.append(("EOS26", RSD, f[f"rect/{RSD}"][: int(round(args.band_width / args.cell))],
-                        f["lightcone_distances"][:] / 1e3, f["lightcone_redshifts"][:]))
-    entries = [(f"{lab}, " + r"$\delta T_{\rm b}$ [mK]", q, pl, d, z) for lab, q, pl, d, z in entries]
-    draw_bands(plt, entries, args, Path(args.out) if args.out else REPO / "plots" / "releases_21cm", label_size=9,
-               label_w=0.2)
+    z21 = np.fromfile(d21 / "lightcone_redshifts.bin")
+    n21 = int(round(np.sqrt((d21 / "lightcone_brightness_temp.bin").stat().st_size / 4 / z21.size)))
+    lc21 = np.memmap(d21 / "lightcone_brightness_temp.bin", dtype=np.float32, mode="r").reshape(n21, n21, z21.size)
+    cell21 = np.diff(np.fromfile(d21 / "lightcone_distances.bin")[:2])[0]
+    panels = [("EOS16 (faint galaxies)", rgb16, (lo16, hi16)),
+              ("EOS21", np.array(lc21[0])[:, cols(z21)], (0, n21 * cell21)),
+              ("EOS26", eos26[:, cols(zs)], (0, eos26.shape[0] * args.cell))]
+    spans = [extent for _, _, extent in panels]
+    heights = [args.vscale * pw * (hi - lo) / (d1 - d0) for lo, hi in spans]  # inches
+    gap, top, bottom = 0.08, 0.58, 0.55
+    H = top + bottom + sum(heights) + gap * (len(panels) - 1)
+    fig = plt.figure(figsize=(W, H))
+    cm, norm = eos16_colormap(), colors.Normalize(*EOS16_TB)
+    zt = [z for z in (5, 6, 7, 8, 10, 12, 15, 20, 25, 30, 35) if args.zmin <= z <= args.zmax]
+    nus = [nu for nu in (40, 50, 60, 75, 100, 125, 150, 200) if args.zmin <= NU21 / nu - 1 <= args.zmax]
+    y = H - top
+    for i, ((name, img, extent), (lo, hi), h) in enumerate(zip(panels, spans, heights)):
+        y -= h
+        ax = fig.add_axes([left / W, y / H, pw / W, h / H])
+        interp = interpolation(img.shape[0], h, args.dpi)
+        if img.ndim == 3:  # EOS16: the image, rows from the top
+            ax.imshow(img, extent=[d0, d1, *extent[::-1]], aspect="auto", interpolation=interp, rasterized=True)
+        else:
+            ax.imshow(img, extent=[d0, d1, *extent], origin="lower", cmap=cm, norm=norm, aspect="auto",
+                      interpolation=interp, rasterized=True)
+        ax.set_ylim(lo, hi)
+        ax.set_yticks([v for v in range(0, 2251, 500) if lo <= v <= hi])
+        ax.set_ylabel("cMpc", fontsize=fs["label"], labelpad=2)
+        ax.text(0.008, 0.96, name, transform=ax.transAxes, ha="left", va="top", color="w", fontsize=fs["name"])
+        ax.set_xlim(d0, d1)
+        ax.set_xticks(np.interp(zt, zs, dist), [f"{z:g}" for z in zt] if i == len(panels) - 1 else [])
+        ax.tick_params(length=2.5, labelsize=fs["tick"])
+        if i == 0:
+            top_ax = ax.secondary_xaxis("top")
+            top_ax.set_xticks(np.interp([NU21 / nu - 1 for nu in nus], zs, dist), [str(nu) for nu in nus])
+            top_ax.tick_params(length=2.5, labelsize=fs["tick"])
+            top_ax.set_xlabel("Frequency [MHz]", fontsize=fs["label"])
+        y -= gap
+    ax.set_xlabel("Redshift", fontsize=fs["label"])
+    cax = fig.add_axes([(W - right + 0.1) / W, bottom / H, 0.12 / W, (H - top - bottom) / H])
+    cb = fig.colorbar(plt.cm.ScalarMappable(norm=norm, cmap=cm), cax=cax, ticks=np.arange(-180, 31, 30))
+    cb.set_label(r"$\delta T_{\rm b}$ [mK]", fontsize=fs["label"])
+    cb.ax.tick_params(labelsize=fs["tick"], length=2.5)
+    cb.outline.set_linewidth(0.4)
+    out = Path(args.out) if args.out else REPO / "plots" / "releases_21cm"
+    for ext in ("png", "pdf"):
+        fig.savefig(out.with_suffix(f".{ext}"), dpi=args.dpi)
+    print(f"wrote {out}.png/.pdf")
 
 
 # ====================================================================== global histories
@@ -632,6 +714,9 @@ EOS_STYLE = {"EOS26": dict(color="k", lw=1.8, ls="-", zorder=6),
 EOS16_RUNS = {"EOS16 faint galaxies": "SmallHII_1024", "EOS16 bright galaxies": "LargeHII_1024"}
 K_PS = 0.1  # 1/cMpc, the scale of the power-spectrum panel
 GFS = {"label": 12, "tick": 10.5, "legend": 9.5}  # font sizes of the global figure [pt]
+COLUMN_WIDTH = 3.46  # inches: the A&A column (88 mm)
+SHORT_NAMES = {"EOS16 faint galaxies": "EOS16 faint", "EOS16 bright galaxies": "EOS16 bright"}  # legends inside a panel
+COLUMN_FS = {"label": 10.5, "tick": 9.5, "legend": 9}  # font sizes of a one-column figure, printed at full size [pt]
 
 
 def delta2_at(k, d2, k0=K_PS):
@@ -667,12 +752,16 @@ def store_means(lc, qs):
 
 
 def ps_curve(lc):
-    """(z, Delta^2 at K_PS) of the snapshots with the dv/dr term (power_spectra.py --coeval); None if not made."""
-    p = lc / "power_spectra" / "coeval_brightness_temp_dvdr.npz"
-    if not p.exists():
-        return None
-    d = np.load(p)
-    return d["z"], delta2_at(d["k"], d["delta2"])
+    """(z, Delta^2 at K_PS) of the snapshots (power_spectra.py --coeval): with the dv/dr term if made, else the
+    snapshots without it (coeval_brightness_temp.npz, from the first version of --coeval); None if neither."""
+    for name in ("coeval_brightness_temp_dvdr", "coeval_brightness_temp"):
+        p = lc / "power_spectra" / f"{name}.npz"
+        if p.exists():
+            if name == "coeval_brightness_temp":
+                print(f"{p}: snapshots without the dv/dr term")
+            d = np.load(p)
+            return d["z"], delta2_at(d["k"], d["delta2"])
+    return None
 
 
 def run_means(cache_name):
@@ -724,17 +813,25 @@ def lines(ax, models, key, **kw):
             ax.plot(*d[key], **{**EOS_STYLE[name], **kw})
 
 
-def finish(fig, plt, axs, models, args, name, top, extra=()):
-    """The models (and extra (handle, label) pairs) above the panels, font sizes, and the files
-    plots/<name>_<run>.{png,pdf}."""
+def finish(fig, plt, axs, models, args, name, top, extra=(), legend_ax=None, fs=None):
+    """The models (and extra (handle, label) pairs) above the panels, or inside legend_ax, font sizes (fs, default
+    GFS), and the files plots/<name>_<run>.{png,pdf}."""
+    fs = fs or GFS
     handles = [plt.Line2D([], [], **{k: v for k, v in EOS_STYLE[n].items() if k != "zorder"}) for n in models]
-    fig.legend(handles + [h for h, _ in extra], list(models) + [lab for _, lab in extra], loc="upper center", ncol=3, fontsize=GFS["legend"] + 0.5, frameon=False,
-               handlelength=2.4, columnspacing=1.5)
+    names = list(models) if legend_ax is None else [SHORT_NAMES.get(n, n) for n in models]  # inside: short names
+    entries = (handles + [h for h, _ in extra], names + [lab for _, lab in extra])
+    if legend_ax is None:
+        fig.legend(*entries, loc="upper center", ncol=3, fontsize=fs["legend"] + 0.5, frameon=False, handlelength=2.4,
+                   columnspacing=1.5)
+    else:
+        legend_ax.legend(*entries, loc="lower right", fontsize=fs["legend"], frameon=False, handlelength=1.3,
+                         labelspacing=0.3, borderaxespad=0.3)
     for ax in axs:
-        ax.tick_params(labelsize=GFS["tick"], length=2.5)
-        ax.yaxis.label.set_size(GFS["label"])
-        ax.set_xlabel("Redshift", fontsize=GFS["label"])
-    fig.tight_layout(pad=0.3, w_pad=1.0, rect=(0, 0, 1, top))
+        ax.tick_params(labelsize=fs["tick"], length=2.5)
+        ax.yaxis.label.set_size(fs["label"])
+        if ax.get_subplotspec().is_last_row():
+            ax.set_xlabel("Redshift", fontsize=fs["label"])
+    fig.tight_layout(pad=0.3, w_pad=1.0, h_pad=0.4, rect=(0, 0, 1, top))
     out = Path(args.out) if args.out else REPO / "plots" / f"{name}_{args.run}"
     for ext in ("png", "pdf"):
         fig.savefig(out.with_suffix(f".{ext}"), dpi=args.dpi)
@@ -766,12 +863,13 @@ def eor_history(args):
 
 
 def global_21cm(args):
-    """Full width, 1 x 2: the mean 21-cm brightness temperature of the fiducial run, with the spread of its cells,
-    and the 21-cm power at k = 0.1/cMpc of its snapshots with the dv/dr term (power_spectra/ of
-    postprocess/power_spectra.py --coeval), vs z, with EOS21 and EOS16 (their snapshot power spectra)."""
+    """One column, 2 x 1: the mean 21-cm brightness temperature of the fiducial run, with the spread of its cells
+    (top), and the 21-cm power at k = 0.1/cMpc of its snapshots with the dv/dr term (power_spectra/ of
+    postprocess/power_spectra.py --coeval; without it until that is made) (bottom), vs z, with EOS21 and EOS16
+    (their snapshot power spectra); the legend inside the top panel."""
     plt = style()
     models = {"EOS26": run_means("EOS26_cache"), **other_releases()}
-    fig, (ax_tb, ax_ps) = plt.subplots(1, 2, figsize=(args.fig_width, 2.9))  # panels wider than tall
+    fig, (ax_tb, ax_ps) = plt.subplots(2, 1, sharex=True, figsize=(COLUMN_WIDTH, 4.6))
 
     # the spread of the cells: the 16-84 and 2.5-97.5 percentiles of the fiducial run's angular plane
     p = run_lc_dir("EOS26_cache") / "angular_plane" / "brightness_temp.h5"
@@ -790,10 +888,10 @@ def global_21cm(args):
     ax_ps.set_ylim(top=1e3)
     ax_ps.set_ylabel(r"$\Delta^2_{21}$ [mK$^2$]")
     ax_ps.text(0.97, 0.95, rf"$k = {K_PS:g}$ cMpc$^{{-1}}$", transform=ax_ps.transAxes, ha="right", va="top",
-               fontsize=GFS["legend"] + 1)
+               fontsize=COLUMN_FS["legend"])
     for ax in (ax_tb, ax_ps):
         ax.set_xlim(args.zmin, args.zmax)
-    finish(fig, plt, [ax_tb, ax_ps], models, args, "global21", top=0.83)
+    finish(fig, plt, [ax_tb, ax_ps], models, args, "global21", top=1.0, legend_ax=ax_tb, fs=COLUMN_FS)
 
 
 GAIKWAD20 = dict(z=[5.4, 5.6, 5.8], T0=[11000, 10500, 12000], err=[1600, 2100, 2200])  # their abstract
@@ -888,8 +986,10 @@ def main(argv=None):
     p.add_argument("--sky-zoom", type=float, default=4, help="arc: diameter of the lens on the sky, deg (default 4)")
     p.add_argument("--band-width", type=float, default=350, help="bands: transverse width, cMpc (default 350)")
     p.add_argument("--cell", type=float, default=1.5, help="cell size, cMpc")
+    p.add_argument("--vscale", type=float, default=1.0,
+                   help="bands, releases: vertical scale relative to the horizontal one (default 1: to scale)")
     p.add_argument("--every", type=int, default=4, help="global21: every n-th slice for the spread (default 4)")
-    p.add_argument("--violin-z", nargs="+", type=float, default=[5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 17, 19, 21, 23, 25, 27, 29],
+    p.add_argument("--violin-z", nargs="+", type=float, default=[5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 17, 19, 21, 23, 25, 27, 29, 31, 33, 35],
                    help="thermal: redshifts of the violins (nearest nodes)")
     p.add_argument("--violin-width", type=float, default=0.42, help="thermal: half-width of the violins in z (default 0.42)")
     p.add_argument("--run", default=None, help="name in the output file (default $EOS26_TEMPLATE or EOS26)")

@@ -15,9 +15,10 @@ ps   One column per --redshifts. Top: for each sub-volume side L of --sizes, the
      scatter_<quantity>_<depth>MHz.npz (ps_scatter.py --depth-mhz) in <run cache>/lightcones/power_spectra/, and,
      for the mean neutral fraction in each panel, figure_data.h5 next to it.
 mcg  Left: the MCGs brighter than M_UV = -8 Poisson-sampled in a --zoom cMpc square of the image plane at
-     --image-z (bigger dots: brighter than --bright-muv), over the neutral fraction of that plane (dark grey:
-     ionised), with the galaxies of the catalogue brighter than --star-muv as yellow stars. Middle: the number
-     density of MCGs brighter than --muv-limits against z, in the whole volume, in neutral cells (x_HI >= 0.95),
+     --image-z (bigger red dots: brighter than --bright-muv), over the neutral fraction of that plane (dark grey:
+     ionised), with the galaxies of the catalogue brighter than --star-muv as yellow stars; the redshift and a
+     legend inside the image. Middle: the number density of MCGs brighter than --muv-limits (thick and thin lines,
+     labelled on the curves) against z, in the whole volume, in neutral cells (x_HI >= 0.95),
      and in the 10 per cent of the volume with the highest delta T_b (left out where delta T_b is nearly uniform,
      at the start and the end).
      Right: their M_UV distributions at --dist-z.
@@ -161,9 +162,9 @@ def mcg(args):
     r = np.load(REPO / f"{args.run}_cache" / "mcg_counts.npz")
     e, z = r["muv_edges"], r["z"]
     fig = plt.figure(figsize=(args.fig_width, 2.55))
-    ax_im = fig.add_axes([0.045, 0.16, 0.25, 0.25 * args.fig_width / 2.55])
-    ax_n = fig.add_axes([0.375, 0.16, 0.25, 0.78])
-    ax_d = fig.add_axes([0.745, 0.16, 0.25, 0.78])
+    ax_im = fig.add_axes([0.035, 0.16, 0.29, 0.29 * args.fig_width / 2.55])
+    ax_n = fig.add_axes([0.405, 0.16, 0.235, 0.78])
+    ax_d = fig.add_axes([0.76, 0.16, 0.235, 0.78])
 
     # left: the Poisson-sampled MCGs of the image plane, over the plane's x_HI, and the catalogue galaxies
     i = int(np.argmin(np.abs(r["image_z"] - args.image_z)))
@@ -176,21 +177,31 @@ def mcg(args):
     sel = (pts[:, 0] < args.zoom) & (pts[:, 1] < args.zoom)
     p = pts[sel]
     faint = p[:, 2] >= args.bright_muv
+    muv = rf"$M_{{\rm UV}}<{r['image_muv']:g}$"
     ax_im.scatter(p[faint, 0], p[faint, 1], s=0.15, c="#4d4d4d", lw=0, rasterized=True)
     ax_im.scatter(p[~faint, 0], p[~faint, 1], s=3, c="#b2182b", lw=0, rasterized=True)
     g = r[f"image_galaxies_{i}"]
     g = g[(g[:, 0] < args.zoom) & (g[:, 1] < args.zoom) & (g[:, 2] < args.star_muv)]
     ax_im.scatter(g[:, 0], g[:, 1], s=28, marker="*", c="#ffd400", edgecolors="k", linewidths=0.4, zorder=5)
+    box = dict(boxstyle="round,pad=0.25", fc="white", ec="none", alpha=0.85)
+    ax_im.text(0.03, 0.97, rf"$z={r['image_z'][i]:.1f}$", transform=ax_im.transAxes, ha="left", va="top",
+               fontsize=8.5, bbox=box, zorder=6)
+    handles = [plt.Line2D([], [], ls="", marker="o", ms=2.2, mfc="#4d4d4d", mec="none"),
+               plt.Line2D([], [], ls="", marker="o", ms=3.2, mfc="#b2182b", mec="none"),
+               plt.Line2D([], [], ls="", marker="*", ms=7, mfc="#ffd400", mec="k", mew=0.4)]
+    leg = ax_im.legend(handles, ["MCGs, " + muv, "MCGs, " + rf"$M_{{\rm UV}}<{args.bright_muv:g}$",
+                                 "galaxies, " + rf"$M_{{\rm UV}}<{args.star_muv:g}$"],
+                       loc="upper right", fontsize=6.5, handletextpad=0.2, borderpad=0.35, labelspacing=0.25,
+                       borderaxespad=0.3, frameon=True, fancybox=True)
+    leg.get_frame().update(dict(facecolor="white", edgecolor="none", alpha=0.85))
+    leg.set_zorder(6)
     ax_im.set_xlim(0, args.zoom)
     ax_im.set_ylim(0, args.zoom)
     ax_im.set_aspect("equal")
     ax_im.set_xlabel("cMpc")
     ax_im.tick_params(labelsize=7)
-    ax_im.set_title(rf"$z={r['image_z'][i]:.1f}$: MCGs with $M_{{\rm UV}}<{r['image_muv']:g}$"
-                    + rf" (red: $<{args.bright_muv:g}$)" + "\n"
-                    + rf"stars: galaxies with $M_{{\rm UV}}<{args.star_muv:g}$", fontsize=8)
 
-    # middle: number density of MCGs brighter than each limit against z
+    # middle: number density of MCGs brighter than each limit against z, each limit labelled above its curves
     for lim, lw in zip(args.muv_limits, (1.3, 0.8)):
         k = int(np.searchsorted(e, lim)) - 1
         for key, (label, colour, ls) in CLASS_STYLE.items():
@@ -199,12 +210,14 @@ def mcg(args):
                 cnt, vol = mcg_subsets(r, iz)[key]
                 n.append(cnt[:k].sum() / vol if vol > 0 else np.nan)
             ax_n.semilogy(z, n, ls, color=colour, lw=lw, label=label if lim == args.muv_limits[0] else None)
+            if key == "all":
+                o = np.argsort(z)
+                ax_n.text(21, 6 * np.interp(21, z[o], np.asarray(n)[o]), rf"$M_{{\rm UV}}<{lim:g}$", ha="center", va="bottom",
+                          fontsize=7.5)
     ax_n.set_xlabel("Redshift")
     ax_n.set_ylabel(r"$n(<M_{\rm UV})$ [cMpc$^{-3}$]")
     ax_n.set_xlim(5, 25)
     ax_n.legend(loc="lower center", fontsize=6.5, frameon=False)
-    ax_n.text(0.97, 0.95, "thick: " + rf"$M_{{\rm UV}}<{args.muv_limits[0]:g}$" + "\nthin: "
-              + rf"$M_{{\rm UV}}<{args.muv_limits[1]:g}$", transform=ax_n.transAxes, ha="right", va="top", fontsize=7)
 
     # right: M_UV distributions
     centre = 0.5 * (e[1:] + e[:-1])

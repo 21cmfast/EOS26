@@ -14,9 +14,9 @@ colour map, in order of publication; the grey of each marker outline gives the k
 colour bar; --outline for a continuous grey or viridis scale). The lines are the 21-cm power at
 k = K_PS = 0.1/cMpc in 10 MHz bands of the lightcones (postprocess/power_spectra.py --depth-mhz 10) of the
 fiducial EOS26 model (with the velocity terms) and of EOS21 (--raw-lightcone, with the dv/dr term); EOS16 has no
-lightcone on disk. With --comparison, the EOS26 lines alone: the lightcone in 382.5 cMpc chunks with and without
-the velocity terms, and the snapshots without velocity terms and with the dv/dr term (--coeval). A missing file is left
-out.
+lightcone on disk. With --comparison: EOS26's lightcone in 382.5 cMpc chunks with and without the velocity terms, its
+snapshots without velocity terms and with the dv/dr term (--coeval), and the snapshot power spectra of EOS21 and EOS16
+(both with the dv/dr term). A missing file is left out.
 
 eor-limits needs Python >= 3.12, so this script runs outside the 21cmFAST environments. With uv, which reads
 the dependencies in the header, from the repository root:
@@ -46,7 +46,7 @@ from matplotlib.ticker import MultipleLocator
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from plot_paper_lightcones import EOS_STYLE, K_PS, REPO, delta2_at  # noqa: E402
+from plot_paper_lightcones import EOS_STYLE, K_PS, REPO, delta2_at, other_releases  # noqa: E402
 
 OUT = REPO / "plots/upper_limits"
 #: The lines: name -> (power spectra of postprocess/power_spectra.py, line style), and the title of their legend.
@@ -54,13 +54,19 @@ PS_DIR = REPO / "EOS26_cache/lightcones/power_spectra"
 RSD = "brightness_temp_dvdr_with_rsds"
 MODELS = {"EOS26": (PS_DIR / f"{RSD}_10MHz.npz", EOS_STYLE["EOS26"]),
           "EOS21": (REPO / "plots/EOS21/Lightcones/power_spectra/lightcone_brightness_temp_10MHz.npz", EOS_STYLE["EOS21"])}
+Z_RANGE = (5, 35)  # the redshifts of the EOS26 lightcones, as in Figs. 4 and 5
 MODELS_TITLE = rf"EOS models, $k = {K_PS:g}$ cMpc$^{{-1}}$"
-COMPARISON = {"lightcone, velocity terms": (PS_DIR / f"{RSD}.npz", dict(color="k", lw=1.8, ls="-", zorder=6)),
-              "lightcone, no velocity terms": (PS_DIR / "brightness_temp.npz", dict(color="k", lw=1.4, ls="--", zorder=6)),
-              "snapshots, no velocity terms": (PS_DIR / "coeval_brightness_temp.npz", dict(color="k", lw=1.4, ls=":", zorder=6)),
-              "snapshots, dv/dr only": (PS_DIR / "coeval_brightness_temp_dvdr.npz", dict(color="0.5", lw=1.4, ls="-.", zorder=6))}
-COMPARISON_TITLE = rf"EOS26, $k = {K_PS:g}$ cMpc$^{{-1}}$"
-COMPARISON_LEGEND = {"ncol": 1}  # one column: the labels are long, and the legend must clear the limits at z ~ 8
+COMPARISON = {"EOS26 lightcone": (PS_DIR / f"{RSD}.npz", dict(color="k", lw=1.8, ls="-", zorder=6)),
+              "EOS26 lightcone, no vel.": (PS_DIR / "brightness_temp.npz", dict(color="k", lw=1.4, ls="--", zorder=6)),
+              "EOS26 snapshots, no vel.": (PS_DIR / "coeval_brightness_temp.npz", dict(color="k", lw=1.4, ls=":", zorder=6)),
+              "EOS26 snapshots, dv/dr": (PS_DIR / "coeval_brightness_temp_dvdr.npz", dict(color="0.5", lw=1.4, ls="-.", zorder=6))}
+COMPARISON_TITLE = rf"$k = {K_PS:g}$ cMpc$^{{-1}}$; EOS21, EOS16: snapshots"
+
+
+def comparison_models():
+    """COMPARISON and the snapshot power spectra of EOS21 and EOS16 (plot_paper_lightcones.other_releases)."""
+    short = {"EOS16 faint galaxies": "EOS16 faint", "EOS16 bright galaxies": "EOS16 bright"}
+    return COMPARISON | {short.get(n, n): (q["delta2"], EOS_STYLE[n]) for n, q in other_releases().items()}
 
 # The papers in the caption of Fig. 1, as keys of eor_limits.KNOWN_LIMITS: those of the placeholder, and
 # Nunhokee et al. (2025), added on 25 Nov 2026 (Daniela).
@@ -182,8 +188,7 @@ def outline_k_bins(ax, datasets, labels):
     return mappable
 
 
-def make_figure(limits=LIMITS, delta_squared_range=DSQ_RANGE, outline=OUTLINE, models=MODELS, title=MODELS_TITLE,
-                legend_style=None):
+def make_figure(limits=LIMITS, delta_squared_range=DSQ_RANGE, outline=OUTLINE, models=MODELS, title=MODELS_TITLE):
     """The figure for the eor-limits keys in limits, with the EOS models. Returns the figure.
 
     eor-limits draws the limits, models, axes and colour bar. Its legend, placed below the axes, is wider than
@@ -212,10 +217,13 @@ def make_figure(limits=LIMITS, delta_squared_range=DSQ_RANGE, outline=OUTLINE, m
     )
     ax = fig.axes[0]
     ax.get_legend().remove()
-    for name, (path, style) in models.items():
-        if path.exists():
-            d = np.load(path)
-            ax.plot(d["z"], delta2_at(d["k"], d["delta2"]), label=name, **style)
+    for name, (src, style) in models.items():  # src: a power-spectrum file, or (z, Delta^2 at K_PS)
+        if isinstance(src, Path):
+            if not src.exists():
+                continue
+            d = np.load(src)
+            src = (d["z"], delta2_at(d["k"], d["delta2"]))
+        ax.plot(*src, label=name, **style)
     cax = next(other for other in fig.axes if other is not ax)
     if outline == "grey-bins":
         mappable = outline_k_bins(ax, datasets, labels)
@@ -232,7 +240,7 @@ def make_figure(limits=LIMITS, delta_squared_range=DSQ_RANGE, outline=OUTLINE, m
     handles, entries = zip(*[(h, e) for h, e in zip(handles, entries) if e not in models])
     if lines:
         size = MODEL_LEGEND_FONTSIZE if len(lines) <= 4 else LEGEND_FONTSIZE
-        ax.legend(*zip(*lines), **(MODEL_LEGEND | (legend_style or {})), fontsize=size, title=title, title_fontsize=size)
+        ax.legend(*zip(*lines), **MODEL_LEGEND, fontsize=size, title=title, title_fontsize=size)
     legend = fig.legend(handles, entries, loc="lower center", bbox_to_anchor=(0.5, 0.0), ncol=LEGEND_NCOL,
                         frameon=False, fontsize=LEGEND_FONTSIZE, handlelength=2.0, handletextpad=0.4,
                         columnspacing=1.0, labelspacing=0.35, borderaxespad=0.2)
@@ -240,9 +248,7 @@ def make_figure(limits=LIMITS, delta_squared_range=DSQ_RANGE, outline=OUTLINE, m
         if isinstance(handle, PathCollection):
             handle.set_edgecolor(handle.get_facecolor())
 
-    # Integer redshifts, and room for markers at the highest redshift.
-    z_max = max(max(dataset.data.z) for dataset in datasets.values())
-    ax.set_xlim(ax.get_xlim()[0], max(ax.get_xlim()[1], np.ceil(z_max + 0.5)))
+    ax.set_xlim(*Z_RANGE)
     ax.xaxis.set_major_locator(MultipleLocator(5))
     ax.xaxis.set_minor_locator(MultipleLocator(1))
 
@@ -292,7 +298,7 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
 
     fig = make_figure(limits, DSQ_RANGE_ALL if args.all else DSQ_RANGE, args.outline,
-                      *((COMPARISON, COMPARISON_TITLE, COMPARISON_LEGEND) if args.comparison else (MODELS, MODELS_TITLE)))
+                      *((comparison_models(), COMPARISON_TITLE) if args.comparison else (MODELS, MODELS_TITLE)))
     fig.savefig(stem.with_suffix(".pdf"))
     fig.savefig(stem.with_suffix(".png"), dpi=200)
     plt.close(fig)
