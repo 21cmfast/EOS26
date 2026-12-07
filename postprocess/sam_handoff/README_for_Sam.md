@@ -1,17 +1,17 @@
 # EOS26 lightcone sets, z = 5–9
 
-Each folder `set_NN` holds one column of the EOS26 simulation's lightcone: 300 × 300 cMpc across the line of sight and z = 5–9 along it (1455 cMpc). The columns are cut out of the rectilinear lightcone of the simulation, which has 1500³ cells of 1.5 cMpc (a 2250 cMpc box), so each set has 200 × 200 × 971 cells. The sets do not overlap; `sets.csv` gives the corner of each in the box and its number of galaxies. The model is the one named in the `run` attribute of the files (EOS26 is the fiducial model).
+Each folder `set_NN` holds one column of the EOS26 simulation's lightcone: 300 × 300 cMpc across the line of sight and z = 5–9 along it (1455 cMpc). The columns are cut out of the rectilinear lightcone of the simulation, which has 1500³ cells of 1.5 cMpc (a 2250 cMpc box), so each set has 200 × 200 × 970 cells. The sets do not overlap; `sets.csv` gives the corner of each in the box and its number of galaxies. The model is the one named in the `run` attribute of the files (EOS26 is the fiducial model).
 
 ## `lightcone.h5`
 
 | Dataset | Shape | Unit | |
 |---|---|---|---|
-| `density` | (200, 200, 971) | | matter overdensity δ |
-| `neutral_fraction` | (200, 200, 971) | | neutral hydrogen fraction x_HI |
-| `lightcone_distances` | (971,) | cMpc | comoving distance of each slice from the observer |
-| `lightcone_redshifts` | (971,) | | redshift of each slice |
+| `density` | (200, 200, 970) | | matter overdensity δ |
+| `neutral_fraction` | (200, 200, 970) | | neutral hydrogen fraction x_HI |
+| `lightcone_distances` | (970,) | cMpc | comoving distance of each slice from the observer |
+| `lightcone_redshifts` | (970,) | | redshift of each slice |
 | `node_redshifts` | (92,) | | redshifts of the simulation snapshots |
-| `box_planes` | (971,) | | plane of the simulation box that each slice shows |
+| `box_planes` | (970,) | | plane of the simulation box that each slice shows |
 
 The first two axes are across the line of sight and the last one is along it, with the distance increasing. The slices are 1.5 cMpc apart. Each slice is the box at its own redshift, interpolated linearly between the two snapshots around it (snapshots are spaced by 2 % in 1 + z). The fields are in real space, without redshift-space distortions. Along the line of sight the box repeats every 2250 cMpc, which is longer than a set, so no structure appears twice in a set.
 

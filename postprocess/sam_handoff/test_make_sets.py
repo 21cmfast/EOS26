@@ -63,7 +63,7 @@ def main():
     with h5py.File(store, "w") as h:
         h.attrs["complete"] = True
         h.create_dataset("lightcone", data=lc, chunks=(N, N, 7))
-    ks = np.arange(2, 41)  # fewer slices than box planes, as in EOS26 (971 < 1500)
+    ks = np.arange(2, 41)  # fewer slices than box planes, as in EOS26 (970 < 1500)
     dist = dist_all[ks]
     sets = [0, 6, 15]
 

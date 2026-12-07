@@ -27,7 +27,8 @@ releases  The 21-cm signal of EOS16 (faint galaxies), EOS21 and the fiducial EOS
 bands and releases are to scale unless --vscale (the vertical scale relative to the horizontal one) is not 1.
 eor    Full width: the neutral fraction of both EOS26 runs (fiducial and early EoR), EOS21 (plots/EOS21) and EOS16
        (plots/EOS16, 1024^3 runs), with the observations and the Qin et al. (2025) band (postprocess/xhi_data.py,
-       as plot_xHI_history.ipynb). Output: plots/eor_history_<run>.{png,pdf}.
+       as plot_xHI_history.ipynb). Output: plots/eor_history_<run>.{png,pdf}. Prints the Thomson optical depth
+       tau_e (as 21cmFAST's compute_tau) and the redshifts of x_HI = 0.5 and 0.05 of both EOS26 runs.
 global21  Full width, 1 x 2: the mean 21-cm brightness temperature of the fiducial EOS26 run, with the 16-84 and
        2.5-97.5 percentiles of its angular-plane cells, and the 21-cm power at k = 0.1/cMpc of the snapshots
        (power_spectra/ of postprocess/power_spectra.py --coeval, with the dv/dr term), with EOS21 and EOS16. Output: plots/global21_<run>.{png,pdf}.
@@ -357,6 +358,7 @@ def arc(args):
 
 YELLOW = "#ffd54f"  # the sky's redshift on the arc and the angular plane on the sky
 COSMO = dict(H0=67.66, Om0=0.30964144154550644, Ob0=0.04897468161869667)  # EOS26 (Planck 2018, m_nu 0.06 eV)
+Y_HE = 0.24  # helium mass fraction of EOS26 (21cmFAST's default)
 LIN_TICKS = {"neutral_fraction": [0, 0.5, 1], RSD: [-100, -50, 0], "brightness_temp": [-100, -50, 0],
              "cumulative_recombinations": [0, 1, 2, 3], "los_velocity": [-400, 0, 400]}
 
@@ -908,6 +910,26 @@ def sfrd(args):
     print(f"wrote {out}.png/.pdf; M_UV < -18:", dict(zip(np.round(zu, 2), np.round(np.log10(su), 2))))
 
 
+def tau_e(z, x_hi, z_he=3.0):
+    """Thomson optical depth of a reionisation history (box-mean x_HI at z), as 21cmFAST's compute_tau: x_HI
+    interpolated linearly in z, fully ionised below the lowest z, helium singly ionised like hydrogen and doubly
+    below z_he, flat LCDM without radiation (COSMO)."""
+    from astropy import constants as const
+    from astropy import units as un
+
+    o = np.argsort(z)
+    z, x_hi = np.asarray(z)[o], np.asarray(x_hi)[o]
+    h0 = (COSMO["H0"] * un.km / un.s / un.Mpc).to_value(1 / un.s)
+    n_h = 3 * h0**2 * COSMO["Ob0"] * (1 - Y_HE) / (8 * np.pi * const.G.cgs.value * const.m_p.cgs.value)  # cm^-3
+    f_he = Y_HE / (4 * (1 - Y_HE))  # helium atoms per hydrogen atom
+    zz = np.linspace(0, z[-1], 20001)
+    x_ion = np.where(zz < z[0], 1.0, np.clip(1 - np.interp(zz, z, x_hi), 0, 1))
+    electrons = x_ion * (1 + np.where(zz < z_he, 2, 1) * f_he)  # per hydrogen atom
+    hubble = h0 * np.sqrt(COSMO["Om0"] * (1 + zz) ** 3 + 1 - COSMO["Om0"])
+    integrand = electrons * (1 + zz) ** 2 / hubble
+    return const.sigma_T.cgs.value * const.c.cgs.value * n_h * np.trapezoid(integrand, zz)
+
+
 def eor_history(args):
     """Full width: the neutral fraction of both EOS26 runs, EOS21 and EOS16, with the observations and the
     Qin et al. (2025) band (postprocess/xhi_data.py, as plot_xHI_history.ipynb)."""
@@ -919,6 +941,13 @@ def eor_history(args):
 
     models = {"EOS26 fiducial": run_means("EOS26_cache"), "EOS26 early EoR": run_means("EOS26_earlyEoR_cache"),
               **other_releases()}
+    for name in ("EOS26 fiducial", "EOS26 early EoR"):
+        if "neutral_fraction" in models[name]:
+            z, x = models[name]["neutral_fraction"]
+            o = np.argsort(z)
+            z_at = {lev: np.interp(lev, np.maximum.accumulate(x[o]), z[o]) for lev in (0.5, 0.05)}
+            print(f"{name}: tau_e = {tau_e(z, x):.4f}, x_HI = 0.5 at z = {z_at[0.5]:.2f}, "
+                  f"0.05 at z = {z_at[0.05]:.2f}")
     fig, ax = plt.subplots(figsize=(args.fig_width, 3.4))
     methods = xhi_data.draw_constraints(ax, ms=4, lw=0.8)
     lines(ax, models, "neutral_fraction")

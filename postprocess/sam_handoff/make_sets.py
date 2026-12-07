@@ -13,7 +13,7 @@ the cached PerturbedField density at the node redshifts.
 Sets: the transverse plane of the box is cut into a grid of squares of --side cMpc (7 x 7 squares of
 200 cells; the last 150 cMpc of each axis are not used). Set n is the square (n // 7, n % 7): box cells
 x in [200 (n // 7), 200 (n // 7 + 1)) and y in [200 (n % 7), 200 (n % 7 + 1)). Every set has the slices
-with --zmin <= z <= --zmax (971 slices for z = 5-9). Output in --out (default <lightcone dir>/sam_handoff):
+with --zmin <= z <= --zmax (970 slices for z = 5-9). Output in --out (default <lightcone dir>/sam_handoff):
 
     set_<n>/lightcone.h5  the QUANTITIES, (side, side, n_slices) float32; lightcone_distances [cMpc],
                           lightcone_redshifts, box_planes (the box plane of each slice), node_redshifts
