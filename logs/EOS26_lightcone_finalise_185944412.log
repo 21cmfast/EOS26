@@ -1,3 +1,14 @@
 00:00:00 INFO     00.254 GB angular_plane: los_velocity made positive away from the observer                                                                    
 00:00:53 INFO     00.264 GB angular_plane: finalised in 60 s                                                                                                    
 00:12:44 INFO     00.258 GB healpix_nside1024: los_velocity made positive away from the observer                                                                
+05:35:56 INFO     00.273 GB healpix_nside1024: finalised in 20104 s                                                                                             
+06:02:48 INFO     00.272 GB patch_nside4096: los_velocity made positive away from the observer                                                                  
+19:16:41 INFO     00.266 GB patch_nside4096: finalised in 49245 s                                                                                               
+19:16:41 INFO     00.266 GB power_spectra: no dv/dr yet; missing or incomplete: ['brightness_temp', 'los_velocity', 'tau_21']                                   
+19:16:41 INFO     00.266 GB power_spectra: finalised in 0 s                                                                                                     
+20:07:43 INFO     00.244 GB rect: finalised in 3062 s                                                                                                           
+20:07:43 INFO     00.245 GB angular_plane: /scratch/qp00/db9528/lightcones/EOS26_cache/angular_plane.h5                                                         
+20:07:43 INFO     00.245 GB healpix_nside1024: /scratch/qp00/db9528/lightcones/EOS26_cache/healpix_nside1024.h5                                                 
+20:07:43 INFO     00.245 GB patch_nside4096: /scratch/qp00/db9528/lightcones/EOS26_cache/patch_nside4096.h5                                                     
+20:07:43 INFO     00.245 GB rect: /scratch/qp00/db9528/lightcones/EOS26_cache/rect.h5                                                                           
+20:07:43 INFO     00.245 GB Completed in 72480.8s                                                                                                               

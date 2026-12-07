@@ -1,3 +1,14 @@
 00:00:00 INFO     00.254 GB angular_plane: los_velocity made positive away from the observer                                                                    
 00:00:56 INFO     00.267 GB angular_plane: finalised in 62 s                                                                                                    
 00:25:50 INFO     00.256 GB healpix_nside1024: los_velocity made positive away from the observer                                                                
+06:09:08 INFO     91.383 MB healpix_nside1024: finalised in 22092 s                                                                                             
+06:53:54 INFO     98.543 MB patch_nside4096: los_velocity made positive away from the observer                                                                  
+20:27:16 INFO     00.114 GB patch_nside4096: finalised in 51488 s                                                                                               
+20:27:16 INFO     00.115 GB power_spectra: no dv/dr yet; missing or incomplete: ['brightness_temp', 'los_velocity', 'tau_21']                                   
+20:27:16 INFO     00.115 GB power_spectra: finalised in 0 s                                                                                                     
+21:22:00 INFO     00.115 GB rect: finalised in 3284 s                                                                                                           
+21:22:00 INFO     00.116 GB angular_plane: /scratch/qp00/db9528/lightcones/EOS26_earlyEoR_cache/angular_plane.h5                                                
+21:22:00 INFO     00.116 GB healpix_nside1024: /scratch/qp00/db9528/lightcones/EOS26_earlyEoR_cache/healpix_nside1024.h5                                        
+21:22:00 INFO     00.116 GB patch_nside4096: /scratch/qp00/db9528/lightcones/EOS26_earlyEoR_cache/patch_nside4096.h5                                            
+21:22:00 INFO     00.116 GB rect: /scratch/qp00/db9528/lightcones/EOS26_earlyEoR_cache/rect.h5                                                                  
+21:22:00 INFO     00.116 GB Completed in 76935.2s                                                                                                               
