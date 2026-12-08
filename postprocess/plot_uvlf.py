@@ -68,7 +68,7 @@ def observed(muv, z):
 
 
 def eos26_lfs(path, width, near_min):
-    """{panel z: (bin centres, phi, Poisson sigma, n, completeness limit)} from uv_luminosity_functions.py."""
+    """{panel z: (bin centres, phi, n, completeness limit)} from uv_luminosity_functions.py."""
     d = np.load(path)
     fine = d["muv_edges"]
     centres = 0.5 * (fine[1:] + fine[:-1])
@@ -81,7 +81,7 @@ def eos26_lfs(path, width, near_min):
         mids = 0.5 * (edges[1:] + edges[:-1])
         frac = np.where(n > 0, n_near / np.maximum(n, 1), 0.0)
         lim = mids[np.argmax(frac >= near_min)] if (frac >= near_min).any() else np.inf
-        out[int(round(zr))] = (mids, n / (width * d["volume"]), np.sqrt(n) / (width * d["volume"]), n, lim)
+        out[int(round(zr))] = (mids, n / (width * d["volume"]), n, lim)
     return out
 
 
@@ -143,9 +143,8 @@ def main(argv=None):
             m, lo, hi = band[z]
             ax.fill_between(m[lo > 0], lo[lo > 0], hi[lo > 0], color=FIELD_COLOUR, alpha=0.35, lw=0)
         if z in eos:
-            m, phi, sig, n, lim = eos[z]
+            m, phi, n, lim = eos[z]
             ok = n >= args.min_count
-            ax.fill_between(m[ok], (phi - sig)[ok], (phi + sig)[ok], color=EOS_COLOUR, alpha=0.2, lw=0)
             for part, ls in ((m <= args.bright, "--"), ((m >= args.bright) & (m <= lim), "-"), (m >= lim, "--")):
                 ax.plot(m[ok & part], phi[ok & part], color=EOS_COLOUR, lw=1.6, ls=ls)
             ax.axvspan(lim, args.xlim[1], color="0.9", lw=0, zorder=0)
@@ -195,7 +194,7 @@ def main(argv=None):
     print(f"wrote {out}.png/.pdf")
     for z in PANELS:
         if z in eos:
-            print(f"z = {z}: complete (near-min fraction < {args.near_min}) brighter than M_UV = {eos[z][4]:.2f}")
+            print(f"z = {z}: complete (near-min fraction < {args.near_min}) brighter than M_UV = {eos[z][3]:.2f}")
 
 
 if __name__ == "__main__":

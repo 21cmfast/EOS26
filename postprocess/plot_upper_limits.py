@@ -13,8 +13,9 @@ every paper, eor-limits draws the lowest limit at each redshift. Each paper has 
 colour map, in order of publication; the grey of each marker outline gives the k bin of that limit (h/Mpc,
 colour bar; --outline for a continuous grey or viridis scale). The lines are the 21-cm power at
 k = K_PS = 0.1/cMpc in 10 MHz bands of the lightcones (postprocess/power_spectra.py --depth-mhz 10) of the
-fiducial EOS26 model (with the velocity terms) and of EOS21 (--raw-lightcone, with the dv/dr term); EOS16 has no
-lightcone on disk. With --comparison: EOS26's lightcone in 382.5 cMpc chunks with and without the velocity terms, its
+fiducial EOS26 model (with the velocity terms) and of EOS21 (--raw-lightcone, with the dv/dr term), and the
+snapshot power spectra of the two EOS16 models (with the dv/dr term), which have no lightcone on disk.
+With --comparison: EOS26's lightcone in 382.5 cMpc chunks with and without the velocity terms, its
 snapshots without velocity terms and with the dv/dr term (--coeval), and the snapshot power spectra of EOS21 and EOS16
 (both with the dv/dr term). A missing file is left out.
 
@@ -63,6 +64,11 @@ COMPARISON = {"EOS26 lightcone": (PS_DIR / f"{RSD}.npz", dict(color="k", lw=1.8,
 COMPARISON_TITLE = rf"$k = {K_PS:g}$ cMpc$^{{-1}}$; EOS21, EOS16: snapshots"
 
 
+def eos16_models():
+    """The snapshot power spectra of the two EOS16 models (plot_paper_lightcones.other_releases)."""
+    return {n: (q["delta2"], EOS_STYLE[n]) for n, q in other_releases().items() if n.startswith("EOS16")}
+
+
 def comparison_models():
     """COMPARISON and the snapshot power spectra of EOS21 and EOS16 (plot_paper_lightcones.other_releases)."""
     short = {"EOS16 faint galaxies": "EOS16 faint", "EOS16 bright galaxies": "EOS16 bright"}
@@ -109,10 +115,10 @@ FIG_HEIGHT = 6.2
 AXES_MARGINS = {"left": 0.105, "width": 0.765, "cbar_pad": 0.012, "cbar_width": 0.018, "top": 0.02, "bottom": 0.10}
 LEGEND_NCOL = 3
 # The legend of the EOS models, inside the axes, in the gap between the models and the limits, in two columns
-# against the right edge. Its white background hides the grid lines at 1e3 and 1e5 mK^2 behind it. With more than
-# four lines it takes the font size of the other legend, so that it clears the limits at z ~ 10.
+# against the right edge, between the grid lines at 1e3 and 1e5 mK^2 (no background). With more than four lines
+# it takes the font size of the other legend, so that it clears the limits at z ~ 10.
 MODEL_LEGEND = {"loc": "center right", "bbox_to_anchor": (0.99, 0.5), "ncol": 2, "handlelength": 1.6,
-                "columnspacing": 0.9, "frameon": True, "facecolor": "white", "edgecolor": "none", "framealpha": 1}
+                "columnspacing": 0.9, "frameon": False}
 LEGEND_FONTSIZE = 10.5  # with 3 columns and the short HERA labels; 11 is too wide for the page
 MODEL_LEGEND_FONTSIZE = LEGEND_FONTSIZE + 1
 FONT_SCALE = 1.4  # the other texts: 1.4 times the sizes eor-limits gives a two-column figure (10 -> 14 pt)
@@ -298,7 +304,8 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
 
     fig = make_figure(limits, DSQ_RANGE_ALL if args.all else DSQ_RANGE, args.outline,
-                      *((comparison_models(), COMPARISON_TITLE) if args.comparison else (MODELS, MODELS_TITLE)))
+                      *((comparison_models(), COMPARISON_TITLE) if args.comparison
+                        else (MODELS | eos16_models(), MODELS_TITLE)))
     fig.savefig(stem.with_suffix(".pdf"))
     fig.savefig(stem.with_suffix(".png"), dpi=200)
     plt.close(fig)
