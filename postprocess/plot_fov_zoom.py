@@ -49,7 +49,7 @@ shown quantity's coeval at the first node with --intro-quantity same), whose fro
 of the first lightcone slice. The cube's face then becomes that slice and the movie moves through the
 rect lightcone, slice after slice (fractional slices interpolated; averaged over the slices a frame
 passes when it passes several), from --z-start (35) to --z-end (where the mean x_HI falls below
---xhi-end, 0.1), so in time and along the line of sight, while zooming from the box to --end (100 cMpc)
+--xhi-end, 0.1), so in time and along the line of sight, while zooming from the box to --end (200 cMpc)
 on a spot of the last slice with neutral and ionised gas and the most star formation. --seconds DARK
 DAWN EOR (3 6 36) set the time to the onset of the absorption (--z-slow, from the mean T_b), to the
 first stop and to the end. The zoom halts on the field of view of each instrument at the redshifts of
@@ -339,7 +339,7 @@ def parse(argv=None):
     p.add_argument("--extras", nargs="*", default=None,
                    help="extra footprints as stops between SKA-Low and the bubble (names from EXTRAS; no value: all)")
     p.add_argument("--end", type=float, default=None,
-                   help="frame height at the end [cMpc] (default 100; 120 with --geometry healpix; with several "
+                   help="frame height at the end [cMpc] (default 200; 120 with --geometry healpix; with several "
                         "quantities: no default, the zoom ends on the last field of view)")
     p.add_argument("--sector-scale", choices=("follow", "fixed"), default="follow",
                    help="evolving movie with several quantities: the colour scales of the log-scaled quantities "
@@ -357,8 +357,9 @@ def parse(argv=None):
     p.add_argument("--black-centre", type=float, default=0.07,
                    help="movie with several quantities: a black disc where the sectors meet, of this radius "
                         "(fraction of the frame height; default 0.07; 0: none)")
-    p.add_argument("--interp", choices=("nearest", "linear", "cubic"), default="linear",
-                   help="sampling of the cells when zoomed in (default linear)")
+    p.add_argument("--interp", choices=("nearest", "linear", "cubic"), default="cubic",
+                   help="sampling of the cells when zoomed in (default cubic: a spline through the cells, kept within "
+                        "their range; linear shows a diamond pattern at more than a few pixels per cell)")
     p.add_argument("--cell-grid", action="store_true",
                    help="movie: draw the cell edges once a cell is more than 25 pixels wide")
     p.add_argument("--hold", type=float, default=1.8, help="seconds at each stop (default 1.8)")
@@ -392,7 +393,7 @@ def parse(argv=None):
     a.W, a.H = (int(v) for v in a.size.lower().split("x"))
     a.end_given = a.end is not None
     if a.end is None:
-        a.end = 120.0 if (a.geometry == "healpix" and not a.fixed_z) else 100.0
+        a.end = 120.0 if (a.geometry == "healpix" and not a.fixed_z) else 200.0
     a.circle_colours = dict(v.split("=", 1) for v in a.circle_colours) if a.circle_colours else None
     if a.start == "mwa":
         a.mwa = True
@@ -1892,11 +1893,12 @@ class Renderer:
             fade_out = 1.0 if r < 0.75 * big else max(0.0, 1 - (r - 0.75 * big) / (0.85 * big))
             fade_in = np.clip((r / pxs - 6) / 20, 0, 1)  # a few pixels: gone
             al = fade_out * fade_in * ov * band
-            for art in (casing, line):
+            for art in (casing, line):  # centred on the view (the telescope's pointing)
+                art.set_center(cen)
                 art.set_visible(al > 0.02)
                 art.set_alpha(al * (0.85 if art is casing else 1.0))
             t = np.radians(LABEL_ANGLE.get(n, 45))
-            lx, ly = self.C[0] + r * np.cos(t), self.C[1] + r * np.sin(t)
+            lx, ly = cen[0] + r * np.cos(t), cen[1] + r * np.sin(t)
             fx, fy = (lx - x0) / w, (ly - y0) / h
             inside = 0.03 < fx < 0.88 and 0.05 < fy < 0.85 and not (fy < 0.2 and fx < 0.5)  # not on the caption
             lab.set_position((lx + 8 * pxs * np.sign(np.cos(t)), ly + 8 * pxs * np.sign(np.sin(t))))
@@ -2229,8 +2231,8 @@ class Lightcone:
 class FieldSampler:
     """Samples per-frame fields (set with set_fields) on the pixel grid, prefiltered when zoomed out."""
 
-    def __init__(self, cell, order=1):
-        self.cell, self.order, self.fields, self._f = cell, order, {}, {}
+    def __init__(self, cell, interp="cubic"):
+        self.cell, self.order, self.fields, self._f = cell, {"nearest": 0, "linear": 1, "cubic": 3}[interp], {}, {}
 
     def set_fields(self, fields):
         self.fields, self._f = fields, {}
@@ -2244,6 +2246,12 @@ class FieldSampler:
             self._f[(q, sig)] = ndi.gaussian_filter(f, sig, mode="wrap") if sig > 0.25 else f
         f = self._f[(q, sig)]
         Y, X = np.meshgrid(ys / self.cell - 0.5, xs / self.cell - 0.5, indexing="ij")
+        if self.order == 3 and sig <= 0.25:  # zoomed in: a cubic spline through the cells around the view
+            i0, j0 = int(np.floor(Y.min())) - 4, int(np.floor(X.min())) - 4
+            sub = np.take(np.take(f, np.arange(i0, int(np.ceil(Y.max())) + 5), axis=0, mode="wrap"),
+                          np.arange(j0, int(np.ceil(X.max())) + 5), axis=1, mode="wrap")
+            v = ndi.map_coordinates(sub.astype(np.float64), [Y - i0, X - j0], order=3, mode="nearest")
+            return np.clip(v, sub.min(), sub.max()).astype(np.float32)
         return ndi.map_coordinates(f, [Y, X], order=0 if self.order == 0 and sig <= 0.25 else 1,
                                    mode="grid-wrap", prefilter=False)
 
@@ -2390,8 +2398,12 @@ def plan_evolve(lc, a, sl, C, ep, size_of=None, h_start=None, h_end=None, centre
         for f in range(f0, ne):
             h_f[f] = 1.12 * size_of(name, z_f[f])
     first_stop = {n: f0 for n, f0 in stops}
-    f1 = stops[0][1] if stops else ne // 3
+    # the view stays on the box centre while the frame shows the box's edges, so the slice does not move on the
+    # screen; once a frame centred on the end point C lies inside the box, it pans there (3 s)
     c0, c1 = np.array([L / 2, L / 2]), np.array(C)
+    npan = int(round(3.0 * fps))
+    inside = np.flatnonzero((h_f * aspect / 2 <= min(c1[0], L - c1[0])) & (h_f / 2 <= min(c1[1], L - c1[1])))
+    f_pan = min(int(inside[0]) if len(inside) else ne, max(ne - npan, 0))
     frames = []
     # captions: each stays --caption-seconds on screen (fade in 0.3 s, out 0.5 s), from its stop on, also
     # while the zoom moves on; a later caption takes over from an earlier one
@@ -2435,7 +2447,7 @@ def plan_evolve(lc, a, sl, C, ep, size_of=None, h_start=None, h_end=None, centre
             f_fp = None
     ramp = 1.5 * fps
     for f in range(ne):
-        cen = tuple(centre_of(f)) if centre_of else tuple(c0 + (c1 - c0) * ease(min(f / max(f1, 1), 1.0)))
+        cen = tuple(centre_of(f)) if centre_of else tuple(c0 + (c1 - c0) * ease(np.clip((f - f_pan) / npan, 0, 1)))
         cap, al = None, 0.0
         for i, (fc, text) in enumerate(caps):
             nxt = caps[i + 1][0] if i + 1 < len(caps) else ne
@@ -2660,7 +2672,7 @@ def make_evolve_movie(a, quantities, out=None, stills=False, plots=Path("plots")
                 break
             except Exception as e:  # noqa: BLE001
                 log.warning(f"no cube of {iq}: {e}")
-    R = Renderer(sl, a, quantities, C, [], colourers=colourers, sampler=FieldSampler(cell, 0 if a.interp == "nearest" else 1),
+    R = Renderer(sl, a, quantities, C, [], colourers=colourers, sampler=FieldSampler(cell, a.interp),
                  dynamic_galaxies=bool(gals))
     allf = []
     if sl.cube:
@@ -2711,7 +2723,7 @@ def make_evolve_movie(a, quantities, out=None, stills=False, plots=Path("plots")
         cap_l = last[4]
         cap_o = (f"EOS26 at z = {z_fin:.1f}", f"the matter density at the end of the simulation · {sl.L / 1000:g} cGpc"
                  f" · {sl.N}³ cells of {sl.cell:.3g} cMpc")
-        dens_sampler = FieldSampler(cell, 0 if a.interp == "nearest" else 1)
+        dens_sampler = FieldSampler(cell, a.interp)
         dens_sampler.set_fields({"density": np.ascontiguousarray(sl.cube["outro"]["front"].T)})  # [y, x]
         nsh = max(2, int(round(a.outro_shift_seconds * a.fps)))
         ease = lambda u: u * u * (3 - 2 * u)  # noqa: E731

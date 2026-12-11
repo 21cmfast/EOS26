@@ -12,6 +12,7 @@
 # The f_esc parameters were set with 129 cMpc test boxes (86^3 at 1.5 cMpc, 21cmFAST 4.3.1, 14 Nov 2026):
 # x_HI = 0.5 at z = 7.69 and x_HI = 0.05 at z = 5.74, tau_e = 0.063 (Qin+25: 7.70 and 5.63;
 # EOS26_earlyEoR production: 8.89 and 6.83, tau_e = 0.075).
+# EOS26 production run: tau_e = 0.0625.
 # EOS26_earlyEoR reionizes earlier than Qin+25 because its f_esc was tuned with 21cmFAST <= 4.2, which applied
 # the photoheating feedback to the ACG turnover mass in almost every cell (fixed in 4.3.0).
 #
