@@ -22,8 +22,7 @@ HII_DIM/4 chunks of 1 MiB per quantity (~0.4 GB at HII_DIM = 1500). --quantity t
 quantity, or several (sectors; one figure each with --each; 'all': every released quantity that exists);
 brightness_temp_with_rsds is the finalised T_b with dv/dr and RSDs. Each quantity has its label, colour
 map and scale (SPEC, as plot_lightcone_square.py; others: viridis, linear), its colour-bar label (log10
-when log-scaled), and circle colours (figure: CIRCLE_COLOUR, the 21-cm line's; movie: colours that show on its
-colour map; --circle-colours to set them).
+when log-scaled). The FoV circles are drawn in CIRCLE_COLOUR, the 21-cm line's (--circle-colours to set others).
 
 Fields of view: the angular sizes at 150 MHz of Greig et al. (2022, Table 1), scaled as 1/nu to the
 frequency of the slice and converted to comoving size with the run's cosmology. Circles show the FoV
@@ -40,10 +39,10 @@ x_HI, T_b and density (INSET_BANDS), or the quantities of --inset-bands (e.g. th
 they exist; none: one band), each with its colour bar above it.
 
 Galaxies (--halos FILE or auto): the PerturbedHaloCatalog of postprocess/galaxies at the node nearest
-the slice, within --halo-slab of the slice's box plane, sized by M_UV (as Davies et al. 2025): open red rings
-in the movie, small red spirals in the figure. M_UV = 51.63 - 2.5 log10(SFR / 1.15e-28) as in tuesday. In the
-movie the brightest --max-galaxies (100) in a frame, in the figure's zoom panel the --band-galaxies (15)
-brightest of each band.
+the slice, within --halo-slab of the slice's box plane, sized by M_UV (as Davies et al. 2025): thick green
+spiral cartoons or green stars (--galaxy-marker), in the figure and the movie. M_UV = 51.63 - 2.5 log10(SFR /
+1.15e-28) as in tuesday. In the movie the brightest --max-galaxies (100) in a frame, in the figure's zoom panel
+the --band-galaxies (15) brightest of each band.
 
 Movie (default): it opens on a turning 3D view of the box (--intro cube; the initial density, or the
 shown quantity's coeval at the first node with --intro-quantity same), whose front face is the box plane
@@ -100,72 +99,11 @@ import numpy as np
 
 NU21 = 1420.40575  # MHz
 
-# name, FoV at 150 MHz [deg] (Greig et al. 2022, Table 1), colour (as their Fig. 1)
-# (colours: MWA, HERA and SKA as their Fig. 1; LOFAR amber instead of purple, which protan and deutan
-# readers cannot tell from the HERA blue; the four pass the dataviz CVD check on all pairs)
-INSTRUMENTS = [
-    ("MWA", 24.7, "#ff5a36"),
-    ("HERA", 8.2, "#3d8bff"),
-    ("LOFAR", 3.7, "#f5c400"),
-    ("SKA-Low", 3.0, "#19c2a8"),
-]
+# name, FoV at 150 MHz [deg] (Greig et al. 2022, Table 1)
+INSTRUMENTS = [("MWA", 24.7), ("HERA", 8.2), ("LOFAR", 3.7), ("SKA-Low", 3.0)]
 # observing bands [MHz] (approximate; to confirm): HERA 50-250, LOFAR HBA 110-240, SKA-Low 50-350, MWA 70-300.
 # In the evolving movie a circle shows only while the frame's frequency is in its band.
 BANDS = {"MWA": (70.0, 300.0), "HERA": (50.0, 250.0), "LOFAR": (110.0, 240.0), "SKA-Low": (50.0, 350.0)}
-
-# on the blue and black of the 21-cm colour map the HERA blue and SKA teal vanish: there HERA is white and
-# SKA-Low pink (this set also passes the CVD check on all pairs)
-ON_EOR = {"MWA": "#ff5a36", "HERA": "#ffffff", "LOFAR": "#f5c400", "SKA-Low": "#ff7ad9"}
-# on blue and green colour maps (Blues_r, viridis, cividis) the HERA blue and SKA teal vanish too: there
-# HERA is red-orange, SKA-Low pink and MWA white (CVD check on all pairs: worst deutan ΔE 15.6)
-ON_BLUE = {"MWA": "#ffffff", "HERA": "#ff5a36", "LOFAR": "#f5c400", "SKA-Low": "#ff7ad9"}
-
-
-def _oklab(rgb):
-    """sRGB (..., 3) in 0..1 -> OKLab (..., 3)."""
-    c = np.where(rgb <= 0.04045, rgb / 12.92, ((rgb + 0.055) / 1.055) ** 2.4)
-    lms = c @ np.array([[0.4122214708, 0.5363325363, 0.0514459929],
-                        [0.2119034982, 0.6806995451, 0.1073969566],
-                        [0.0883024619, 0.2817188376, 0.6299787005]]).T
-    return np.cbrt(lms) @ np.array([[0.2104542553, 0.7936177850, -0.0040720468],
-                                    [1.9779984951, -2.4285922050, 0.4505937099],
-                                    [0.0259040371, 0.7827717662, -0.8086757660]]).T
-
-
-def low_contrast(colour, rgb_u8):
-    """Fraction of the pixels (N, 3 uint8) close in colour to `colour` (hex): the mean of the fractions
-    closer than ΔE_OK = 0.15 and 0.25 (a thin dashed line needs more than the usual 0.15)."""
-    from matplotlib import colors
-    c = _oklab(np.array(colors.to_rgb(colour)))
-    d = np.linalg.norm(_oklab(rgb_u8.reshape(-1, 3) / 255.0) - c, axis=1)
-    return float(0.5 * (np.mean(d < 0.15) + np.mean(d < 0.25)))
-
-
-def instruments(quantities, colourers=None, override=None):
-    """(name, FoV at 150 MHz [deg], colour), with colours that show on the first quantity's colour map.
-
-    21-cm signal: ON_EOR. One other quantity: the set (default, ON_EOR, ON_BLUE) whose worst circle of
-    HERA, LOFAR and SKA-Low is close in colour (low_contrast) to the fewest of the shown pixels; the
-    default colours are kept unless that fraction is 3 points or more below theirs. Several quantities
-    (sectors): the default colours. override: {name: colour} (--circle-colours) on top."""
-    base = {n: c for n, _, c in INSTRUMENTS}
-    one = len(quantities) == 1
-    if one and SPEC.get(quantities[0], ("", "", ""))[2] == "eor":
-        base = dict(ON_EOR)
-    elif one and colourers and getattr(colourers.get(quantities[0]), "sample", None) is not None:
-        px = colourers[quantities[0]].sample
-        sets = {"default": base, "ON_EOR": ON_EOR, "ON_BLUE": ON_BLUE}
-        worst = {k: max(low_contrast(s[n], px) for n in ("HERA", "LOFAR", "SKA-Low")) for k, s in sets.items()}
-        best = min(worst, key=worst.get)
-        pick = "default" if worst["default"] - worst[best] < 0.03 else best
-        if pick != "default":
-            log.info(f"circle colours for {quantities[0]}: {pick} (pixels close to a circle colour: "
-                     + ", ".join(f"{k} {v:.0%}" for k, v in worst.items()) + ")")
-        base = dict(sets[pick])
-    for n, c in (override or {}).items():
-        base[n] = c
-    return [(n, d, base[n]) for n, d, _ in INSTRUMENTS]
-
 
 # optional extra footprints for the movie (--extras): name, kind, size, unit, note
 #   kind "square_deg2": a survey area (deg^2) drawn as a square; "box_cmpc": a simulation box side (cMpc)
@@ -197,7 +135,7 @@ FOOTPRINTS = [
     ("square", 1.0, [("Roman UDF", "Lyα", 7.2, 14.9)], "br"),
 ]
 # outlines of the other surveys, by the line-intensity maps of EOS26 they go with: [C II] teal, [O III] dark red,
-# Halpha/Hbeta green; Roman's Lyman-alpha purple. Apart in colour from the FoV circles and the red galaxies, and
+# Halpha/Hbeta green; Roman's Lyman-alpha purple. Apart in colour from the FoV circles and the galaxies, and
 # visible on the grey x_HI and the 21-cm colour maps. An outline with two lines has both colours (the second dashed).
 LINE_COLOUR = {"[C II]": "#2a9d8f", "[O III]": "#9a031e", "Hα/Hβ": "#8CBD19", "Lyα": "#8338ec"}
 ZOOM_COLOUR = "#ff2020"  # the figure's zoom region on the box
@@ -319,8 +257,7 @@ def parse(argv=None):
     p.add_argument("--each", action="store_true",
                    help="figure with several quantities: one figure per quantity instead of sectors")
     p.add_argument("--circle-colours", nargs="+", default=None, metavar="NAME=COLOUR",
-                   help="circle colours, e.g. HERA=white LOFAR=#f5c400 (default: figure CIRCLE_COLOUR; movie chosen to "
-                        "show on the colour map)")
+                   help="circle colours, e.g. HERA=white LOFAR=#f5c400 (default: CIRCLE_COLOUR)")
     p.add_argument("--vmin", type=float, default=None, help="lower end of the colour scale (one quantity)")
     p.add_argument("--vmax", type=float, default=None, help="upper end of the colour scale (one quantity)")
     p.add_argument("--halos", default=None,
@@ -346,7 +283,7 @@ def parse(argv=None):
     p.add_argument("--no-sim-boxes", action="store_true",
                    help="figure: without the simulation boxes (SIM_BOXES): no squares, sizes or legend entry")
     p.add_argument("--figure-galaxies", type=int, default=0,
-                   help="figure: draw the N brightest galaxies of the slice as small spirals sized by M_UV "
+                   help="figure: draw the N brightest galaxies of the slice, sized by M_UV, on the box "
                         "(needs --halos)")
     p.add_argument("--fig-width", type=float, default=7.0, help="figure width [in] (default 7)")
     # movie
@@ -430,20 +367,19 @@ def parse(argv=None):
     p.add_argument("--crf", type=int, default=18, help="H.264 quality (default 18; lower = better)")
     p.add_argument("--no-text", action="store_true", help="no captions, title or scale bar")
     p.add_argument("--watermark", default=None, help="a line of text at the bottom of every frame (e.g. PRELIMINARY)")
-    p.add_argument("--galaxies", choices=("rings", "virial", "none"), default="rings",
-                   help="galaxies of --halos: open red rings sized by UV magnitude (default; as Davies et al. "
+    p.add_argument("--galaxies", choices=("markers", "virial", "none"), default="markers",
+                   help="galaxies of --halos: the --galaxy-marker sized by UV magnitude (default; as Davies et al. "
                         "2025), discs at the halo's comoving virial size, or none")
     p.add_argument("--max-galaxies", type=int, default=100,
-                   help="movie: about this many rings in a 1920x1080 frame; the brightest are kept, so fainter "
+                   help="movie: about this many galaxies in a 1920x1080 frame; the brightest are kept, so fainter "
                         "galaxies appear while zooming in (default 100)")
     p.add_argument("--band-galaxies", type=int, default=15,
                    help="figure: the brightest galaxies drawn in each band of the zoom panel (default 15)")
     p.add_argument("--muv-limit", type=float, default=None,
                    help="figure: draw every galaxy brighter than this M_UV in the zoom panel (instead of "
                         "--band-galaxies), with a legend entry")
-    p.add_argument("--galaxy-marker", choices=("spiral", "star", "cartoon"), default="cartoon",
-                   help="figure: the galaxies as thick green spiral cartoons (default), filled green stars or thin "
-                        "red spirals")
+    p.add_argument("--galaxy-marker", choices=("cartoon", "star"), default="cartoon",
+                   help="the galaxies as thick green spiral cartoons (default) or filled green stars")
     p.add_argument("--out", default=None, help="output file (default: see above)")
     p.add_argument("--log-file", default=None)
     a = p.parse_args(argv)
@@ -635,10 +571,19 @@ def load_rect_slice(a, quantities, drop_missing=False):
     return sl
 
 
+# The rect lightcones are made on distances that 21cmFAST's Lightconer.validate_options extends for the RSDs
+# (tuesday's rsd_lightconer), RSD_FAR_SLICES slices beyond the far end, and attrs.evolve keeps index_offset at the
+# released number of slices. So rect slice k shows box plane k - RSD_FAR_SLICES: measured -3 on EOS26 for all 970
+# slices at z = 5-9 (postprocess/sam_handoff/make_sets.py); EOS26_earlyEoR and the HII_DIM = 200 test have the same
+# cosmology, node redshifts and cell size, so the same extension.
+RSD_FAR_SLICES = 3
+
+
 def rect_plane(dist, k, cell, n):
-    """The box plane of rect slice k (21cmFAST RectilinearLightconer.coeval_subselect, index_offset = n_slices)."""
+    """The box plane of rect slice k: 21cmFAST RectilinearLightconer.coeval_subselect on the distances extended by
+    RSD_FAR_SLICES at the far end, with index_offset = the released number of slices."""
     pix = np.asarray(dist) / cell
-    return (-int(pix.max() - pix[k] + 1) + len(dist)) % n
+    return (-int(pix.max() + RSD_FAR_SLICES - pix[k] + 1) + len(dist)) % n
 
 
 # the coeval structure and field of each lightcone quantity (for the cube intro)
@@ -678,11 +623,9 @@ def read_cube_faces(run, q, z, plane, n, with_front=False):
 
 
 def read_halos(path, dist, k, cell, n, slab):
-    """Galaxies of a PerturbedHaloCatalog within slab/2 of the box plane of rect slice k.
+    """Galaxies of a PerturbedHaloCatalog within slab/2 of the box plane of rect slice k (rect_plane).
 
-    The rect lightconer takes box plane -int(d_max/cell - d_k/cell + 1) + n_slices (mod HII_DIM) for
-    slice k (21cmFAST RectilinearLightconer.coeval_subselect, index_offset = n_slices); halo_coords
-    (x, y, z) are along box axes (i, j, k). The arrays are cut to the n_halos attribute (21cmFAST
+    halo_coords (x, y, z) are along box axes (i, j, k). The arrays are cut to the n_halos attribute (21cmFAST
     may write a longer buffer). SFR = sfr_acg + sfr_mcg (Msun/s in the file) in Msun/yr, if present.
     """
     import h5py
@@ -702,7 +645,7 @@ def read_halos(path, dist, k, cell, n, slab):
     dz = (c[:, 2] - (plane + 0.5) * cell + L / 2) % L - L / 2
     s = np.abs(dz) < slab / 2
     log.info(f"galaxies: {s.sum()} of {nh} within {slab / 2} cMpc of plane {plane}"
-             + ("" if sfr is not None else " (no sfr_acg in the file: ring sizes from the halo mass)"))
+             + ("" if sfr is not None else " (no sfr_acg in the file: sizes from the halo mass)"))
     return c[s, 0], c[s, 1], m[s], (sfr[s].astype(np.float32) if sfr is not None else None)
 
 
@@ -774,9 +717,6 @@ class Colourer:
             lo_, hi_ = self.norm.vmin, self.norm.vmax
             self.norm = colors.Normalize(lo_ if vmin is None else vmin, hi_ if vmax is None else vmax)
         self.lut = (self.cmap(np.linspace(0, 1, 4096))[:, :3] * 255).astype(np.uint8)
-        # the colours of up to 20000 of the values (for the choice of the circle colours)
-        step = max(1, v.size // 20000)
-        self.sample = self(v[::step]) if v.size else None
 
     def set_range(self, lo, hi):
         """Colour range [lo, hi] in the scale's units (log10 for 'log'), for a scale that follows the
@@ -955,35 +895,19 @@ class Sampler:
 
 
 # ====================================================================== drawing helpers
-RING = "#ff3b30"  # galaxies: the movie's rings, the figure's spirals (red, as Davies et al. 2025)
-RING_RGB = (1.0, 0.231, 0.188)
-
-
 def ring_px(muv, fs=1.0):
-    """Ring radius [pixels at 1080p x fs] for a UV magnitude: 3 px at M_UV = -15, +2.6 px per magnitude."""
+    """Galaxy radius [pixels at 1080p x fs] for a UV magnitude: 3 px at M_UV = -15, +2.6 px per magnitude."""
     return fs * np.clip(3 + 2.6 * (-15 - np.asarray(muv, float)), 3, 26)
 
 
-def spiral(arms=4, axis=0.5, tilt=30):
-    """A small spiral galaxy as a scatter marker: arms curving out from near the centre, on a disc seen inclined
-    (its minor axis axis times the major one, which is tilt degrees from the horizontal). Scatter scales it to its
-    size; the dot at the centre is drawn separately."""
-    from matplotlib.path import Path
-    t = np.linspace(0, 1, 16)
-    r, turn = 0.25 + 0.75 * t, 2.4 * t  # each arm turns by 2.4 rad on its way out
-    a = [2 * np.pi * k / arms + turn for k in range(arms)]
-    verts = np.concatenate([np.c_[r * np.cos(ak), axis * r * np.sin(ak)] for ak in a])
-    c, s = np.cos(np.radians(tilt)), np.sin(np.radians(tilt))
-    verts = verts @ [[c, s], [-s, c]]  # rotated by tilt
-    return Path(verts, np.tile([Path.MOVETO] + [Path.LINETO] * (t.size - 1), arms))
-
-
-GALAXY_GREEN = "#00e676"  # the figure's stars and cartoons: brighter than the H-alpha/H-beta outline (#8CBD19)
+GALAXY_GREEN = "#00e676"  # the galaxies: brighter than the H-alpha/H-beta outline (#8CBD19)
+GALAXY_RGB = (0.0, 0.902, 0.463)
+MIN_GALAXY_PX = 16  # the movie's smallest galaxy [px at 1080p]: smaller, a cartoon no longer reads as a spiral
 
 
 def spiral_cartoon(arms=2, axis=0.6, tilt=30, width=0.42):
     """A thick spiral galaxy as a filled scatter marker: a bulge and arms that taper as they curve out, on a disc
-    seen inclined (as spiral())."""
+    seen inclined (its minor axis axis times the major one, which is tilt degrees from the horizontal)."""
     from matplotlib.path import Path
     t = np.linspace(0, 1, 24)
     r, turn, w = 0.3 + 0.7 * t, 3.0 * t, width * (1 - 0.85 * t)
@@ -1001,20 +925,16 @@ def spiral_cartoon(arms=2, axis=0.6, tilt=30, width=0.42):
     return Path(verts, codes)
 
 
-def draw_galaxies(axx, x, y, muv, marker="spiral"):
-    """The figure's galaxies, sized by M_UV as the movie's rings (ring_px at 1080p): small red spirals (the arms
-    and a dot at the centre), filled green stars or thick green spiral cartoons with a dark edge."""
-    r_pt = ring_px(muv, 0.6)  # [pt]
-    if marker == "star":
-        axx.scatter(x, y, s=(1.5 * r_pt) ** 2, marker="*", c=GALAXY_GREEN, edgecolors="black", linewidths=0.5,
-                    zorder=3.5)
-    elif marker == "cartoon":
-        axx.scatter(x, y, s=(2.6 * r_pt) ** 2, marker=spiral_cartoon(), c=GALAXY_GREEN, edgecolors="black",
-                    linewidths=0.4, zorder=3.5)
-    else:
-        axx.scatter(x, y, s=(2 * r_pt) ** 2, marker=spiral(), facecolors="none", edgecolors=RING, linewidths=0.6,
-                    zorder=3.5)
-        axx.scatter(x, y, s=(0.4 * r_pt) ** 2, c=RING, linewidths=0, zorder=3.5)
+def galaxy_marker(name):
+    """The scatter marker of --galaxy-marker, its size per ring_px radius and its edge width per point of radius."""
+    return (spiral_cartoon(), 2.6, 0.4) if name == "cartoon" else ("*", 1.5, 0.5)
+
+
+def draw_galaxies(axx, x, y, muv, marker="cartoon"):
+    """The figure's galaxies, sized by M_UV as the movie's (ring_px at 1080p): green with a dark edge."""
+    m, size, lw = galaxy_marker(marker)
+    axx.scatter(x, y, s=(size * ring_px(muv, 0.6)) ** 2, marker=m, c=GALAXY_GREEN, edgecolors="black", linewidths=lw,
+                zorder=3.5)
 
 
 def casing(colour):
@@ -1100,7 +1020,7 @@ def render_rgb(sl, colourers, sampler, quantities, xs, ys, origin, spin=0.0, box
 
 # ====================================================================== figure
 def draw_figure_footprints(fig, ax, fps, sl, centre, bands, box_in, cbars=True, gals=None, per_band=5,
-                           sim_boxes=SIM_BOXES, deg_axes=False, muv_limit=None, marker="spiral"):
+                           sim_boxes=SIM_BOXES, deg_axes=False, muv_limit=None, marker="cartoon"):
     """The other surveys of the figure (--footprints): large ones (circles) on the box; the others in a zoom
     panel, whose region is marked on the box. bands: (quantity, RGB image, Colourer) of the figure's quantity
     and of --inset-bands, shown side by side in the panel, each with its colour bar above it (the first one is
@@ -1225,10 +1145,8 @@ def draw_figure_footprints(fig, ax, fps, sl, centre, bands, box_in, cbars=True, 
     cells = [(handle(LINE_COLOUR[ln]), ln) for ln in lines] + [(handle(CIRCLE_COLOUR), "21-cm")]
     cells += [(handle(SIM_COLOUR), "Simulation reference")] if len(sim_boxes) else []
     if gals is not None and muv_limit is not None:  # the galaxies, with the marker of the panel
-        mk = {"star": dict(marker="*", ms=14), "cartoon": dict(marker=spiral_cartoon(), ms=16)}.get(marker)
-        if mk:
-            cells.append((Line2D([], [], ls="none", mfc=GALAXY_GREEN, mec="black", mew=0.5, **mk),
-                          rf"$M_{{\rm UV}}<{muv_limit:g}$"))
+        cells.append((Line2D([], [], ls="none", marker=galaxy_marker(marker)[0], ms=16 if marker == "cartoon" else 14,
+                             mfc=GALAXY_GREEN, mec="black", mew=0.5), rf"$M_{{\rm UV}}<{muv_limit:g}$"))
     style = dict(frameon=False, fontsize=14, handlelength=1.4, columnspacing=0.6, handletextpad=0.4, labelspacing=0.3)
     xl, yl = (x0 + Z / 2) / W, (y0 - 0.54) / H  # the legend's top, just under the panel's x labels
     leg = fig.legend(*zip(*cells), loc="upper center", bbox_to_anchor=(xl, yl), ncol=len(cells), **style)
@@ -1256,7 +1174,7 @@ def make_figure(sl, a, quantities, out):
     centre = a.centre if a.centre else (L / 2, L / 2)
     colourers = {q: Colourer(q, sl.fields[q], a.vmin, a.vmax) for q in quantities}
     ov = sl.at(a.overlay_freq) if a.overlay_freq else sl  # the redshift of the fields of view, footprints and names
-    insts = [(n, d, (a.circle_colours or {}).get(n, CIRCLE_COLOUR), ov.fov_cmpc(d)) for n, d, _ in INSTRUMENTS]
+    insts = [(n, d, (a.circle_colours or {}).get(n, CIRCLE_COLOUR), ov.fov_cmpc(d)) for n, d in INSTRUMENTS]
     if a.show_mwa:
         half = max(L / 2, max(D for *_, D in insts) / 2 * 1.04)
         lim = (centre[0] - half, centre[0] + half), (centre[1] - half, centre[1] + half)
@@ -1347,7 +1265,7 @@ def make_figure(sl, a, quantities, out):
     if a.figure_galaxies and sl.halos is not None and len(sl.halos[0]):
         muv = uv_magnitude(sl)
         j = np.argsort(muv)[: a.figure_galaxies]
-        draw_galaxies(ax, sl.halos[0][j], sl.halos[1][j], muv[j])
+        draw_galaxies(ax, sl.halos[0][j], sl.halos[1][j], muv[j], a.galaxy_marker)
         log.info(f"figure: {len(j)} brightest galaxies, M_UV {muv[j].min():.1f} to {muv[j].max():.1f}")
     if not one:
         # sector names along the edge of the frame
@@ -1418,17 +1336,17 @@ def plan_stops(sl, a, C, bubble, galaxy, sectors=False):
     L = sl.L
     aspect = a.W / a.H
     stops = []
-    insts = {n: (d, col, sl.fov_cmpc(d)) for n, d, col in INSTRUMENTS}
+    insts = {n: (d, sl.fov_cmpc(d)) for n, d in INSTRUMENTS}
     nu = f"{sl.nu:.0f} MHz"
     if a.start == "mwa":
-        d, col, D = insts["MWA"]
+        d, D = insts["MWA"]
         stops.append(Stop("MWA", D * 1.10, C, "MWA field of view",
                           f"{fmt_angle(d * 150 / sl.nu)} at {nu} ≈ {D / 1000:.1f} cGpc, wider than the box"))
     box_h = L * 1.06 if aspect >= 1 else L * 1.06 / aspect
     stops.append(Stop("box", box_h, (L / 2, L / 2), "EOS26 simulation box",
                       f"{L / 1000:g} cGpc across · {sl.N}³ cells of {sl.cell:g} cMpc"))
     for n in ("HERA", "LOFAR", "SKA-Low"):
-        d, col, D = insts[n]
+        d, D = insts[n]
         size = f"{D / 1000:.2f} cGpc" if D >= 1000 else f"{D:.0f} cMpc"
         stops.append(Stop(n, D * 1.12, C, f"{n} field of view", f"{fmt_angle(d * 150 / sl.nu)} at {nu} ≈ {size}"))
     if a.extras is not None:
@@ -1616,20 +1534,22 @@ class Renderer:
         self.im = ax.imshow(np.zeros((H, W, 3), np.uint8), origin="lower", interpolation="nearest",
                             extent=(0, 1, 0, 1), zorder=0)
         box = dict(boxstyle="round,pad=0.3", fc="black", ec="none", alpha=0.55)
-        # FoV circles (dark casing under a coloured dashed line) and their names
+        # FoV circles (solid, in the 21-cm colour on a dark casing, as the figure's) and their names
         self.circ = {}
-        for n, d, col in instruments(quantities, self.colourers, a.circle_colours):
+        for n, d in INSTRUMENTS:
             if n == "MWA" and not a.mwa:
                 continue
+            col = (a.circle_colours or {}).get(n, CIRCLE_COLOUR)
             r = sl.fov_cmpc(d) / 2
-            casing = Circle(C, r, fill=False, ec="black", lw=5 * fs, alpha=0.45, zorder=3)
-            line = Circle(C, r, fill=False, ec=col, lw=2.8 * fs, ls=(0, (4, 2.5)), zorder=3)
+            # a darker casing than the surveys': the 21-cm colour also shows on the orange of the absorption
+            casing = Circle(C, r, fill=False, ec="black", lw=6.5 * fs, alpha=0.85, zorder=3)
+            line = Circle(C, r, fill=False, ec=col, lw=2.8 * fs, zorder=3)
             lab = ax.text(0, 0, n, color="white", fontsize=18 * fs, ha="left", va="bottom", zorder=5,
                           bbox=dict(boxstyle="round,pad=0.25", fc="black", ec=col, lw=1.2 * fs, alpha=0.7))
             ax.add_patch(casing)
             ax.add_patch(line)
             self.circ[n] = (casing, line, lab, r)
-        self.deg150 = {n: d for n, d, _ in INSTRUMENTS}
+        self.deg150 = dict(INSTRUMENTS)
         # other surveys: thin solid outlines (dark casing), shown while a line is in band (draw: circ_alpha["_fp"])
         self.fp = []  # coloured by line (set per frame: draw_footprints); line2: a second line, dashed
         for i, entry in enumerate(FOOTPRINTS):
@@ -1663,7 +1583,7 @@ class Renderer:
         self.cube_edges = LineCollection([], colors="white", linewidths=1.3 * fs, alpha=0.75, zorder=3)
         ax.add_collection(self.cube_edges)
         self.cube_tex = None
-        # galaxies: open red rings sized by M_UV (rings), or discs at the comoving virial size (virial)
+        # galaxies: the figure's marker sized by M_UV (markers), or discs at the comoving virial size (virial)
         self.legend_artists = []
         self.gal = None
         have = sl.halos is not None and len(sl.halos[0])
@@ -1678,15 +1598,16 @@ class Renderer:
                 self.gal = dict(x=np.zeros(0), y=np.zeros(0), m=np.zeros(0), muv=np.zeros(0), rv=np.zeros(0),
                                 w=np.zeros(0))
             self.gal_n = a.max_galaxies * (W * H) / (1920 * 1080)
-            if a.galaxies == "rings":
-                self.g_art = ax.scatter([], [], s=[], facecolors="none", edgecolors=RING, linewidths=1.6 * fs,
-                                        zorder=6)
+            self.g_marker = galaxy_marker(a.galaxy_marker)
+            if a.galaxies == "markers":
+                self.g_art = ax.scatter([], [], s=[], marker=self.g_marker[0], c=GALAXY_GREEN, edgecolors="black",
+                                        linewidths=0.6 * fs, zorder=6)
             else:
                 self.h_glow = ax.scatter([], [], s=[], c="#ffb347", alpha=0.35, linewidths=0, zorder=6)
                 self.g_art = ax.scatter([], [], s=[], c="#fff4d6", edgecolors="#7a3d00", linewidths=0.6 * fs,
                                         zorder=7)
-            if a.galaxies == "rings" and not a.no_text:
-                # legend: three ring sizes in a dark box, top right (below the colour bar)
+            if a.galaxies == "markers" and not a.no_text:
+                # legend: three galaxy sizes in a dark box, top right (below the colour bar)
                 from matplotlib.patches import FancyBboxPatch
                 mags = (-16, -19, -22)
                 bw, bh = 260 * fs / W, 118 * fs / H  # box size in axes fractions
@@ -1698,8 +1619,10 @@ class Renderer:
                 xs_ = [bx + bw * f for f in (0.2, 0.5, 0.8)]
                 yr = by + bh * 0.45
                 self.legend_artists.append(ax.scatter(
-                    xs_, [yr] * 3, s=[(2 * ring_px(m, fs) * 0.72) ** 2 for m in mags], facecolors="none",
-                    edgecolors=RING, linewidths=1.6 * fs, transform=ax.transAxes, zorder=9))
+                    xs_, [yr] * 3, s=[(max(self.g_marker[1] * ring_px(m, fs), MIN_GALAXY_PX * fs) * 0.72) ** 2
+                                      for m in mags],
+                    marker=self.g_marker[0], c=GALAXY_GREEN, edgecolors="black", linewidths=0.6 * fs,
+                    transform=ax.transAxes, zorder=9))
                 for x, m in zip(xs_, mags):
                     self.legend_artists.append(ax.text(x, by + bh * 0.06, f"−{abs(m)}", transform=ax.transAxes,
                                                        ha="center", va="bottom", color="white", fontsize=13 * fs,
@@ -1969,7 +1892,7 @@ class Renderer:
             al = fade_out * fade_in * ov * band
             for art in (casing, line):
                 art.set_visible(al > 0.02)
-                art.set_alpha(al * (0.45 if art is casing else 1.0))
+                art.set_alpha(al * (0.85 if art is casing else 1.0))
             t = np.radians(LABEL_ANGLE.get(n, 45))
             lx, ly = self.C[0] + r * np.cos(t), self.C[1] + r * np.sin(t)
             fx, fy = (lx - x0) / w, (ly - y0) / h
@@ -1987,7 +1910,7 @@ class Renderer:
             g = self.gal
             m = (g["x"] > x0 - 1) & (g["x"] < x0 + w + 1) & (g["y"] > y0 - 1) & (g["y"] < y0 + h + 1)
             idx = np.flatnonzero(m)  # sorted brightest first
-            if a.galaxies == "rings":
+            if a.galaxies == "markers":
                 if self.gal_local:
                     # the brightest in the frame (galaxies near the slice plane of this frame only)
                     sel = idx[: int(self.gal_n)]
@@ -2004,8 +1927,9 @@ class Renderer:
                     fade = np.clip((mlim - g["muv"][sel]) / 0.25, 0, 1) if np.isfinite(mlim) else np.ones(len(sel))
                 r = ring_px(g["muv"][sel], fs)
                 self.g_art.set_offsets(np.c_[g["x"][sel], g["y"][sel]])
-                self.g_art.set_sizes((2 * r * 0.72) ** 2)
-                self.g_art.set_edgecolor(np.c_[np.tile(RING_RGB, (len(sel), 1)), fade * ov])
+                self.g_art.set_sizes((np.maximum(self.g_marker[1] * r, MIN_GALAXY_PX * fs) * 0.72) ** 2)
+                self.g_art.set_facecolor(np.c_[np.tile(GALAXY_RGB, (len(sel), 1)), fade * ov])
+                self.g_art.set_edgecolor(np.c_[np.zeros((len(sel), 3)), fade * ov])
                 self.g_art.set_visible(True)
             else:
                 dpx = 2 * g["rv"][idx] / pxs  # diameter in pixels
@@ -2391,7 +2315,7 @@ def plan_evolve(lc, a, sl, C, ep, size_of=None, h_start=None, h_end=None, centre
     z_end = ep["z_end"]
     k_start, k_end = lc.k_of_z(z_start), lc.k_of_z(z_end)
     z_slow = a.z_slow if a.z_slow is not None else (ep["z_slow"] or 20.0)
-    deg = {n: d for n, d, _ in INSTRUMENTS}
+    deg = dict(INSTRUMENTS)
     if size_of is None:
         size_of = lambda name, z: sl.fov_at(deg[name], z)  # noqa: E731
     if angle_size is None:  # an angle [deg] at z in the frame's units (cMpc)
@@ -3262,7 +3186,7 @@ def make_sky_movie(a, quantities, out=None, stills=False, plots=Path("plots"), q
     t_end = sky_target(patch or full, k_end, pc, min(15.0, 0.4 * pr), alpha_end) if (patch or full) else lonlat_vec(0, 0)
     lon_e, lat_e = np.degrees(np.arctan2(t_end[1], t_end[0])), np.degrees(np.arcsin(t_end[2]))
     log.info(f"end direction (lon, lat) = ({lon_e:.2f}, {lat_e:.2f}) deg at z = {z_end:.2f}; epochs {ep}")
-    deg = {n: d for n, d, _ in INSTRUMENTS}
+    deg = dict(INSTRUMENTS)
     frames, z_start, z_end = plan_evolve(
         shell, a, sl, (0.0, 0.0), ep,
         size_of=lambda name, z: 2 * np.sin(np.radians(deg[name] * 150 * (1 + z) / NU21) / 2),
