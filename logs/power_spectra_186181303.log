@@ -39,3 +39,19 @@ brightness_temp_dvdr_with_rsds: chunk z = 5.33-5.62 (2507 s)
 brightness_temp_dvdr_with_rsds: chunk z = 5.19-5.47 (2557 s)
 brightness_temp_dvdr_with_rsds: chunk z = 5.06-5.33 (2608 s)
 wrote /scratch/qp00/db9528/lightcones/EOS26_cache/power_spectra/brightness_temp_dvdr_with_rsds_10MHz.npz: 38 chunks, z = 5.19-31.11
+
+==== PBS output of job 186181303 (EOS26_power_spectra.o186181303, EOS26_power_spectra.e186181303), folded in by pbs_scripts/fold_pbs_output.py ====
+---- stdout not already in this log ----
+21cmFAST 4.3.2 -> /scratch/qp00/db9528/venvs/EOS26-v4.3_post-intel/lib/python3.13/site-packages/py21cmfast/__init__.py
+---- PBS resource summary ----
+======================================================================================
+                  Resource Usage on 2026-12-07 13:39:54:
+   Job Id:             186181303.gadi-pbs
+   Project:            qp00
+   Exit Status:        0
+   Service Units:      35.73
+   NCPUs Requested:    12                  CPU Time Used: 00:39:35        
+   Memory Requested:   96.0GB                Memory Used: 49.06GB         
+   Walltime Requested: 08:00:00            Walltime Used: 00:44:40        
+   JobFS Requested:    100.0MB                JobFS Used: 0B              
+======================================================================================

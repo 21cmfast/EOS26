@@ -12,3 +12,19 @@
 20:07:43 INFO     00.245 GB patch_nside4096: /scratch/qp00/db9528/lightcones/EOS26_cache/patch_nside4096.h5                                                     
 20:07:43 INFO     00.245 GB rect: /scratch/qp00/db9528/lightcones/EOS26_cache/rect.h5                                                                           
 20:07:43 INFO     00.245 GB Completed in 72480.8s                                                                                                               
+
+==== PBS output of job 185944412 (EOS26_lightcone_finalise.o185944412, EOS26_lightcone_finalise.e185944412), folded in by pbs_scripts/fold_pbs_output.py ====
+---- stdout not already in this log ----
+21cmFAST 4.3.2 -> /scratch/qp00/db9528/venvs/EOS26-v4.3_post-intel/lib/python3.13/site-packages/py21cmfast/__init__.py
+---- PBS resource summary ----
+======================================================================================
+                  Resource Usage on 2026-12-05 11:15:44:
+   Job Id:             185944412.gadi-pbs
+   Project:            qp00
+   Exit Status:        0
+   Service Units:      483.65
+   NCPUs Requested:    12                  CPU Time Used: 17:54:08        
+   Memory Requested:   48.0GB                Memory Used: 48.0GB          
+   Walltime Requested: 24:00:00            Walltime Used: 20:09:08        
+   JobFS Requested:    100.0MB                JobFS Used: 0B              
+======================================================================================
