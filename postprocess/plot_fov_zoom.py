@@ -57,7 +57,8 @@ first stop and to the end. The zoom halts on the field of view of each instrumen
 and from 1.5 s before its stop (--all-circles: whenever in band). Each caption stays --caption-seconds
 (3.5 s) on screen, also after the zoom has moved on from its stop. A line under the title gives z,
 frequency, cosmic time and the epoch (from the mean T_b and x_HI). Galaxies come from the catalogue of
-the node nearest each frame, within one cell of the frame's slice plane (read once per node and kept).
+the node nearest each frame, within one cell of the frame's slice plane (read once per node and kept); they
+and their legend fade in below --galaxies-zmax (default: 1 above the end, where the zoom slows).
 With several quantities (--quantity 4, 6, 8 or a list) the frames show sectors, as in the figure; their
 colour scales follow the redshift (--sector-scale), and without --end the zoom ends on the last field
 of view and keeps it to the end. After the last 21-cm stop, the footprints of other surveys appear while
@@ -328,8 +329,9 @@ def parse(argv=None):
     p.add_argument("--intro-quantity", default="ics",
                    help="evolving movie: the cube intro shows 'ics' (the initial density, default) or the shown "
                         "quantity's coeval at the first node ('same')")
-    p.add_argument("--galaxies-zmax", type=float, default=16.0,
-                   help="evolving movie: galaxies only below this redshift (default 16; one catalogue read per node)")
+    p.add_argument("--galaxies-zmax", type=float, default=None,
+                   help="evolving movie: the galaxies and their legend fade in from this redshift + 0.5 to - 0.5 "
+                        "(default: 1 above the end, where the zoom slows; one catalogue read per node)")
     p.add_argument("--target-search", type=float, default=300.0,
                    help="evolving movie: look for the end point within this distance of the box centre [cMpc]")
     p.add_argument("--start", choices=("box", "mwa"), default="box",
@@ -2577,6 +2579,12 @@ def load_galaxies(need, path_of, cache_dir, block=20_000_000):
     return out
 
 
+def galaxy_fade(a, z):
+    """Weight of the galaxies and their legend at redshift z in the evolving movies: 0 above --galaxies-zmax + 0.5,
+    1 below --galaxies-zmax - 0.5."""
+    return float(np.clip((a.galaxies_zmax + 0.5 - z) / 1.0, 0, 1))
+
+
 def make_evolve_movie(a, quantities, out=None, stills=False, plots=Path("plots"), qtag=""):
     """Zoom while moving through the lightcone in time (see the module docstring)."""
     if a.slice_file:
@@ -2611,6 +2619,8 @@ def make_evolve_movie(a, quantities, out=None, stills=False, plots=Path("plots")
     C = tuple(a.centre) if a.centre else choose_target(lc, k_end, a.end, W, H, cell, sl.L, a.target_search)
     log.info(f"end point ({C[0]:.0f}, {C[1]:.0f}) cMpc at z = {z_end:.2f}; epochs {ep}")
     frames, z_start, z_end = plan_evolve(lc, a, sl, C, ep)
+    if a.galaxies_zmax is None:
+        a.galaxies_zmax = z_end + 1.0
     # colour scales from slices along the way (the start, the absorption trough, the middle of the slow part, the end)
     zs_ = [z_start, z_end, 0.5 * (z_start + z_end)] + ([ep["z_trough"]] if ep["z_trough"] else [])
     sub = {}
@@ -2744,14 +2754,15 @@ def make_evolve_movie(a, quantities, out=None, stills=False, plots=Path("plots")
         R.zcur = z
         if gnodes is not None:
             g = None
-            if z <= a.galaxies_zmax + 0.5:
+            fade_z = galaxy_fade(a, z)
+            R.keys_alpha(1.0, legend=fade_z)
+            if fade_z > 0:
                 zn = float(gnodes[np.argmin(np.abs(gnodes - z))])
                 g = gals[zn]
             if g is not None and len(g["x"]):
                 zc = lc.plane_cmpc(s, cell)
                 dz = np.abs((g["zc"] - zc + sl.L / 2) % sl.L - sl.L / 2)
                 m = dz < slab / 2
-                fade_z = float(np.clip((a.galaxies_zmax + 0.5 - z) / 1.0, 0, 1))
                 R.gal = {"x": g["x"][m], "y": g["y"][m], "muv": g["muv"][m], "rv": np.zeros(m.sum()),
                          "w": (1 - (dz[m] / (slab / 2)) ** 2) * fade_z}
             else:
@@ -2768,7 +2779,7 @@ def make_evolve_movie(a, quantities, out=None, stills=False, plots=Path("plots")
         # the shift of the ending: the colour bar fades; the info lines fade out and, from half-way, back in for
         # the density
         w = mix[0]
-        R.keys_alpha(1 - w, legend=1.0)
+        R.keys_alpha(1 - w, legend=galaxy_fade(a, z))
         if not a.no_text:
             R.text_alpha(R.info, abs(1 - 2 * w))
             R.text_alpha(R.epoch, max(0.0, 1 - 2 * w))
@@ -3192,6 +3203,8 @@ def make_sky_movie(a, quantities, out=None, stills=False, plots=Path("plots"), q
         size_of=lambda name, z: 2 * np.sin(np.radians(deg[name] * 150 * (1 + z) / NU21) / 2),
         angle_size=lambda d, z: 2 * np.sin(np.radians(d) / 2),
         h_start=2.3, h_end=2 * np.sin(alpha_end), centre_of=lambda f: (0.0, 0.0))
+    if a.galaxies_zmax is None:
+        a.galaxies_zmax = z_end + 1.0
     # spin: the globe turns while it is whole, and stops when the zoom starts in earnest
     nspin = int(round((a.intro_seconds + a.seconds[0] + 0.6 * a.seconds[1]) * a.fps))
     ease = lambda v: v * v * (3 - 2 * v)  # noqa: E731
@@ -3332,7 +3345,9 @@ def make_sky_movie(a, quantities, out=None, stills=False, plots=Path("plots"), q
         d = float(cosmo.comoving_distance(z).to_value("Mpc"))
         if gnodes is not None:
             R.gal = {k: np.zeros(0) for k in ("x", "y", "muv", "rv", "w")}
-            if z <= a.galaxies_zmax + 0.5:
+            fade_z = galaxy_fade(a, z)
+            R.keys_alpha(1.0, legend=fade_z)
+            if fade_z > 0:
                 zn = float(gnodes[np.argmin(np.abs(gnodes - z))])
                 g = gals.get(zn)
                 if g is not None and len(g["x"]):
@@ -3346,7 +3361,7 @@ def make_sky_movie(a, quantities, out=None, stills=False, plots=Path("plots"), q
                     dz = np.abs(r - d)
                     m = (dz < slab / 2) & (nn @ et > np.cos(np.arcsin(min(0.999, h))))
                     R.gal = {"x": nn[m] @ er, "y": nn[m] @ eu, "muv": g["muv"][m], "rv": np.zeros(m.sum()),
-                             "w": 1 - (dz[m] / (slab / 2)) ** 2}
+                             "w": (1 - (dz[m] / (slab / 2)) ** 2) * fade_z}
         if not a.no_text:
             age = float(cosmo.age(z).to_value("Myr"))
             R.info.set_text(" · ".join(t for t in (label, f"z = {z:.2f}", f"{NU21 / (1 + z):.0f} MHz",
@@ -3357,7 +3372,7 @@ def make_sky_movie(a, quantities, out=None, stills=False, plots=Path("plots"), q
         if mix is None:
             return R.draw(h, cen, cap, al, spin=spin, ov=ov)
         w = mix[0]  # the shift of the ending, as in the rect movie
-        R.keys_alpha(1 - w, legend=1.0)
+        R.keys_alpha(1 - w, legend=galaxy_fade(a, z))
         if not a.no_text:
             R.text_alpha(R.info, abs(1 - 2 * w))
             R.text_alpha(R.epoch, max(0.0, 1 - 2 * w))
