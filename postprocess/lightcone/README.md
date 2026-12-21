@@ -77,6 +77,23 @@ python postprocess/lightcone/lightcone_quantity.py --quantity density --geometry
 python postprocess/lightcone/finalise_lightcones.py --log-file logs/lc_finalise.log
 ```
 
+## Line intensities ([CII])
+
+The [CII] lightcones are made from boxes of the [CII] surface brightness (Jy/sr) at the node redshifts, which `postprocess/lim/cii_boxes.py` computes with tuesday for two models: `deLooze14` (optimistic) and `Vallini15` (pessimistic). Their quantities are `cii_brightness_<model>` (`eos_lightcones.BOX_QUANTITIES`). They go up to z = 15 only, in their own lightcone directory, since a directory's lightcones must share their slices.
+
+```bash
+qsub -v ZMIN=7.2,ZMAX=7.2,MODELS=Vallini15 postprocess/lim/cii_boxes_job.sh   # one node first: time and memory
+qsub postprocess/lim/cii_boxes_job.sh                                         # the boxes, z = 5-15 (split with ZMIN/ZMAX)
+EOS26_LIGHTCONE_DIR=/scratch/qp00/$USER/lightcones_lim ZMAX=15 AFTER=<box job ids, joined by :> \
+  postprocess/lightcone/submit_lightcones.sh cii_brightness_deLooze14 cii_brightness_Vallini15 los_velocity
+```
+
+- **Boxes:** in `$EOS26_BOXES_DIR/<cache name>/` or `/scratch/qp00/$USER/boxes/<cache name>/`: 13.5 GB each, ~1.4 TB for two models. Delete them once the lightcones are made.
+- **What is in them:** see the docstring of `cii_boxes.py`. Only atomic-cooling galaxies emit; the halos below SAMPLER_MIN_MASS are included without shot noise. The boxes are in real space.
+- **RSDs:** finalise makes `cii_brightness_<model>_with_rsds` with the `los_velocity` of the same directory (`apply_line_rsds_on_disk`): 21cmFAST's RSD shift, as for T_b but without the dv/dr factor, since the line is optically thin. It then links all of them in `<geometry>.h5`.
+- **Size per run:** the [CII] lightcones 0.3 TB per model, as many with RSDs, and `los_velocity` 0.3 TB. That `los_velocity` is the one of the main directory below z = 15: once finalise is done it can be deleted, and finalise run again to link the rest.
+- **tuesday:** the boxes need tuesday with #139 (main since 14 Dec 2026). Update the venv: `source envs/use.sh v4.3_post && uv pip install --python "$(which python)" --upgrade-package tuesday-eor 'tuesday-eor @ git+https://github.com/21cmfast/tuesday@main'`.
+
 ## Environment
 
 The jobs use the venv `v4.3_post` (`source envs/use.sh v4.3_post`), with:
@@ -106,6 +123,7 @@ The freeze file it writes records the tuesday commit.
 | `submit_lightcones.sh` | Submits the per-quantity jobs, then the finalise job. |
 | `lightcone_job.sh`, `finalise_job.sh` | The PBS jobs. |
 | `test_against_21cmfast.py` | Comparison with `run_lightcone` on a 32³ run. |
+| `../lim/cii_boxes.py`, `../lim/cii_boxes_job.sh` | The [CII] boxes (Line intensities). |
 
 ## Outputs (`<out>/`)
 

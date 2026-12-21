@@ -34,7 +34,9 @@ When all parts of a quantity are complete, they are joined into one file, the sa
 a single call on the whole map would write.
 
 Besides the coeval fields and los_velocity, the quantities can be ``DERIVED_QUANTITIES``,
-computed at each node redshift from several coeval fields (``DerivedFields``).
+computed at each node redshift from several coeval fields (``DerivedFields``), and the
+line intensities of postprocess/lim/ (``BOX_QUANTITIES``), read from the boxes it writes
+at each node redshift (``BoxFields``).
 """
 
 from __future__ import annotations
@@ -64,7 +66,7 @@ GEOMETRIES = ("rect", "angular_plane", "healpix", "patch")
 #: Geometries whose maps are split into parts filled in parallel threads.
 SPLIT = ("healpix", "patch")
 #: The released quantities (decision list, 18 Nov), except those made in finalise
-#: (brightness_temp_dvdr_with_rsds) and the line intensities ([CII], later).
+#: (brightness_temp_dvdr_with_rsds) and the line intensities (``BOX_QUANTITIES``).
 #: brightness_temp is T_b without the dv/dr correction and RSDs; los_velocity is also
 #: what kSZ needs; sfrd_mcg, n_ion and xray_emissivity are the gridded galaxy properties
 #: of 21cmFAST's EmissivityFields.
@@ -95,6 +97,11 @@ NOT_RELEASED = ("tau_21", "brightness_temp_dvdr")
 DERIVED_QUANTITIES = ("gas_temperature",)
 GAS_TEMPERATURE_INPUTS = ("neutral_fraction", "z_reion", "density", "kinetic_temp_neutral",
                           "xray_ionised_fraction")
+#: Prefixes of the quantities read from the boxes of postprocess/lim/ (``box_path``) instead
+#: of the cache: cii_brightness_<model>, the [CII] surface brightness (Jy/sr) of a tuesday
+#: model (postprocess/lim/cii_boxes.py). Made in their own lightcone directory, up to the
+#: lower ZMAX of the line-intensity lightcones (postprocess/lightcone/README.md).
+BOX_QUANTITIES = ("cii_brightness_",)
 
 PLANE_N_LON = 2**15  # 0.66 arcmin, 1.5 cMpc at z = 5
 HEALPIX_NSIDE = 1024  # 3.4 arcmin pixels
@@ -365,6 +372,47 @@ class DerivedFields:
         return out
 
 
+# ── line-intensity boxes ─────────────────────────────────────────────────────
+
+
+def is_box_quantity(quantity: str) -> bool:
+    """Whether a quantity is read from the boxes of postprocess/lim/ (``BOX_QUANTITIES``)."""
+    return quantity.startswith(BOX_QUANTITIES)
+
+
+def box_path(boxes: str | Path, quantity: str, redshift: float) -> Path:
+    """The box of a quantity at a node redshift, in the directory ``boxes`` (``boxes_dir``)."""
+    return Path(boxes) / quantity / f"z{redshift:.4f}.h5"
+
+
+class BoxFields:
+    """``DerivedFields`` plus the boxes of postprocess/lim/ (``is_box_quantity``), float32."""
+
+    def __init__(self, fields, boxes: str | Path):
+        self._fields = fields
+        self._boxes = Path(boxes)
+        self.inputs = fields.inputs
+        self.node_redshifts = fields.node_redshifts
+        self.kinds = fields.kinds
+
+    def path(self, redshift: float, field: str) -> Path:
+        if is_box_quantity(field):
+            return box_path(self._boxes, field, redshift)
+        return self._fields.path(redshift, field)
+
+    def has(self, redshift: float, fields: Iterable[str]) -> bool:
+        fields = list(fields)
+        boxes = [f for f in fields if is_box_quantity(f)]
+        return (all(self.path(redshift, f).exists() for f in boxes)
+                and self._fields.has(redshift, [f for f in fields if f not in boxes]))
+
+    def read(self, redshift: float, field: str) -> np.ndarray:
+        if not is_box_quantity(field):
+            return self._fields.read(redshift, field)
+        with h5py.File(self.path(redshift, field), "r") as f:
+            return f["box"][()]
+
+
 # ── boxes shared by threads ──────────────────────────────────────────────────
 
 
@@ -568,7 +616,8 @@ def make_quantity(inputs, cache_dir: str | Path, quantity: str, geometries: Sequ
             result[g] = dst
     if single:
         groups.insert(0, single)
-    source = SharedFields(DerivedFields(CachedFields(cache)), n_threads=len(groups))
+    source = SharedFields(BoxFields(DerivedFields(CachedFields(cache)), boxes_dir(cache_dir)),
+                          n_threads=len(groups))
     log.info(f"{quantity}: {len(groups)} thread(s) for {list(geometries)} "
              f"({', '.join(f'{len(v[1])} parts of {k}' for k, v in split.items()) or 'no parts'})")
 
@@ -795,6 +844,35 @@ def apply_rsds_to_dvdr_on_disk(d: Path, inputs, *, n_rsd_subcells: int = N_RSD_S
     return out
 
 
+def apply_line_rsds_on_disk(d: Path, inputs, *, max_memory: float = 8e9,
+                            clobber: bool = False) -> list[Path]:
+    """``<quantity>_with_rsds.h5`` of the line intensities in ``d`` (``BOX_QUANTITIES``).
+
+    A line intensity is optically thin and has no dv/dr factor (unlike T_b), and 21cmFAST's RSD
+    shift conserves the line-of-sight integral of its input, so tuesday's apply_rsds_on_disk
+    applies to it as it is, with the los_velocity.h5 of ``d`` (made positive away from the
+    observer first). A file older than its inputs is made again.
+    """
+    from tuesday.simulators.py21cmfast.lightcones import WITH_RSDS, apply_rsds_on_disk
+
+    velocity = d / "los_velocity.h5"
+    lines = sorted(p.stem for p in d.glob("*.h5")
+                   if is_box_quantity(p.stem) and not p.stem.endswith(WITH_RSDS) and _complete(p))
+    if not lines:
+        return []
+    if not _complete(velocity):
+        log.info(f"{d.name}: no RSDs on {lines} yet; los_velocity missing or incomplete")
+        return []
+    fix_los_velocity_sign(d, max_memory=max_memory)
+    out = []
+    for q in lines:
+        dst = d / f"{q}{WITH_RSDS}.h5"
+        stale = dst.exists() and _older(dst, d / f"{q}.h5", velocity)
+        out += apply_rsds_on_disk(d, inputs, q, n_rsd_subcells=N_RSD_SUBCELLS,
+                                  max_memory=max_memory, clobber=clobber or stale).values()
+    return out
+
+
 def finalise(out_dir: str | Path, inputs, opts: Mapping, *, max_memory: float = 8e9,
              degrade_nside: int | None = None, clobber: bool = False) -> dict[str, Path]:
     """dv/dr, RSDs and a linked lightcone file per geometry; the intermediate files aside.
@@ -804,7 +882,8 @@ def finalise(out_dir: str | Path, inputs, opts: Mapping, *, max_memory: float = 
     (fix_los_velocity_sign); brightness_temp_dvdr (when brightness_temp, los_velocity and
     tau_21 are complete there; made again if older than them); with RSDs,
     brightness_temp_dvdr_with_rsds (apply_rsds_to_dvdr_on_disk; made again if of another
-    RSD_VERSION or older than its inputs); with ``degrade_nside``, the
+    RSD_VERSION or older than its inputs) and, for the line intensities, <quantity>_with_rsds
+    (apply_line_rsds_on_disk, when los_velocity is complete there); with ``degrade_nside``, the
     full-sky maps averaged to that Nside (not for EOS26); and ``<dir>.h5``, a 21cmFAST
     lightcone file linking to the complete files (``LightCone.from_file`` reads it; it
     needs the files next to it). In it, as in run_lightcone's output,
@@ -848,6 +927,8 @@ def finalise(out_dir: str | Path, inputs, opts: Mapping, *, max_memory: float = 
             else:
                 log.info(f"{d.name}: no dv/dr yet; missing or incomplete: "
                          f"{[q for q in need if not _complete(d / f'{q}.h5')]}")
+        if opts["rsds"]:
+            apply_line_rsds_on_disk(d, inputs, max_memory=max_memory, clobber=clobber)
         lc_distances = run.requested if opts["rsds"] else None
         if d.name == full_sky and degraded:
             if degrade_dir(d, out_dir / degraded, degrade_nside, clobber=clobber):
@@ -859,6 +940,23 @@ def finalise(out_dir: str | Path, inputs, opts: Mapping, *, max_memory: float = 
                 _set_aside(out_dir, d, links[d.name])
         log.info(f"{d.name}: finalised in {time.perf_counter() - t:.0f} s")
     return links
+
+
+def boxes_dir(cache_dir: str | Path) -> Path:
+    """Where postprocess/lim/ writes its boxes: $EOS26_BOXES_DIR/<cache name>, else scratch on Gadi.
+
+    On Gadi: /scratch/qp00/$USER/boxes/<cache directory name>; they can be deleted once their
+    lightcones are made. Elsewhere: <cache>/boxes.
+    """
+    import getpass
+
+    name = Path(str(cache_dir).rstrip("/")).name
+    if os.environ.get("EOS26_BOXES_DIR"):
+        return Path(os.environ["EOS26_BOXES_DIR"]).expanduser() / name
+    scratch = Path("/scratch/qp00")
+    if scratch.is_dir():
+        return scratch / getpass.getuser() / "boxes" / name
+    return Path(cache_dir) / "boxes"
 
 
 def default_out_dir(cache_dir: str | Path) -> Path:

@@ -25,7 +25,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT"
 
-# as eos_lightcones.DEFAULT_QUANTITIES (the released ones; [CII] later)
+# as eos_lightcones.DEFAULT_QUANTITIES (the released ones; [CII]: README.md, "Line intensities")
 DEFAULT_QUANTITIES="density brightness_temp spin_temperature neutral_fraction kinetic_temp_neutral J_21_LW sfrd_acg cumulative_recombinations los_velocity ionisation_rate_G12 sfrd_mcg n_ion xray_emissivity"
 if (( $# )); then QUANTITIES=("$@"); else read -ra QUANTITIES <<< "$DEFAULT_QUANTITIES"; fi
 if [[ " ${QUANTITIES[*]} " == *" brightness_temp "* ]]; then
