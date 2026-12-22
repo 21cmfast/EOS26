@@ -1140,3 +1140,98 @@
 23:11:59 DEBUG    00.226 TB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
                             (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/InitialConditions.h5'),              
                             dataset='/InitialConditions/OutputFields/lowres_density'))                                                                          
+25:09:04 INFO     25.450 GB [6/7] z=6.3140 Vallini15: mean 3.6072e+01 Jy/sr in 7696.7s (peak RSS 00.326 TB)                                                     
+25:09:07 DEBUG    00.305 GB Reading array of shape (1076894263,) and dtype float32 from disk                                                                    
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/6.17
+                            06/HaloCatalog.h5'), dataset='/HaloCatalog/OutputFields/halo_masses'))                                                              
+25:09:17 DEBUG    04.317 GB Reading array of shape (1076894263,) and dtype float32 from disk                                                                    
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/6.17
+                            06/HaloCatalog.h5'), dataset='/HaloCatalog/OutputFields/star_rng'))                                                                 
+25:09:24 DEBUG    08.328 GB Reading array of shape (1076894263,) and dtype float32 from disk                                                                    
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/6.17
+                            06/HaloCatalog.h5'), dataset='/HaloCatalog/OutputFields/sfr_rng'))                                                                  
+25:09:32 DEBUG    12.340 GB Reading array of shape (1076894263,) and dtype float32 from disk                                                                    
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/6.17
+                            06/HaloCatalog.h5'), dataset='/HaloCatalog/OutputFields/xray_rng'))                                                                 
+25:09:41 DEBUG    16.352 GB Reading array of shape (1076894263, 3) and dtype float32 from disk                                                                  
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/6.17
+                            06/HaloCatalog.h5'), dataset='/HaloCatalog/OutputFields/halo_coords'))                                                              
+25:10:06 DEBUG    28.387 GB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/InitialConditions.h5'),              
+                            dataset='/InitialConditions/OutputFields/lowres_vx'))                                                                               
+25:10:24 DEBUG    40.960 GB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/InitialConditions.h5'),              
+                            dataset='/InitialConditions/OutputFields/lowres_vy'))                                                                               
+25:10:41 DEBUG    53.533 GB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/InitialConditions.h5'),              
+                            dataset='/InitialConditions/OutputFields/lowres_vz'))                                                                               
+25:10:58 DEBUG    66.106 GB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/InitialConditions.h5'),              
+                            dataset='/InitialConditions/OutputFields/lowres_vx_2LPT'))                                                                          
+25:11:16 DEBUG    78.679 GB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/InitialConditions.h5'),              
+                            dataset='/InitialConditions/OutputFields/lowres_vy_2LPT'))                                                                          
+25:11:34 DEBUG    91.252 GB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/InitialConditions.h5'),              
+                            dataset='/InitialConditions/OutputFields/lowres_vz_2LPT'))                                                                          
+25:11:51 DEBUG    00.101 TB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/InitialConditions.h5'),              
+                            dataset='/InitialConditions/OutputFields/lowres_vcb'))                                                                              
+25:12:09 DEBUG    00.114 TB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/6.31
+                            40/781eb8161956f86187ceaf284bb6df67/TsBox.h5'), dataset='/TsBox/OutputFields/J_21_LW'))                                             
+25:12:50 DEBUG    00.126 TB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/6.31
+                            40/781eb8161956f86187ceaf284bb6df67/IonizedBox.h5'), dataset='/IonizedBox/OutputFields/ionisation_rate_G12'))                       
+25:13:15 DEBUG    00.138 TB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/6.31
+                            40/781eb8161956f86187ceaf284bb6df67/IonizedBox.h5'), dataset='/IonizedBox/OutputFields/z_reion'))                                   
+25:13:39 DEBUG    00.151 TB Calling ComputePerturbedHaloCatalog with following args:                                                                            
+25:13:39 DEBUG    00.151 TB     6.170555411733859                                                                                                               
+25:15:27 DEBUG    00.151 TB                                                                                                                                     
+25:15:27 DEBUG    00.151 TB             InitialConditions       1st:         End:         Min:         Max:         Mean:                                       
+25:15:27 DEBUG    00.151 TB                    lowres_density:  uninitialized                                                                                   
+25:15:27 DEBUG    00.151 TB                         lowres_vx:  1.3299e+01,  1.5238e+01, -4.6975e+01,  4.4279e+01, -3.0104e-07                                  
+25:15:27 DEBUG    00.151 TB                         lowres_vy: -2.6850e-01, -3.2608e-01, -4.4845e+01,  4.6838e+01,  7.7861e-08                                  
+25:15:27 DEBUG    00.151 TB                         lowres_vz:  5.6485e-01, -1.1940e+00, -4.6227e+01,  4.6413e+01,  3.9816e-07                                  
+25:15:27 DEBUG    00.151 TB                     hires_density:  uninitialized                                                                                   
+25:15:27 DEBUG    00.151 TB                    lowres_vx_2LPT:  2.2541e+00,  8.3663e-01, -4.9090e+01,  4.9992e+01, -1.9261e-06                                  
+25:15:27 DEBUG    00.151 TB                    lowres_vy_2LPT: -3.6052e+00, -1.0367e+00, -6.0607e+01,  5.3904e+01, -4.4344e-08                                  
+25:15:27 DEBUG    00.151 TB                    lowres_vz_2LPT: -7.1012e-01,  7.0897e-01, -4.8438e+01,  5.1543e+01, -2.1833e-06                                  
+25:15:27 DEBUG    00.151 TB                     hires_vx_2LPT:  uninitialized                                                                                   
+25:15:27 DEBUG    00.151 TB                     hires_vy_2LPT:  uninitialized                                                                                   
+25:15:27 DEBUG    00.151 TB                     hires_vz_2LPT:  uninitialized                                                                                   
+25:15:27 DEBUG    00.151 TB                        lowres_vcb:  2.8562e+01,  3.2078e+01,  2.1102e-02,  1.0719e+02,  2.6835e+01                                  
+25:15:27 DEBUG    00.151 TB                                                                                                                                     
+25:15:39 DEBUG    00.151 TB                                                                                                                                     
+25:15:39 DEBUG    00.151 TB                         TsBox       1st:         End:         Min:         Max:         Mean:                                       
+25:15:39 DEBUG    00.151 TB                  spin_temperature:  uninitialized                                                                                   
+25:15:39 DEBUG    00.151 TB             xray_ionised_fraction:  uninitialized                                                                                   
+25:15:39 DEBUG    00.151 TB              kinetic_temp_neutral:  uninitialized                                                                                   
+25:15:39 DEBUG    00.151 TB                           J_21_LW:  1.6623e+01,  1.6409e+01,  9.3386e+00,  5.1519e+02,  1.6133e+01                                  
+25:15:39 DEBUG    00.151 TB                              Q_HI: -0.6042724892996092                                                                              
+25:15:39 DEBUG    00.151 TB                                                                                                                                     
+25:16:04 DEBUG    00.151 TB                                                                                                                                     
+25:16:04 DEBUG    00.151 TB                    IonizedBox       1st:         End:         Min:         Max:         Mean:                                       
+25:16:04 DEBUG    00.151 TB                  neutral_fraction:  uninitialized                                                                                   
+25:16:04 DEBUG    00.151 TB               ionisation_rate_G12:  1.8582e-01,  3.9704e-01,  0.0000e+00,  1.3363e+00,  2.8278e-01                                  
+25:16:04 DEBUG    00.151 TB                           z_reion:  6.4602e+00,  6.4602e+00, -1.0000e+00,  1.9080e+01,  5.7600e+00                                  
+25:16:04 DEBUG    00.151 TB         cumulative_recombinations:  uninitialized                                                                                   
+25:16:04 DEBUG    00.151 TB            nion_unconditional_acg: 1.5988018212789825                                                                               
+25:16:04 DEBUG    00.151 TB            nion_unconditional_mcg: 0.0                                                                                              
+25:16:04 DEBUG    00.151 TB               log10_mturn_ave_acg: 8.355075349355005                                                                                
+25:16:04 DEBUG    00.151 TB               log10_mturn_ave_mcg: 8.111368956655241                                                                                
+25:16:04 DEBUG    00.151 TB                                                                                                                                     
+25:16:31 DEBUG    00.151 TB                                                                                                                                     
+25:16:31 DEBUG    00.151 TB                   HaloCatalog       1st:         End:         Min:         Max:         Mean:                                       
+25:16:31 DEBUG    00.151 TB                       halo_masses:  6.3839e+09,  5.9547e+09,  5.0119e+09,  1.1462e+13,  1.4494e+10                                  
+25:16:31 DEBUG    00.151 TB                          star_rng:  2.3409e-01,  8.4207e-01, -6.0808e+00,  6.1815e+00, -2.6281e-06                                  
+25:16:31 DEBUG    00.151 TB                           sfr_rng: -1.0885e+00,  2.1582e-01, -6.2288e+00,  6.2671e+00, -1.0591e-05                                  
+25:16:31 DEBUG    00.151 TB                          xray_rng: -1.0847e+00,  3.2348e+00, -5.8071e+00,  6.0757e+00,  1.9089e-05                                  
+25:16:31 DEBUG    00.151 TB                       halo_coords:  3.5863e-01,  2.2417e+03,  7.2420e-08,  2.2500e+03,  1.1248e+03                                  
+25:16:31 DEBUG    00.151 TB                           n_halos: 1076894263                                                                                       
+25:16:31 DEBUG    00.151 TB                       buffer_size: 1076894263                                                                                       
+25:16:31 DEBUG    00.151 TB                                                                                                                                     
+25:20:38 DEBUG    00.233 TB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
+                            (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/InitialConditions.h5'),              
+                            dataset='/InitialConditions/OutputFields/lowres_density'))                                                                          
