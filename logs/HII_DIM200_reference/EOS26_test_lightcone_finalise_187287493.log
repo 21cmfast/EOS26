@@ -1,0 +1,32 @@
+00:00:00 INFO     00.241 GB angular_plane: no dv/dr yet; missing or incomplete: ['brightness_temp', 'tau_21']                                                   
+00:00:00 INFO     00.252 GB angular_plane: los_velocity made positive away from the observer                                                                    
+00:00:45 INFO     00.306 GB angular_plane: finalised in 46 s                                                                                                    
+00:00:45 INFO     00.306 GB healpix_nside256: no dv/dr yet; missing or incomplete: ['brightness_temp', 'tau_21']                                                
+00:00:50 INFO     00.306 GB healpix_nside256: los_velocity made positive away from the observer                                                                 
+00:20:11 INFO     00.250 GB healpix_nside256: finalised in 1165 s                                                                                               
+00:20:11 INFO     00.250 GB patch_nside1024: no dv/dr yet; missing or incomplete: ['brightness_temp', 'tau_21']                                                 
+00:20:25 INFO     00.251 GB patch_nside1024: los_velocity made positive away from the observer                                                                  
+00:37:35 INFO     00.251 GB patch_nside1024: finalised in 1044 s                                                                                                
+00:37:45 INFO     00.249 GB rect: no dv/dr yet; missing or incomplete: ['brightness_temp', 'tau_21']                                                            
+00:38:06 INFO     00.251 GB rect: finalised in 32 s                                                                                                             
+00:38:06 INFO     00.251 GB angular_plane: /scratch/qp00/db9528/lightcones_lim/EOS26_test_HIIDIM200/angular_plane.h5                                            
+00:38:06 INFO     00.251 GB healpix_nside256: /scratch/qp00/db9528/lightcones_lim/EOS26_test_HIIDIM200/healpix_nside256.h5                                      
+00:38:06 INFO     00.251 GB patch_nside1024: /scratch/qp00/db9528/lightcones_lim/EOS26_test_HIIDIM200/patch_nside1024.h5                                        
+00:38:06 INFO     00.251 GB rect: /scratch/qp00/db9528/lightcones_lim/EOS26_test_HIIDIM200/rect.h5                                                              
+00:38:06 INFO     00.251 GB Completed in 2295.6s                                                                                                                
+
+==== PBS output of job 187287493 (EOS26_lightcone_finalise.o187287493, EOS26_lightcone_finalise.e187287493), folded in by pbs_scripts/fold_pbs_output.py ====
+---- stdout not already in this log ----
+21cmFAST 4.3.2 -> /scratch/qp00/db9528/venvs/EOS26-v4.3_post-intel/lib/python3.13/site-packages/py21cmfast/__init__.py
+---- PBS resource summary ----
+======================================================================================
+                  Resource Usage on 2026-12-21 17:55:45:
+   Job Id:             187287493.gadi-pbs
+   Project:            qp00
+   Exit Status:        0
+   Service Units:      16.37
+   NCPUs Requested:    12                  CPU Time Used: 00:33:12        
+   Memory Requested:   48.0GB                Memory Used: 12.92GB         
+   Walltime Requested: 24:00:00            Walltime Used: 00:40:55        
+   JobFS Requested:    100.0MB                JobFS Used: 0B              
+======================================================================================

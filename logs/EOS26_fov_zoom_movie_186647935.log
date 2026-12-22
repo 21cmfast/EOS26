@@ -1,0 +1,36 @@
+2026-12-11 14:51:14,385 end point (853, 1129) cMpc at z = 6.08; epochs {'z_slow': 20.523960078577026, 'z_trough': 14.835385666221747, 'z_x90': 11.41008919095842, 'z_end': 6.078474721701536}
+2026-12-11 14:51:14,448 evolution z = 35.00 -> 20.52 -> 12.50 -> 6.08 in 3 + 6 + 36 s; stops HERA at z = 12.50, LOFAR at z = 10.49, SKA-Low at z = 8.99, surveys at z = 7.80
+2026-12-11 14:52:07,693 galaxies of z = 7.5695: 289891 of 529249172 in 21 s
+2026-12-11 14:52:49,872 cube faces of InitialConditions.lowres_density at z = 34.6588 read in 42 s
+2026-12-11 14:53:38,971 cube faces of PerturbedField.density at z = 5.0000 read in 49 s
+2026-12-11 14:53:40,422 frame 0/1989  1 s
+2026-12-11 14:55:13,476 frame 150/1989  94 s
+2026-12-11 14:58:41,734 frame 300/1989  303 s
+2026-12-11 15:01:14,507 frame 450/1989  455 s
+2026-12-11 15:03:14,161 frame 600/1989  575 s
+2026-12-11 15:05:07,372 frame 750/1989  688 s
+2026-12-11 15:07:02,526 frame 900/1989  804 s
+2026-12-11 15:08:50,075 frame 1050/1989  911 s
+2026-12-11 15:10:21,858 frame 1200/1989  1003 s
+2026-12-11 15:11:47,199 frame 1350/1989  1088 s
+2026-12-11 15:13:06,383 frame 1500/1989  1167 s
+2026-12-11 15:14:20,221 frame 1650/1989  1241 s
+2026-12-11 15:15:47,578 frame 1800/1989  1329 s
+2026-12-11 15:17:15,713 frame 1950/1989  1417 s
+2026-12-11 15:17:27,703 wrote /scratch/qp00/db9528/EOS26/plots/movie/outputs/fov_evolve_EOS26_brightness_temp_with_rsds.mp4 (1989 frames, 66.3 s) in 1429 s
+
+==== PBS output of job 186647935 (EOS26_fov_zoom.o186647935, EOS26_fov_zoom.e186647935), folded in by pbs_scripts/fold_pbs_output.py ====
+---- stdout not already in this log ----
+21cmFAST 4.3.2 -> /scratch/qp00/db9528/venvs/EOS26-v4.3_post-intel/lib/python3.13/site-packages/py21cmfast/__init__.py
+---- PBS resource summary ----
+======================================================================================
+                  Resource Usage on 2026-12-11 15:17:42:
+   Job Id:             186647935.gadi-pbs
+   Project:            qp00
+   Exit Status:        0
+   Service Units:      22.19
+   NCPUs Requested:    4                   CPU Time Used: 00:31:06        
+   Memory Requested:   96.0GB                Memory Used: 41.2GB          
+   Walltime Requested: 04:00:00            Walltime Used: 00:27:44        
+   JobFS Requested:    100.0MB                JobFS Used: 0B              
+======================================================================================

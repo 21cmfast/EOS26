@@ -1,0 +1,46 @@
+2026-12-11 16:18:49,715 end point (917, 910) cMpc at z = 6.08; epochs {'z_slow': 20.523960078577026, 'z_trough': 14.835385666221747, 'z_x90': 11.41008919095842, 'z_end': 6.078474721701536}
+2026-12-11 16:18:49,784 evolution z = 35.00 -> 20.52 -> 12.50 -> 6.08 in 3 + 6 + 36 s; stops HERA at z = 12.50, LOFAR at z = 10.49, SKA-Low at z = 8.99, surveys at z = 7.80
+2026-12-11 16:20:25,137 galaxies of z = 6.0300: 110940 of 1145502017 in 66 s
+2026-12-11 16:21:11,504 galaxies of z = 6.1706: 623297 of 1076894263 in 46 s
+2026-12-11 16:22:05,051 galaxies of z = 6.3140: 702772 of 1009283712 in 54 s
+2026-12-11 16:22:36,337 galaxies of z = 6.4602: 735200 of 942900982 in 31 s
+2026-12-11 16:23:06,775 galaxies of z = 6.6095: 735195 of 877978432 in 30 s
+2026-12-11 16:23:43,271 galaxies of z = 6.7616: 699138 of 814686603 in 36 s
+2026-12-11 16:24:28,895 galaxies of z = 6.9169: 739621 of 753208660 in 46 s
+2026-12-11 16:25:14,036 galaxies of z = 7.0752: 737724 of 693770909 in 45 s
+2026-12-11 16:25:42,359 galaxies of z = 7.2367: 664154 of 636526096 in 28 s
+2026-12-11 16:26:18,769 galaxies of z = 7.4014: 624046 of 581636340 in 36 s
+2026-12-11 16:26:40,806 galaxies of z = 7.5695: 303923 of 529249172 in 22 s
+2026-12-11 16:27:22,725 cube faces of InitialConditions.lowres_density at z = 34.6588 read in 42 s
+2026-12-11 16:28:13,911 cube faces of PerturbedField.density at z = 5.0000 read in 49 s
+2026-12-11 16:28:15,603 frame 0/1989  2 s
+2026-12-11 16:29:53,030 frame 150/1989  99 s
+2026-12-11 16:33:43,578 frame 300/1989  330 s
+2026-12-11 16:36:42,319 frame 450/1989  508 s
+2026-12-11 16:39:06,062 frame 600/1989  652 s
+2026-12-11 16:41:16,108 frame 750/1989  782 s
+2026-12-11 16:43:12,694 frame 900/1989  899 s
+2026-12-11 16:45:08,448 frame 1050/1989  1014 s
+2026-12-11 16:47:00,102 frame 1200/1989  1126 s
+2026-12-11 16:48:43,593 frame 1350/1989  1230 s
+2026-12-11 16:50:23,956 frame 1500/1989  1330 s
+2026-12-11 16:52:00,040 frame 1650/1989  1426 s
+2026-12-11 16:53:56,545 frame 1800/1989  1543 s
+2026-12-11 16:55:31,851 frame 1950/1989  1638 s
+2026-12-11 16:55:43,680 wrote /scratch/qp00/db9528/EOS26/plots/movie/outputs/fov_evolve_EOS26_brightness_temp_with_rsds.mp4 (1989 frames, 66.3 s) in 1650 s
+
+==== PBS output of job 186654676 (EOS26_fov_zoom.o186654676, EOS26_fov_zoom.e186654676), folded in by pbs_scripts/fold_pbs_output.py ====
+---- stdout not already in this log ----
+21cmFAST 4.3.2 -> /scratch/qp00/db9528/venvs/EOS26-v4.3_post-intel/lib/python3.13/site-packages/py21cmfast/__init__.py
+---- PBS resource summary ----
+======================================================================================
+                  Resource Usage on 2026-12-11 16:55:54:
+   Job Id:             186654676.gadi-pbs
+   Project:            qp00
+   Exit Status:        0
+   Service Units:      30.68
+   NCPUs Requested:    4                   CPU Time Used: 00:38:59        
+   Memory Requested:   96.0GB                Memory Used: 42.68GB         
+   Walltime Requested: 04:00:00            Walltime Used: 00:38:21        
+   JobFS Requested:    100.0MB                JobFS Used: 0B              
+======================================================================================
