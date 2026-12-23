@@ -1,0 +1,26 @@
+00:00:00 INFO     00.195 GB gc.isenabled() = False (expected: False)                                                                                            
+00:00:00 INFO     00.197 GB EOS26: cii_brightness_deLooze14 [patch], cache /g/data/qp00/db9528/EOS26_cache/ -> /scratch/qp00/db9528/lightcones_lim/EOS26_cache; 
+                            options {'zmin': 5.01, 'zmax': 15.0, 'plane_n_lon': 32768, 'healpix_nside': 1024, 'healpix_level': 2, 'patch_nside': 4096,          
+                            'patch_level': 1, 'patch_radius_deg': 45.0, 'patch_center_deg': (0.0, 0.0), 'rotation': None, 'rsds': True}                         
+00:04:41 INFO     02.423 GB cii_brightness_deLooze14: 48 thread(s) for ['patch'] (48 parts of patch)                                                            
+01:01:25 INFO     36.430 GB cii_brightness_deLooze14: filled in 3404 s, 51 boxes read                                                                           
+01:45:22 INFO     38.708 GB cii_brightness_deLooze14: joined 48 parts ->                                                                                        
+                            /scratch/qp00/db9528/lightcones_lim/EOS26_cache/patch_nside4096/cii_brightness_deLooze14.h5                                         
+01:45:23 INFO     38.709 GB Completed cii_brightness_deLooze14 (patch) in 6323.1s -> {'patch':                                                                  
+                            PosixPath('/scratch/qp00/db9528/lightcones_lim/EOS26_cache/patch_nside4096/cii_brightness_deLooze14.h5')}                           
+
+==== PBS output of job 187400550 (lc_cii_brightne.o187400550, lc_cii_brightne.e187400550), folded in by pbs_scripts/fold_pbs_output.py ====
+---- stdout not already in this log ----
+21cmFAST 4.3.2 -> /scratch/qp00/db9528/venvs/EOS26-v4.3_post-intel/lib/python3.13/site-packages/py21cmfast/__init__.py
+---- PBS resource summary ----
+======================================================================================
+                  Resource Usage on 2026-12-23 06:10:17:
+   Job Id:             187400550.gadi-pbs
+   Project:            qp00
+   Exit Status:        0
+   Service Units:      170.00
+   NCPUs Requested:    48                  CPU Time Used: 32:06:59        
+   Memory Requested:   190.0GB               Memory Used: 156.72GB        
+   Walltime Requested: 08:00:00            Walltime Used: 01:46:15        
+   JobFS Requested:    100.0MB                JobFS Used: 0B              
+======================================================================================

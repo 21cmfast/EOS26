@@ -1,0 +1,46 @@
+00:00:00 INFO     00.196 GB gc.isenabled() = False (expected: False)                                                                                            
+00:00:00 INFO     00.197 GB EOS26_earlyEoR: cii_brightness_deLooze14 [healpix], cache /g/data/qp00/db9528/EOS26_earlyEoR_cache/ ->                              
+                            /scratch/qp00/db9528/lightcones_lim/EOS26_earlyEoR_cache; options {'zmin': 5.01, 'zmax': 15.0, 'plane_n_lon': 32768,                
+                            'healpix_nside': 1024, 'healpix_level': 2, 'patch_nside': 4096, 'patch_level': 1, 'patch_radius_deg': 45.0, 'patch_center_deg':     
+                            (0.0, 0.0), 'rotation': None, 'rsds': True}                                                                                         
+00:04:22 INFO     03.396 GB cii_brightness_deLooze14: 48 thread(s) for ['healpix'] (48 parts of healpix)                                                        
+
+==== PBS output of job 187400537 (lc_cii_brightne.o187400537, lc_cii_brightne.e187400537), folded in by pbs_scripts/fold_pbs_output.py ====
+---- stdout not already in this log ----
+21cmFAST 4.3.2 -> /scratch/qp00/db9528/venvs/EOS26-v4.3_post-intel/lib/python3.13/site-packages/py21cmfast/__init__.py
+---- stderr ----
+Traceback (most recent call last):
+  File "/scratch/qp00/db9528/EOS26/postprocess/lightcone/lightcone_quantity.py", line 112, in <module>
+    files = el.make_quantity(inputs, cache_dir, args.quantity, args.geometry, out_dir, opts,
+                             threads=args.threads, partial=args.partial, clobber=args.clobber,
+                             keep_parts=args.keep_parts)
+  File "/scratch/qp00/db9528/EOS26/postprocess/lightcone/eos_lightcones.py", line 636, in make_quantity
+    f.result()
+    ~~~~~~~~^^
+  File "/home/376/db9528/.local/share/uv/python/cpython-3.13.14-linux-x86_64-gnu/lib/python3.13/concurrent/futures/_base.py", line 460, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "/home/376/db9528/.local/share/uv/python/cpython-3.13.14-linux-x86_64-gnu/lib/python3.13/concurrent/futures/_base.py", line 402, in __get_result
+    raise self._exception
+  File "/home/376/db9528/.local/share/uv/python/cpython-3.13.14-linux-x86_64-gnu/lib/python3.13/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+  File "/scratch/qp00/db9528/EOS26/postprocess/lightcone/eos_lightcones.py", line 627, in fill
+    return make_lightcones_on_disk(group, [quantity], source, out_dir,
+                                   partial=partial, clobber=clobber)
+  File "/scratch/qp00/db9528/venvs/EOS26-v4.3_post-intel/lib/python3.13/site-packages/tuesday/simulators/py21cmfast/lightcones.py", line 660, in make_lightcones_on_disk
+    raise FileNotFoundError(
+    ...<3 lines>...
+    )
+FileNotFoundError: ['cii_brightness_deLooze14'] are not cached at 1 node redshifts (5.0 to 5.0); use partial=True to fill the intervals whose boxes are cached
+---- PBS resource summary ----
+======================================================================================
+                  Resource Usage on 2026-12-23 09:35:41:
+   Job Id:             187400537.gadi-pbs
+   Project:            qp00
+   Exit Status:        1
+   Service Units:      8.40
+   NCPUs Requested:    48                  CPU Time Used: 00:04:23        
+   Memory Requested:   190.0GB               Memory Used: 3.99GB          
+   Walltime Requested: 12:00:00            Walltime Used: 00:05:15        
+   JobFS Requested:    100.0MB                JobFS Used: 0B              
+======================================================================================

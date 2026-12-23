@@ -1,0 +1,27 @@
+00:00:00 INFO     00.195 GB gc.isenabled() = False (expected: False)                                                                                            
+00:00:00 INFO     00.197 GB EOS26: cii_brightness_deLooze14 [healpix], cache /g/data/qp00/db9528/EOS26_cache/ ->                                                
+                            /scratch/qp00/db9528/lightcones_lim/EOS26_cache; options {'zmin': 5.01, 'zmax': 15.0, 'plane_n_lon': 32768, 'healpix_nside': 1024,  
+                            'healpix_level': 2, 'patch_nside': 4096, 'patch_level': 1, 'patch_radius_deg': 45.0, 'patch_center_deg': (0.0, 0.0), 'rotation':    
+                            None, 'rsds': True}                                                                                                                 
+00:04:23 INFO     03.396 GB cii_brightness_deLooze14: 48 thread(s) for ['healpix'] (48 parts of healpix)                                                        
+01:59:30 INFO     30.876 GB cii_brightness_deLooze14: filled in 6907 s, 51 boxes read                                                                           
+02:19:27 INFO     33.898 GB cii_brightness_deLooze14: joined 48 parts ->                                                                                        
+                            /scratch/qp00/db9528/lightcones_lim/EOS26_cache/healpix_nside1024/cii_brightness_deLooze14.h5                                       
+02:19:27 INFO     33.899 GB Completed cii_brightness_deLooze14 (healpix) in 8367.1s -> {'healpix':                                                              
+                            PosixPath('/scratch/qp00/db9528/lightcones_lim/EOS26_cache/healpix_nside1024/cii_brightness_deLooze14.h5')}                         
+
+==== PBS output of job 187400549 (lc_cii_brightne.o187400549, lc_cii_brightne.e187400549), folded in by pbs_scripts/fold_pbs_output.py ====
+---- stdout not already in this log ----
+21cmFAST 4.3.2 -> /scratch/qp00/db9528/venvs/EOS26-v4.3_post-intel/lib/python3.13/site-packages/py21cmfast/__init__.py
+---- PBS resource summary ----
+======================================================================================
+                  Resource Usage on 2026-12-23 06:44:24:
+   Job Id:             187400549.gadi-pbs
+   Project:            qp00
+   Exit Status:        0
+   Service Units:      224.61
+   NCPUs Requested:    48                  CPU Time Used: 82:24:33        
+   Memory Requested:   190.0GB               Memory Used: 128.69GB        
+   Walltime Requested: 12:00:00            Walltime Used: 02:20:23        
+   JobFS Requested:    100.0MB                JobFS Used: 0B              
+======================================================================================
