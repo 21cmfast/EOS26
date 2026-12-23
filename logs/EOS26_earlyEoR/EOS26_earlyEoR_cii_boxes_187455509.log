@@ -190,3 +190,22 @@
 02:47:36 DEBUG    00.295 TB Reading array of shape (1500, 1500, 1500) and dtype float32 from disk                                                               
                             (H5Backend(path=PosixPath('/g/data/qp00/db9528/EOS26_earlyEoR_cache/2427d646137e82fd72cd708d5a10536f/42/InitialConditions.h5'),     
                             dataset='/InitialConditions/OutputFields/lowres_density'))                                                                          
+04:55:21 INFO     25.430 GB [1/1] z=5.0000 Vallini15: mean 1.1279e+02 Jy/sr in 8858.2s (peak RSS 00.396 TB)                                                     
+04:55:23 INFO     00.285 GB wrote 2 boxes                                                                                                                       
+04:55:23 INFO     00.285 GB Completed in 17723.4s                                                                                                               
+
+==== PBS output of job 187455509 (EOS26_cii_boxes.o187455509, EOS26_cii_boxes.e187455509), folded in by pbs_scripts/fold_pbs_output.py ====
+---- stdout not already in this log ----
+21cmFAST 4.3.2 -> /scratch/qp00/db9528/venvs/EOS26-v4.3_post-intel/lib/python3.13/site-packages/py21cmfast/__init__.py
+---- PBS resource summary ----
+======================================================================================
+                  Resource Usage on 2026-12-23 18:31:50:
+   Job Id:             187455509.gadi-pbs
+   Project:            qp00
+   Exit Status:        0
+   Service Units:      324.30
+   NCPUs Requested:    16                  CPU Time Used: 06:25:32        
+   Memory Requested:   700.0GB               Memory Used: 544.88GB        
+   Walltime Requested: 10:00:00            Walltime Used: 04:56:30        
+   JobFS Requested:    500.0MB                JobFS Used: 0B              
+======================================================================================
