@@ -19,10 +19,10 @@
 #   qsub -v TEST=1 -q normal -l ncpus=4,mem=16gb,walltime=02:00:00 postprocess/lim/cii_boxes_job.sh
 #
 # Resubmit the same job to resume: complete boxes are skipped.
-# Memory (estimate at z = 5, not measured): the initial conditions read by tuesday for each box
-# ~100 GB, the previous TsBox and IonizedBox 40 GB, the halos ~120 GB, the sub-sampler grids
-# ~0.1 TB at their peak: ~0.3 TB. Time (estimate from a 86^3 box, not measured at 1500^3):
-# 1-2 h per box, two boxes (models) per node redshift, 51 node redshifts up to z = 15.
+# Memory and time (measured on both EOS26 runs, Dec 2026): peak 0.23 TiB at z ~ 11, rising to
+# 0.40 TiB at z = 5.0, so a job that includes z = 5.0 needs -l mem=600gb (400gb was killed there);
+# 1.75-2.45 h per box (slower at low z), two boxes (models) per node redshift, 51 node redshifts
+# up to z = 15, ~10k SU per run.
 # Output: 13.5 GB per box, ~1.4 TB for two models, in eos_lightcones.boxes_dir (scratch).
 # Env: EOS26_TEMPLATE (EOS26; the run), TEST (0), MODELS (cii_boxes.MODELS; separated by +),
 #      ZMIN, ZMAX (cii_boxes.ZMAX), CLOBBER (0), EOS26_BOXES_DIR (output root),
