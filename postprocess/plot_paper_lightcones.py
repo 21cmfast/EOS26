@@ -46,7 +46,11 @@ thermal  Full width: violins of the gas temperature of the fully ionised and the
 
 <lightcone dir> is --dir, else that of the run of $EOS26_TEMPLATE (postprocess/lightcone): on the
 laptop <cache>/lightcones, e.g. EOS26_earlyEoR_cache/lightcones. Each image pixel is the mean of
-the lightcone samples that fall in it (empty pixels: the nearest sample).
+the lightcone samples that fall in it (empty pixels: the nearest sample). The [C II] quantities (cii_*)
+are read from the line-intensity lightcones, --lim-dir, else eos_lightcones.lim_out_dir (on the laptop
+<cache>/lightcones_lim): angular_plane/<q>.h5 for the arc and figure_data.h5 (export_figure_data.py --dir
+<that dir>) for the bands. They need the slices of the other quantities: the [C II] lightcone of the
+figures covers z = 5-35 (the [C II] lightcones of the release stop at z = 15).
 """
 import argparse
 import sys
@@ -61,8 +65,22 @@ HERE = Path(__file__).resolve().parent
 REPO = next(p for p in HERE.parents if (p / "run_scripts").is_dir())
 NU21 = 1420.405751768  # MHz
 RSD = "brightness_temp_dvdr_with_rsds"
+#: The [C II] surface brightness shown (postprocess/lim): the optimistic model, with RSDs as the 21-cm signal,
+#: from its lightcone of z = 5-35 (lightcone/README.md, "Figures").
+CII = "cii_brightness_deLooze14_with_rsds"
+CII_QUANTITIES = [f"cii_brightness_{m}{s}" for m in ("deLooze14", "Vallini15") for s in ("_with_rsds", "")]
 SECONDS_PER_YEAR = 3.15576e7
 KM_PER_MPC = 3.0856776e19
+
+
+#: Colour limits of the [C II] maps, log10 Jy/sr, the same for both models (per 1.5 cMpc cell, De Looze et al. 2014:
+#: 1st percentile -0.6 at z = 5 and -1.4 at z = 10, 99.5th 4.1 at z = 5)
+CII_LIMITS = (-1, 4)
+
+
+def is_line(q):
+    """Whether q is a line intensity of postprocess/lim (read from the line-intensity lightcones)."""
+    return q.startswith("cii_")
 
 
 def physical(q, values, z):
@@ -96,6 +114,8 @@ SPEC = {
     "cumulative_recombinations": ("Recombinations", r"$N_{\rm rec}$", "Reds_r", "lin", (0, 3), 1),
     "brightness_temp": ("21-cm signal, no velocity terms", r"$\delta T_{\rm b}$ [mK]", "EoR", "lin", (-150, 30), 1),
     RSD: ("21-cm signal", r"$\delta T_{\rm b}$ [mK]", "EoR", "lin", (-150, 30), 1),
+    **{q: ("[C II] line", r"$\log_{10} I_{\rm [C\,II]}$ [Jy sr$^{-1}$]", "cividis", "log", CII_LIMITS, 1)
+       for q in CII_QUANTITIES},
 }
 # arc labels: the quantity name (on one side of its sector, NAME_POS) and, after a newline, the units of the
 # colour bar's tick labels (with the colour bar, on the other side) (log quantities are labelled
@@ -104,10 +124,11 @@ ARC_NAME = {"density": "Density\n" r"$1+\delta$", "sfrd_acg": "Star formation\n"
             "J_21_LW": "Lyman–Werner\n" r"$J_{\rm LW,21}$", "kinetic_temp_neutral": "Neutral-gas temperature\n[K]",
             "gas_temperature": "Gas temperature\n[K]",
             "spin_temperature": "Spin temperature\n[K]", RSD: "21-cm signal\n[mK]", "brightness_temp": "21-cm signal\n[mK]",
-            "neutral_fraction": "Neutral fraction"}
-ARC = ["density", "sfrd_acg", "gas_temperature", RSD, "neutral_fraction"]
+            "neutral_fraction": "Neutral fraction",
+            **{q: "[C II] line\n" r"[Jy sr$^{-1}$]" for q in CII_QUANTITIES}}
+ARC = ["density", CII, "gas_temperature", RSD, "neutral_fraction"]
 # n_ion and xray_emissivity are left out of the figure: they follow the star formation of ACGs
-BANDS = ["density", "los_velocity", "sfrd_acg", "sfrd_mcg", "J_21_LW", "ionisation_rate_G12", "gas_temperature",
+BANDS = ["density", "los_velocity", CII, "sfrd_mcg", "J_21_LW", "ionisation_rate_G12", "gas_temperature",
          "spin_temperature", "neutral_fraction", "cumulative_recombinations", RSD]
 
 
@@ -173,6 +194,18 @@ def lightcone_dir(args):
     return el.default_out_dir(settings.inputs_for_run(False, False)[0])
 
 
+def lim_dir(args):
+    """The line-intensity lightcones of the run (--lim-dir, else eos_lightcones.lim_out_dir)."""
+    if args.lim_dir:
+        return Path(args.lim_dir)
+    sys.path.insert(1, str(REPO / "run_scripts"))
+    sys.path.insert(1, str(REPO / "postprocess" / "lightcone"))
+    import eos_lightcones as el
+    import settings
+
+    return el.lim_out_dir(settings.inputs_for_run(False, False)[0])
+
+
 def store(directory, q):
     """The open angular-plane store of q (brightness_temp if finalise has not made RSD yet)."""
     for name in (q, "brightness_temp") if q == RSD else (q,):
@@ -192,11 +225,12 @@ def arc(args):
     plt = style()
     t0 = time.time()
     src = lightcone_dir(args) / "angular_plane"
+    src_lim = lim_dir(args) / "angular_plane"
     qs = args.quantities or ARC
     n = len(qs)
     edges = np.linspace(-args.width / 2, args.width / 2, n + 1)  # longitudes [deg], left to right
 
-    with store(src, qs[0]) as h:
+    with store(src_lim if is_line(qs[0]) else src, qs[0]) as h:
         dist = h["lightcone_distances"][:] / 1e3  # cGpc
         zs = h["lightcone_redshifts"][:]
         n_lon = h["lightcone"].shape[0]
@@ -250,8 +284,11 @@ def arc(args):
     scales = []
     for i, q in enumerate(qs):
         rows = np.flatnonzero((lon >= edges[i]) & (lon < edges[i + 1]))
-        with store(src, q) as h:  # read as contiguous runs of rows
+        with store(src_lim if is_line(q) else src, q) as h:  # read as contiguous runs of rows
             ds = h["lightcone"]
+            dq = h["lightcone_distances"][k0:k1] / 1e3
+            if dq.shape != d.shape or not np.allclose(dq, d):
+                sys.exit(f"{q}: other slices than {qs[0]} from z = {args.zmin:g} to {args.zmax:g}")
             runs = np.split(rows, np.flatnonzero(np.diff(rows) != 1) + 1)
             block = np.concatenate([ds[r[0]:r[-1] + 1, k0:k1] for r in runs]).astype(np.float64)
         order = np.argsort(lon[rows])
@@ -532,7 +569,8 @@ BAND_LABELS = {"density": r"$\log(1+\delta)$", "los_velocity": "$v_\\parallel$\n
                "ionisation_rate_G12": r"$\log\Gamma_{12}$", "kinetic_temp_neutral": "$\\log T_{\\rm K}$\n[K]",
                "gas_temperature": "$\\log T$\n[K]",
                "spin_temperature": "$\\log T_{\\rm S}$\n[K]", "neutral_fraction": r"$x_{\rm HI}$",
-               "cumulative_recombinations": r"$N_{\rm rec}$", RSD: "$\\delta T_{\\rm b}$\n[mK]"}
+               "cumulative_recombinations": r"$N_{\rm rec}$", RSD: "$\\delta T_{\\rm b}$\n[mK]",
+               **{q: "$\\log I_{\\rm [C\\,II]}$\n[Jy sr$^{-1}$]" for q in CII_QUANTITIES}}
 
 
 def draw_bands(plt, entries, args, out, label_size=BAND_FS["label"], label_w=BAND_LABEL_W):
@@ -595,19 +633,26 @@ def draw_bands(plt, entries, args, out, label_size=BAND_FS["label"], label_w=BAN
 
 def bands(args):
     """One plane of the rect lightcone of each quantity (box cells x = 0, the first --band-width cMpc in y)."""
-    plt = style()
     path = lightcone_dir(args) / "figure_data.h5"
     if not path.exists():
         sys.exit(f"no {path}: run postprocess/export_figure_data.py on Gadi and copy its output here")
-    with h5py.File(path, "r") as f:
-        dist = f["lightcone_distances"][:] / 1e3  # cGpc
-        zs = f["lightcone_redshifts"][:]
-        qs = [q for q in (args.quantities or BANDS) if f"rect/{q}" in f]
-        missing = [q for q in (args.quantities or BANDS) if f"rect/{q}" not in f]
-        if missing:
-            print(f"not in {path.name}: {missing}")
-        n_cells = int(round(args.band_width / args.cell))
-        entries = [(BAND_LABELS.get(q, SPEC[q][1]), q, physical(q, f[f"rect/{q}"][:n_cells], zs), dist, zs) for q in qs]
+    path_lim = lim_dir(args) / "figure_data.h5"  # the line intensities (their own slices)
+    n_cells = int(round(args.band_width / args.cell))
+    entries, missing = [], []
+    for q in args.quantities or BANDS:
+        p = path_lim if is_line(q) else path
+        if not p.exists():
+            missing.append(q)
+            continue
+        with h5py.File(p, "r") as f:
+            if f"rect/{q}" not in f:
+                missing.append(q)
+                continue
+            dist = f["lightcone_distances"][:] / 1e3  # cGpc
+            zs = f["lightcone_redshifts"][:]
+            entries.append((BAND_LABELS.get(q, SPEC[q][1]), q, physical(q, f[f"rect/{q}"][:n_cells], zs), dist, zs))
+    if missing:
+        print(f"not in {path} or {path_lim}: {missing}")
     draw_bands(style(), entries, args, Path(args.out) if args.out else REPO / "plots" / f"bands_{args.run}")
 
 
@@ -1065,6 +1110,8 @@ def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("what", choices=("arc", "bands", "releases", "eor", "global21", "sfrd", "thermal"))
     p.add_argument("--dir", default=None, help="lightcone directory (default: that of the run)")
+    p.add_argument("--lim-dir", default=None,
+                   help="line-intensity lightcone directory (default: eos_lightcones.lim_out_dir of the run)")
     p.add_argument("--quantities", nargs="+", default=None)
     p.add_argument("--width", type=float, default=133, help="arc: longitudes shown, deg (default 133: 19 deg per sector)")
     p.add_argument("--zmin", type=float, default=5.0)

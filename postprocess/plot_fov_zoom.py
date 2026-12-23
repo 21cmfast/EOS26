@@ -35,8 +35,9 @@ with the footprints of the other surveys (--footprints; the largest, SPHEREx, as
 coloured by the line-intensity maps of EOS26 they go with ([C II], [O III], Halpha/Hbeta), with
 their redshift range in the name where none of their lines is at the redshift of --overlay-freq; the colour
 bars are then above the panel. The panel shows vertical bands: the figure's quantity, then by default two of
-x_HI, T_b and density (INSET_BANDS), or the quantities of --inset-bands (e.g. the line-intensity maps once
-they exist; none: one band), each with its colour bar above it.
+x_HI, T_b and density (INSET_BANDS), or the quantities of --inset-bands (e.g. the [C II] map
+cii_brightness_deLooze14_with_rsds, read from the line-intensity lightcones of eos_lightcones.lim_out_dir;
+none: one band), each with its colour bar above it.
 
 Galaxies (--halos FILE or auto): the PerturbedHaloCatalog of postprocess/galaxies at the node nearest
 the slice, within --halo-slab of the slice's box plane, sized by M_UV (as Davies et al. 2025): thick green
@@ -191,6 +192,9 @@ SPEC = {
     "brightness_temp_no_dvdr": ("21-cm signal, real space", "EoR", "eor"),
     "tau_21": ("21-cm optical depth", "YlGnBu", "log"),
     "mean_free_path": ("Mean free path", "viridis", "log"),
+    # the [C II] surface brightness of postprocess/lim (z <= 15), of the optimistic and the pessimistic model
+    **{f"cii_brightness_{m}{s}": ("[C II]", "cividis", "log")
+       for m in ("deLooze14", "Vallini15") for s in ("_with_rsds", "")},
 }
 # colour-bar labels (units only where certain; the others show the SPEC name)
 CBAR_LABEL = {
@@ -206,6 +210,8 @@ CBAR_LABEL = {
     "kinetic_temperature": r"$T_{\rm K}$ [K]",
     "J_21_LW": r"$J_{21,\rm LW}$",  # J_LW in units of 1e-21 erg s^-1 cm^-2 Hz^-1 sr^-1
     "ionisation_rate_G12": r"$\Gamma_{12}$",  # in units of 1e-12 s^-1
+    **{f"cii_brightness_{m}{s}": r"$I_{\rm [C\,II]}$ [Jy sr$^{-1}$]"
+       for m in ("deLooze14", "Vallini15") for s in ("_with_rsds", "")},
 }
 # --quantity all (figure): the released lightcones (eos_lightcones.DEFAULT_QUANTITIES) and the 21-cm signal
 # with dv/dr and RSDs, those that exist
@@ -506,12 +512,13 @@ def load_rect_slice(a, quantities, drop_missing=False):
     if lc_dir.suffix == ".h5" and lc_dir.with_suffix("").is_dir():
         lc_dir = lc_dir.with_suffix("")
     store = {"brightness_temp_with_rsds": "brightness_temp_dvdr_with_rsds"}
+    lim_dir = el.lim_out_dir(run.cache_dir) / "rect"  # the line intensities ([C II]): the same slices up to z = 15
     bands = list(INSET_BANDS if a.inset_bands is None else a.inset_bands) if a.what == "figure" else []
     need = list(dict.fromkeys(quantities + bands + ["neutral_fraction", "sfrd_acg", "density"]))
     z_want = NU21 / a.freq - 1
     fields, k, z, dist = {}, None, None, None
     for q in need:
-        path = lc_dir / f"{store.get(q, q)}.h5"
+        path = (lim_dir if q.startswith("cii_") else lc_dir) / f"{store.get(q, q)}.h5"
         if not path.exists() and q in FALLBACK:
             log.warning(f"no {path.name} yet (finalise job): showing {FALLBACK[q]}")
             quantities[quantities.index(q)] = FALLBACK[q]
@@ -530,8 +537,8 @@ def load_rect_slice(a, quantities, drop_missing=False):
                 k = int(np.argmin(np.abs(zs - z_want)))
                 z = float(zs[k])
                 dist = h["lightcone_distances"][()]
-            elif not np.isclose(zs[k], z):
-                sys.exit(f"{q}: other slices than {need[0]}")
+            elif k >= zs.size or not np.isclose(zs[k], z):  # the [C II] ends at z = 15
+                sys.exit(f"{q}: other slices than {need[0]} or no slice at z = {z:.4f}")
             if not h.attrs.get("complete", False):
                 log.warning(f"{q}: store not complete")
             t = time.time()

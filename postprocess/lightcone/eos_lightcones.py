@@ -959,6 +959,21 @@ def boxes_dir(cache_dir: str | Path) -> Path:
     return Path(cache_dir) / "boxes"
 
 
+def lim_out_dir(cache_dir: str | Path) -> Path:
+    """Where the line-intensity lightcones are (their own redshift range; README.md, "Line intensities"):
+    $EOS26_LIM_DIR/<cache name>, else /scratch/qp00/$USER/lightcones_lim/<cache name> on Gadi, else
+    <cache>/lightcones_lim."""
+    import getpass
+
+    name = Path(str(cache_dir).rstrip("/")).name
+    if os.environ.get("EOS26_LIM_DIR"):
+        return Path(os.environ["EOS26_LIM_DIR"]).expanduser() / name
+    scratch = Path("/scratch/qp00")
+    if scratch.is_dir():
+        return scratch / getpass.getuser() / "lightcones_lim" / name
+    return Path(cache_dir) / "lightcones_lim"
+
+
 def default_out_dir(cache_dir: str | Path) -> Path:
     """Where the lightcones go: $EOS26_LIGHTCONE_DIR/<cache name>, else scratch on Gadi.
 

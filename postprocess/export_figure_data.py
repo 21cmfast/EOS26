@@ -3,6 +3,8 @@
     source envs/use.sh v4.3_post
     EOS26_TEMPLATE=EOS26_earlyEoR python postprocess/export_figure_data.py
     python postprocess/export_figure_data.py --redshifts 8 10.8 --maps neutral_fraction --zoom 5
+    python postprocess/export_figure_data.py --dir /scratch/qp00/$USER/lightcones_cii_figures/EOS26_cache \
+        --rect cii_brightness_deLooze14_with_rsds --maps   # the [C II] of the figures (lightcone/README.md)
 
 Reads the lightcone stores of postprocess/lightcone/ (rect, full sky, patch) of the run of
 $EOS26_TEMPLATE and writes <lightcone dir>/figure_data.h5 (or --out):
@@ -43,8 +45,8 @@ parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.R
 parser.add_argument("--dir", default=None, help="lightcone directory (default: that of the run)")
 parser.add_argument("--rect", nargs="+", default=[*el.DEFAULT_QUANTITIES, *el.DERIVED_QUANTITIES, RSD],
                     help="quantities of the rect planes (derived ones are skipped if not made)")
-parser.add_argument("--maps", nargs="+", default=["density", "neutral_fraction", RSD],
-                    help="quantities of the full-sky and patch maps")
+parser.add_argument("--maps", nargs="*", default=["density", "neutral_fraction", RSD],
+                    help="quantities of the full-sky and patch maps (none: no maps)")
 parser.add_argument("--redshifts", nargs="+", type=float, default=[8.9, 10.8],
                     help="redshifts of the maps (nearest slices)")
 parser.add_argument("--plane", type=int, default=0, help="box index x of the rect plane (default 0)")
