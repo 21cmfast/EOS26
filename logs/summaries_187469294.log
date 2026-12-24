@@ -1,0 +1,23 @@
+===== cell 1 (1/4 code cells, 0 s)
+===== cell 3 (2/4 code cells, 0 s)
+===== cell 5 (3/4 code cells, 0 s)
+===== cell 7 (4/4 code cells, 0 s)
+2026-12-24 09:21:33,335 neutral_fraction: slice 877 (z = 8.4684), mean of slices 874-881 read in 5.2 s
+2026-12-24 09:21:40,814 brightness_temp: slice 877 (z = 8.4684), mean of slices 874-881 read in 7.3 s
+cii_brightness_deLooze14_with_rsds: other slices than neutral_fraction or no slice at z = 8.4684
+
+==== PBS output of job 187469294 (EOS26_summaries.o187469294, EOS26_summaries.e187469294), folded in by pbs_scripts/fold_pbs_output.py ====
+---- stdout not already in this log ----
+21cmFAST 4.3.2 -> /scratch/qp00/db9528/venvs/EOS26-v4.3_post-intel/lib/python3.13/site-packages/py21cmfast/__init__.py
+---- PBS resource summary ----
+======================================================================================
+                  Resource Usage on 2026-12-24 09:21:56:
+   Job Id:             187469294.gadi-pbs
+   Project:            qp00
+   Exit Status:        1
+   Service Units:      0.27
+   NCPUs Requested:    16                  CPU Time Used: 00:00:08        
+   Memory Requested:   64.0GB                Memory Used: 1.45GB          
+   Walltime Requested: 02:00:00            Walltime Used: 00:00:30        
+   JobFS Requested:    100.0MB                JobFS Used: 0B              
+======================================================================================

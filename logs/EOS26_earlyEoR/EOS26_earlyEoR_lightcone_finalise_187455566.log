@@ -3,3 +3,30 @@
 00:01:04 INFO     00.349 GB angular_plane: finalised in 65 s                                                                                                    
 00:01:05 INFO     00.349 GB healpix_nside1024: no dv/dr yet; missing or incomplete: ['brightness_temp', 'tau_21']                                               
 00:09:45 INFO     00.261 GB healpix_nside1024: los_velocity made positive away from the observer                                                                
+06:02:37 INFO     00.254 GB healpix_nside1024: finalised in 21692 s                                                                                             
+06:02:37 INFO     00.255 GB patch_nside4096: no dv/dr yet; missing or incomplete: ['brightness_temp', 'tau_21']                                                 
+06:20:49 INFO     00.257 GB patch_nside4096: los_velocity made positive away from the observer                                                                  
+19:45:51 INFO     00.241 GB patch_nside4096: finalised in 49394 s                                                                                               
+19:45:51 INFO     00.242 GB rect: no dv/dr yet; missing or incomplete: ['brightness_temp', 'tau_21']                                                            
+20:54:56 INFO     00.239 GB rect: finalised in 4145 s                                                                                                           
+20:54:56 INFO     00.239 GB angular_plane: /scratch/qp00/db9528/lightcones_lim/EOS26_earlyEoR_cache/angular_plane.h5                                            
+20:54:56 INFO     00.239 GB healpix_nside1024: /scratch/qp00/db9528/lightcones_lim/EOS26_earlyEoR_cache/healpix_nside1024.h5                                    
+20:54:56 INFO     00.239 GB patch_nside4096: /scratch/qp00/db9528/lightcones_lim/EOS26_earlyEoR_cache/patch_nside4096.h5                                        
+20:54:56 INFO     00.239 GB rect: /scratch/qp00/db9528/lightcones_lim/EOS26_earlyEoR_cache/rect.h5                                                              
+20:54:56 INFO     00.239 GB Completed in 75306.4s                                                                                                               
+
+==== PBS output of job 187455566 (EOS26_lightcone_finalise.o187455566, EOS26_lightcone_finalise.e187455566), folded in by pbs_scripts/fold_pbs_output.py ====
+---- stdout not already in this log ----
+21cmFAST 4.3.2 -> /scratch/qp00/db9528/venvs/EOS26-v4.3_post-intel/lib/python3.13/site-packages/py21cmfast/__init__.py
+---- PBS resource summary ----
+======================================================================================
+                  Resource Usage on 2026-12-24 18:10:49:
+   Job Id:             187455566.gadi-pbs
+   Project:            qp00
+   Exit Status:        0
+   Service Units:      502.40
+   NCPUs Requested:    12                  CPU Time Used: 19:32:05        
+   Memory Requested:   48.0GB                Memory Used: 48.0GB          
+   Walltime Requested: 48:00:00            Walltime Used: 20:56:00        
+   JobFS Requested:    100.0MB                JobFS Used: 0B              
+======================================================================================
