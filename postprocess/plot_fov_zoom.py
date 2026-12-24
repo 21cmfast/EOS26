@@ -537,7 +537,9 @@ def load_rect_slice(a, quantities, drop_missing=False):
                 k = int(np.argmin(np.abs(zs - z_want)))
                 z = float(zs[k])
                 dist = h["lightcone_distances"][()]
-            elif k >= zs.size or not np.isclose(zs[k], z):  # the [C II] ends at z = 15
+            elif k >= zs.size or not np.isclose(h["lightcone_distances"][k], dist[k]):
+                # by distance: 21cmFAST interpolates the redshifts of the slices over the lightcone's range, so the
+                # [C II] lightcones (z <= 15) label the same slices with redshifts ~1e-4 lower
                 sys.exit(f"{q}: other slices than {need[0]} or no slice at z = {z:.4f}")
             if not h.attrs.get("complete", False):
                 log.warning(f"{q}: store not complete")
