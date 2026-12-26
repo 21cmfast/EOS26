@@ -175,7 +175,7 @@ SPEC = {
     "kinetic_temp_neutral": ("Gas temperature", "inferno", "log"),
     "spin_temperature": ("Spin temperature", "plasma", "log"),
     "J_21_LW": ("Lyman–Werner", "Blues_r", "log"),
-    "ionisation_rate_G12": ("Ionisation rate", "cividis", "log"),
+    "ionisation_rate_G12": ("Ionisation rate", "YlGn_r", "log"),
     "cumulative_recombinations": ("Recombinations", "Reds_r", "log"),
     "neutral_fraction": ("Neutral fraction", "gray", "unit"),
     "brightness_temp": ("21-cm signal, real space", "EoR", "eor"),

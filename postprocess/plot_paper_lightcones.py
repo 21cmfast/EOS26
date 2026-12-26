@@ -106,7 +106,7 @@ SPEC = {
     "xray_emissivity": ("X-ray emissivity", r"$\log_{10}\,\epsilon_{\rm X}$ [$10^{38}$ erg s$^{-1}$ cMpc$^{-3}$]",
                         "inferno", "log", (-2, 2), 1),
     "J_21_LW": ("Lyman–Werner background", r"$\log_{10} J_{\rm LW,21}$", "Blues_r", "log", (-2, 1.5), 1),
-    "ionisation_rate_G12": ("Photoionisation rate", r"$\log_{10}\,\Gamma_{12}$", "cividis", "log", (-2, 0.5), 1),
+    "ionisation_rate_G12": ("Photoionisation rate", r"$\log_{10}\,\Gamma_{12}$", "YlGn_r", "log", (-2, 0.5), 1),
     "kinetic_temp_neutral": ("Neutral-gas temperature", r"$\log_{10} T_{\rm K}$ [K]", "inferno", "log", (0.7, 3.4), 1),
     "gas_temperature": ("Gas temperature", r"$\log_{10} T$ [K]", "Qin25", "log", (1.0, 4.6), 1),
     "spin_temperature": ("Spin temperature", r"$\log_{10} T_{\rm S}$ [K]", "plasma", "log", (0.7, 3.4), 1),
@@ -128,8 +128,8 @@ ARC_NAME = {"density": "Density\n" r"$1+\delta$", "sfrd_acg": "Star formation\n"
             **{q: "[C II] line\n" r"[Jy sr$^{-1}$]" for q in CII_QUANTITIES}}
 ARC = ["density", CII, "gas_temperature", RSD, "neutral_fraction"]
 # n_ion and xray_emissivity are left out of the figure: they follow the star formation of ACGs
-BANDS = ["density", "los_velocity", CII, "sfrd_mcg", "J_21_LW", "ionisation_rate_G12", "gas_temperature",
-         "spin_temperature", "neutral_fraction", "cumulative_recombinations", RSD]
+BANDS = ["density", "los_velocity", "sfrd_mcg", "J_21_LW", "ionisation_rate_G12", "gas_temperature",
+         "spin_temperature", "neutral_fraction", "cumulative_recombinations", CII, RSD]
 
 
 # The gas-temperature colour map of Qin et al. (2025, Fig. 11): white, red at two thirds, dark red (fitted to their
