@@ -1,0 +1,24 @@
+00:00:00 INFO     00.241 GB angular_plane: no dv/dr yet; missing or incomplete: ['brightness_temp', 'tau_21']                                                   
+00:00:04 INFO     00.254 GB angular_plane: los_velocity made positive away from the observer                                                                    
+00:00:47 INFO     00.260 GB angular_plane: finalised in 48 s                                                                                                    
+00:00:47 INFO     00.260 GB rect: no dv/dr yet; missing or incomplete: ['brightness_temp', 'tau_21']                                                            
+01:13:21 INFO     00.191 GB rect: finalised in 4354 s                                                                                                           
+01:13:21 INFO     00.192 GB angular_plane: /scratch/qp00/db9528/lightcones_cii_figures/EOS26_cache/angular_plane.h5                                             
+01:13:21 INFO     00.193 GB rect: /scratch/qp00/db9528/lightcones_cii_figures/EOS26_cache/rect.h5                                                               
+01:13:21 INFO     00.193 GB Completed in 4403.5s                                                                                                                
+
+==== PBS output of job 187469269 (EOS26_lightcone_finalise.o187469269, EOS26_lightcone_finalise.e187469269), folded in by pbs_scripts/fold_pbs_output.py ====
+---- stdout not already in this log ----
+21cmFAST 4.3.2 -> /scratch/qp00/db9528/venvs/EOS26-v4.3_post-intel/lib/python3.13/site-packages/py21cmfast/__init__.py
+---- PBS resource summary ----
+======================================================================================
+                  Resource Usage on 2026-12-24 23:17:59:
+   Job Id:             187469269.gadi-pbs
+   Project:            qp00
+   Exit Status:        0
+   Service Units:      29.45
+   NCPUs Requested:    12                  CPU Time Used: 00:45:02        
+   Memory Requested:   48.0GB                Memory Used: 27.81GB         
+   Walltime Requested: 24:00:00            Walltime Used: 01:13:37        
+   JobFS Requested:    100.0MB                JobFS Used: 0B              
+======================================================================================

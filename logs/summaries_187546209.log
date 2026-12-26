@@ -1,0 +1,40 @@
+===== cell 1 (1/4 code cells, 0 s)
+===== cell 3 (2/4 code cells, 0 s)
+===== cell 5 (3/4 code cells, 0 s)
+===== cell 7 (4/4 code cells, 0 s)
+2026-12-24 19:45:26,974 neutral_fraction: slice 877 (z = 8.4684), mean of slices 874-881 read in 7.4 s
+2026-12-24 19:45:34,976 brightness_temp: slice 877 (z = 8.4684), mean of slices 874-881 read in 7.8 s
+2026-12-24 19:45:41,298 cii_brightness_deLooze14_with_rsds: slice 877 (z = 8.4684), mean of slices 874-881 read in 6.1 s
+2026-12-24 19:45:47,582 sfrd_acg: slice 877 (z = 8.4684), mean of slices 874-881 read in 6.1 s
+2026-12-24 19:45:55,618 density: slice 877 (z = 8.4684), mean of slices 874-881 read in 7.9 s
+2026-12-24 19:45:55,642 galaxies of node z = 8.4614: /g/data/qp00/db9528/EOS26_cache/2427d646137e82fd72cd708d5a10536f/42/58a2100ec79ad4c4916694ff4cf2a95a/8.4614/PerturbedHaloCatalog.h5
+2026-12-24 19:49:21,454 galaxies: 1621159 of 307911988 within 6.0 cMpc of plane 874
+2026-12-24 19:49:23,418 halo check: mean 1+delta at the halos 1.29 (a shifted plane: 1.00)
+2026-12-24 19:49:23,424 slice: EOS26, z = 8.4684 (150.0 MHz), 1500² cells of 1.5 cMpc, D_c = 9264 cMpc, 1 deg = 161.7 cMpc
+2026-12-24 19:49:25,619   SPHEREx deep field: 11.3 deg = 1825 cMpc
+2026-12-24 19:49:25,619   CCAT/FYST EoR-Spec: 2 deg = 323 cMpc
+2026-12-24 19:49:25,619   JWST COSMOS-3D: 0.574 deg = 93 cMpc
+2026-12-24 19:49:25,619   Roman UDF: 1 deg = 162 cMpc
+2026-12-24 19:49:25,670 panel: 187 galaxies
+2026-12-24 19:49:31,933 wrote /scratch/qp00/db9528/EOS26/plots/fov_EOS26_z8.47_neutral_fraction_nosim.pdf and .png
+2026-12-24 19:49:31,933   MWA: 24.70 deg at 150.0 MHz = 3994 cMpc (1.78 box)
+2026-12-24 19:49:31,933   HERA: 8.20 deg at 150.0 MHz = 1326 cMpc (0.59 box)
+2026-12-24 19:49:31,933   LOFAR: 3.70 deg at 150.0 MHz = 598 cMpc (0.27 box)
+2026-12-24 19:49:31,933   SKA-Low: 3.00 deg at 150.0 MHz = 485 cMpc (0.22 box)
+===== plot_fov_zoom_figure.ipynb: done in 255 s
+
+==== PBS output of job 187546209 (EOS26_summaries.o187546209, EOS26_summaries.e187546209), folded in by pbs_scripts/fold_pbs_output.py ====
+---- stdout not already in this log ----
+21cmFAST 4.3.2 -> /scratch/qp00/db9528/venvs/EOS26-v4.3_post-intel/lib/python3.13/site-packages/py21cmfast/__init__.py
+---- PBS resource summary ----
+======================================================================================
+                  Resource Usage on 2026-12-24 19:49:36:
+   Job Id:             187546209.gadi-pbs
+   Project:            qp00
+   Exit Status:        0
+   Service Units:      2.36
+   NCPUs Requested:    16                  CPU Time Used: 00:03:23        
+   Memory Requested:   64.0GB                Memory Used: 12.04GB         
+   Walltime Requested: 02:00:00            Walltime Used: 00:04:25        
+   JobFS Requested:    100.0MB                JobFS Used: 0B              
+======================================================================================
